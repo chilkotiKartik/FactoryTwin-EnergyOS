@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import {
   BadgeCheck,
+  BarChart3,
+  Coins,
   BookOpen,
   CalendarClock,
   ClipboardCheck,
@@ -34,7 +36,14 @@ export function Sidebar({ factoryName, isSimulation, pendingApprovals, canSeeAud
   const setOpen = (v: boolean) => setOpenAt(v ? pathname : null);
 
   const groups: { title: string; items: Item[] }[] = [
-    { title: "Overview", items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }] },
+    {
+      title: "Overview",
+      items: [
+        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { href: "/dashboard/energy", label: "Energy & heats", icon: BarChart3 },
+        { href: "/dashboard/cost", label: "Cost & savings", icon: Coins },
+      ],
+    },
     {
       title: "Operations",
       items: [
@@ -71,7 +80,7 @@ export function Sidebar({ factoryName, isSimulation, pendingApprovals, canSeeAud
           <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-shell-muted/80">{g.title}</p>
           <ul className="flex flex-col gap-0.5">
             {g.items.map((it) => {
-              const active = pathname === it.href || pathname.startsWith(`${it.href}/`);
+              const active = pathname === it.href || (it.href !== "/dashboard" && pathname.startsWith(`${it.href}/`));
               const Icon = it.icon;
               return (
                 <li key={it.href} className="relative">

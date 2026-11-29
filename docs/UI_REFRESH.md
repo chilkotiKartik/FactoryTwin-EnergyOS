@@ -30,3 +30,10 @@ surfaces, status-green energy accent, Fira Sans + Fira Code, transform/opacity-o
 - **Print**: print stylesheet restores a white, plain layout for reports.
 
 No data, logic, routes or test IDs changed. Unit/integration (66) and e2e demo flow (9) pass.
+
+## v2: multi-page structure
+
+- **Public website** (`/`, `/platform`, `/architecture`) with its own navigation: hero, impact figures, problem, how it works, module grid, trust, product shots, a section per module, architecture layers, security and the API reference. Scroll-driven reveals (CSS only).
+- **Dashboard split into three pages** with tabs: Overview, Energy & heats, Cost & savings; also listed in the sidebar.
+- **REST API v1** for every main read: summary, daily series, heats, heat detail, anomalies, recommendations, current user.
+- **3 new end-to-end tests** (public site, dashboard tabs, API auth and data); 12 e2e + 66 unit/integration pass.
