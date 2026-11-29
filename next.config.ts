@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   },
   // Every screen is per-user and per-factory, so pages render dynamically.
   serverExternalPackages: ["@libsql/client", "libsql"],
+  // Migrations are read at runtime by the optional demo bootstrap (instrumentation.ts).
+  outputFileTracingIncludes: { "/**": ["./drizzle/**/*"] },
   poweredByHeader: false,
   experimental: {
     serverActions: { bodySizeLimit: "3mb" },

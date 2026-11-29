@@ -53,7 +53,13 @@ export default async function LoginPage() {
             <div className="mt-7 rounded-xl border border-line bg-surface-2 p-4">
               <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Demo accounts (synthetic factory)</p>
               <p className="mt-1 text-[12px] text-ink-3">
-                Password for all: <code className="font-mono text-ink">{process.env.DEMO_PASSWORD ?? "energyos-demo"}</code>
+                {process.env.COOKIE_SECURE === "true" ? (
+                  <>Password: ask the team for the demo password.</>
+                ) : (
+                  <>
+                    Password for all: <code className="font-mono text-ink">{process.env.DEMO_PASSWORD ?? "energyos-demo"}</code>
+                  </>
+                )}
               </p>
               <ul className="mt-2 space-y-1 text-[13px]">
                 {[

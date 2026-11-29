@@ -57,7 +57,9 @@ export default function Landing() {
                 Explore the platform
               </CtaLink>
             </div>
-            <p className="mt-4 text-[12.5px] text-ink-3">Demo login: supervisor@foundry-a.test · energyos-demo (synthetic factory)</p>
+            <p className="mt-4 text-[12.5px] text-ink-3">
+              Demo login: supervisor@foundry-a.test{process.env.COOKIE_SECURE === "true" ? "" : " · energyos-demo"} (synthetic factory)
+            </p>
           </div>
           <div className="glass rounded-2xl border border-line-strong p-5">
             <div className="mb-3 flex items-center justify-between text-[12px] text-ink-3">
