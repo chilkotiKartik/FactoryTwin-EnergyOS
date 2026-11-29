@@ -50,4 +50,4 @@ COOKIE_SECURE=true
 DEMO_PASSWORD=<private value>  # required: the app refuses the default password over HTTPS
 ```
 
-With `COOKIE_SECURE=true` the sign-in page and landing page do not print the demo password.
+The sign-in page lists the demo accounts and this password, so use a value meant to be shared.

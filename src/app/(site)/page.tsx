@@ -58,7 +58,7 @@ export default function Landing() {
               </CtaLink>
             </div>
             <p className="mt-4 text-[12.5px] text-ink-3">
-              Demo login: supervisor@foundry-a.test{process.env.COOKIE_SECURE === "true" ? "" : " · energyos-demo"} (synthetic factory)
+              Demo logins and password are listed on the sign-in page (synthetic factory).
             </p>
           </div>
           <div className="glass rounded-2xl border border-line-strong p-5">
