@@ -86,14 +86,14 @@ export default async function Landing() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 {signedIn ? (
-                  <Link href="/dashboard" className="inline-flex h-11 items-center gap-2 rounded-control bg-amber-mark px-5 text-[15px] font-medium text-white hover:bg-amber">
+                  <Link href="/dashboard" className="inline-flex h-11 items-center gap-2 rounded-lg btn-energy shine px-5 text-[15px] font-semibold">
                     Open dashboard <ArrowRight className="size-4" aria-hidden />
                   </Link>
                 ) : (
                   <>
                     <Link
                       href={canRegister ? "/register" : "/login"}
-                      className="inline-flex h-11 items-center gap-2 rounded-control bg-amber-mark px-5 text-[15px] font-medium text-white hover:bg-amber"
+                      className="inline-flex h-11 items-center gap-2 rounded-lg btn-energy shine px-5 text-[15px] font-semibold"
                     >
                       {canRegister ? "Create a free sandbox" : "Sign in"} <ArrowRight className="size-4" aria-hidden />
                     </Link>
@@ -183,7 +183,7 @@ export default async function Landing() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link
             href={signedIn ? "/dashboard" : canRegister ? "/register" : "/login"}
-            className="inline-flex h-11 items-center gap-2 rounded-control bg-ink px-5 text-[15px] font-medium text-white hover:bg-ink/85"
+            className="inline-flex h-11 items-center gap-2 rounded-lg btn-energy shine px-5 text-[15px] font-semibold"
           >
             {signedIn ? "Open dashboard" : canRegister ? "Create a free sandbox" : "Sign in"} <ArrowRight className="size-4" aria-hidden />
           </Link>

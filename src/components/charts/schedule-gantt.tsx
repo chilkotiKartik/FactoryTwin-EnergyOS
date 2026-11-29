@@ -99,6 +99,14 @@ export function ScheduleGantt({
         className="block"
       >
         <defs>
+          <linearGradient id={`rec-${pid}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#2dd4bf" />
+            <stop offset="100%" stopColor="#22c55e" />
+          </linearGradient>
+          <linearGradient id={`cur-${pid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#64748b" />
+            <stop offset="100%" stopColor="#3b4a61" />
+          </linearGradient>
           <pattern
             id={`h-${pid}`}
             patternUnits="userSpaceOnUse"
@@ -258,7 +266,7 @@ export function ScheduleGantt({
                     }
                     onBlur={() => setTip(null)}
                     aria-label={`${r.label} ${it.label}: start ${hhmm(it.startMin)}, tap ${hhmm(it.tapMin)}, holding ${it.holdMin} min`}
-                    className="focus:outline-none"
+                    className="cursor-pointer transition-opacity hover:opacity-85 focus:outline-none"
                   >
                     <rect
                       x={xa}
@@ -268,9 +276,10 @@ export function ScheduleGantt({
                       rx={2}
                       fill={
                         r.tone === "recommended"
-                          ? "var(--teal)"
-                          : "var(--ink-2)"
+                          ? `url(#rec-${pid})`
+                          : `url(#cur-${pid})`
                       }
+                      style={r.tone === "recommended" ? { filter: "drop-shadow(0 0 5px rgba(45,212,191,0.55))" } : undefined}
                     />
                     {it.holdMin > 0 ? (
                       <rect
@@ -312,6 +321,8 @@ export function ScheduleGantt({
               y2={top + rows.length * rowH}
               stroke="var(--red)"
               strokeWidth={1.5}
+              strokeDasharray="4 3"
+              style={{ filter: "drop-shadow(0 0 4px rgba(248,113,113,0.8))" }}
             />
             <text
               x={sx(deadlineMin) - 3}
@@ -326,7 +337,7 @@ export function ScheduleGantt({
       </svg>
       {tip ? (
         <div
-          className="pointer-events-none absolute z-10 w-52 rounded-md border border-line bg-surface px-3 py-2 text-[12px] shadow-lg"
+          className="pointer-events-none absolute z-10 w-52 rounded-lg border border-accent-2/30 bg-surface-solid/90 px-3 py-2 text-[12px] shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md"
           style={{ left: Math.min(tip.x + 10, width - 215), top: tip.y }}
         >
           <p className="font-semibold">

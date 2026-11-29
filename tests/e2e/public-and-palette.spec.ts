@@ -68,6 +68,7 @@ test("energy window inspector measures a dragged range", async ({ page }) => {
   await page.fill("#email", "supervisor@foundry-a.test");
   await page.fill("#password", "energyos-demo");
   await Promise.all([page.waitForURL("**/dashboard"), page.click("button[type=submit]")]);
+  await page.goto("/dashboard/energy");
   const svg = page.getByTestId("energy-timeline").first();
   await svg.scrollIntoViewIfNeeded();
   const box = (await svg.boundingBox())!;

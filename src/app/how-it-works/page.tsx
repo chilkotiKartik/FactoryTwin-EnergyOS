@@ -79,7 +79,7 @@ export default async function HowItWorks() {
           ))}
         </ol>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/#simulator" className="inline-flex h-10 items-center gap-2 rounded-control bg-ink px-4 text-[14px] font-medium text-white hover:bg-ink/85">
+          <Link href="/#simulator" className="inline-flex h-10 items-center gap-2 rounded-lg btn-energy shine px-4 text-[14px] font-semibold">
             Try the simulator <ArrowRight className="size-4" aria-hidden />
           </Link>
           <Link

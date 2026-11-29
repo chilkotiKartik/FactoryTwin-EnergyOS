@@ -56,7 +56,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       />
       <div className="flex min-h-dvh flex-col">
         {actor.factory.isSimulation ? (
-          <div role="note" className="no-print sticky top-0 z-30 flex items-center justify-center gap-2 bg-violet px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+          <div role="note" className="sim-banner no-print sticky top-0 z-30 flex items-center justify-center gap-2 px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_4px_20px_-4px_rgba(124,58,237,0.6)]">
+            <span aria-hidden className="live-dot !size-1.5 text-white" />
             Simulation — synthetic data — not field validation
             {isEphemeralDemoDb() ? " · public demo: changes reset" : ""}
           </div>

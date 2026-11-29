@@ -5,6 +5,8 @@ import { cn } from "@/lib/cn";
 const NAV = [
   { href: "/#simulator", label: "Simulator" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/platform", label: "Platform" },
+  { href: "/architecture", label: "Architecture & API" },
 ];
 
 /** Header and footer shared by the public pages (landing, how it works, sign in, register). */
@@ -25,7 +27,7 @@ export function PublicShell({ children, signedIn, tone = "dark" }: { children: R
               </Link>
             ))}
             {signedIn ? (
-              <Link href="/dashboard" className="ml-1 rounded-control bg-amber-mark px-3 py-1.5 font-medium text-white hover:bg-amber">
+              <Link href="/dashboard" className="ml-1 rounded-lg btn-energy shine px-3 py-1.5 font-semibold">
                 Open dashboard
               </Link>
             ) : (
@@ -33,7 +35,7 @@ export function PublicShell({ children, signedIn, tone = "dark" }: { children: R
                 <Link href="/login" className={cn("rounded-control px-3 py-1.5", tone === "dark" ? "hover:bg-white/10 hover:text-white" : "hover:bg-surface-3 hover:text-ink")}>
                   Sign in
                 </Link>
-                <Link href="/register" className="ml-1 rounded-control bg-amber-mark px-3 py-1.5 font-medium text-white hover:bg-amber">
+                <Link href="/register" className="ml-1 rounded-lg btn-energy shine px-3 py-1.5 font-semibold">
                   Try it free
                 </Link>
               </>

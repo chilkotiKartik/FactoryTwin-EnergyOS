@@ -78,9 +78,12 @@ test("supervisor approves, records the outcome and saves a verification report",
 test("CSV import previews errors and stores only valid rows", async ({ page }) => {
   await login(page, "analyst@foundry-a.test");
   await page.goto("/meters");
-  await page.setInputFiles("#csv-file", path.resolve("public/samples/meter-sample-with-errors.csv"));
   const preview = page.getByTestId("csv-preview");
-  await expect(preview).toBeVisible();
+  // The file input only reacts once the page has hydrated, so retry the pick until the preview shows.
+  await expect(async () => {
+    await page.setInputFiles("#csv-file", path.resolve("public/samples/meter-sample-with-errors.csv"));
+    await expect(preview).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 30000 });
   await expect(preview).toContainText("Reject: 5");
   await expect(preview).toContainText("Duplicate in file: 1");
   await page.getByTestId("csv-commit").click();
@@ -123,4 +126,45 @@ test("owner verifies the audit chain, sees team and alerts, and pages carry a no
   await page.goto("/account");
   await expect(page.getByRole("button", { name: "Change password" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("public site has separate overview, platform and architecture pages", async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /energy it should have used/i })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Platform" }).click();
+  await expect(page).toHaveURL(/\/platform$/);
+  await expect(page.getByRole("heading", { name: /eight modules/i })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /architecture/i }).click();
+  await expect(page.getByText("/api/v1/summary").first()).toBeVisible();
+});
+
+test("dashboard is split into overview, energy and cost pages", async ({ page }) => {
+  await login(page, "supervisor@foundry-a.test");
+  const tabs = page.getByRole("navigation", { name: "Dashboard sections" });
+  await tabs.getByRole("link", { name: /energy & heats/i }).click();
+  await expect(page).toHaveURL(/\/dashboard\/energy/);
+  await expect(page.getByText("Furnace power and heats")).toBeVisible();
+  await tabs.getByRole("link", { name: /cost & savings/i }).click();
+  await expect(page).toHaveURL(/\/dashboard\/cost/);
+  await expect(page.getByText("Cost by tariff window")).toBeVisible();
+});
+
+test("REST API v1 requires a session and returns factory-scoped JSON", async ({ page, request }) => {
+  const cat = await request.get("/api/v1");
+  expect(cat.ok()).toBeTruthy();
+  expect((await cat.json()).endpoints.length).toBeGreaterThan(5);
+  const anon = await request.get("/api/v1/summary", { headers: { cookie: "" } });
+  expect(anon.status()).toBe(401);
+  await login(page, "analyst@foundry-a.test");
+  const me = await page.request.get("/api/v1/me");
+  expect((await me.json()).data.user.role).toBe("ANALYST");
+  const sum = await page.request.get("/api/v1/summary?from=2026-10-20&to=2026-10-20");
+  const body = await sum.json();
+  expect(body.data.tonnesPoured).toBeCloseTo(6, 1);
+  expect(body.meta.factory.simulation).toBe(true);
+  const heats = await page.request.get("/api/v1/heats?day=2026-10-20&flagged=1");
+  expect((await heats.json()).data.rows.some((h: { heatNo: string }) => h.heatNo === "H07")).toBeTruthy();
+  const bad = await page.request.get("/api/v1/summary?from=2026-13-40");
+  expect(bad.status()).toBe(400);
 });

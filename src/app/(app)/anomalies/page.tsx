@@ -74,7 +74,7 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
       </Panel>
       <div className="mb-3 flex flex-wrap gap-1 text-[12px]">
         {[null, ...STATUSES].map((s) => (
-          <Link key={s ?? "all"} href={s ? `/anomalies?status=${s}` : "/anomalies"} className={`rounded-md border px-2.5 py-1 ${status === s ? "border-ink bg-ink text-white" : "border-line bg-surface hover:bg-surface-3"}`}>
+          <Link key={s ?? "all"} href={s ? `/anomalies?status=${s}` : "/anomalies"} className={`rounded-md border px-2.5 py-1 ${status === s ? "border-accent/60 bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "border-line bg-surface hover:bg-surface-3"}`}>
             {s ? s.charAt(0) + s.slice(1).toLowerCase() : "All"}
           </Link>
         ))}

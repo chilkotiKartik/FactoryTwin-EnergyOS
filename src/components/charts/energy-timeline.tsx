@@ -82,17 +82,28 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
 
   const visible = points.filter((p) => p.m >= x0 && p.m <= x1);
   const segments: string[] = [];
+  const areas: string[] = [];
   let cur = "";
+  let segX0 = 0;
+  let segX1 = 0;
+  const base = sy(0).toFixed(1);
+  const close = () => {
+    if (!cur) return;
+    segments.push(cur);
+    areas.push(`${cur}L${segX1.toFixed(1)},${base}L${segX0.toFixed(1)},${base}Z`);
+  };
   for (const p of visible) {
     if (p.kw === null) {
-      if (cur) segments.push(cur);
+      close();
       cur = "";
       continue;
     }
+    if (!cur) segX0 = sx(p.m);
+    segX1 = sx(p.m + 1);
     // Step shape: each reading holds its value for its minute.
     cur += `${cur ? "L" : "M"}${sx(p.m).toFixed(1)},${sy(p.kw).toFixed(1)}L${sx(p.m + 1).toFixed(1)},${sy(p.kw).toFixed(1)}`;
   }
-  if (cur) segments.push(cur);
+  close();
   const gaps: { a: number; b: number }[] = [];
   let gs: number | null = null;
   for (const p of visible) {
@@ -185,10 +196,27 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
           <pattern id={`gap-${pid}`} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink-3)" strokeWidth="1" />
           </pattern>
-          <linearGradient id={`area-${pid}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="var(--blue)" stopOpacity="0.22" />
-            <stop offset="1" stopColor="var(--blue)" stopOpacity="0.02" />
+          <linearGradient id={`area-${pid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.32" />
+            <stop offset="60%" stopColor="#22c55e" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#22c55e" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id={`line-${pid}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#4ade80" />
+            <stop offset="55%" stopColor="#22d3ee" />
+            <stop offset="100%" stopColor="#a78bfa" />
+          </linearGradient>
+          <linearGradient id={`melt-${pid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#64748b" />
+            <stop offset="100%" stopColor="#334155" />
+          </linearGradient>
+          <filter id={`glow-${pid}`} x="-5%" y="-20%" width="110%" height="140%">
+            <feGaussianBlur stdDeviation="2.2" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
           <clipPath id={`clip-${pid}`}>
             <rect x={padL} y={0} width={innerW} height={height} />
           </clipPath>
@@ -240,17 +268,12 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
         </text>
 
         <g clipPath={`url(#clip-${pid})`}>
-          <g className="sweep-in">
-            {segments.map((d, i) => {
-              // Soft area under the trace, closed down to the 0 kW baseline.
-              const first = /^M([\d.-]+),/.exec(d)?.[1];
-              const last = /L([\d.-]+),[\d.-]+$/.exec(d)?.[1];
-              return first && last ? <path key={`a${i}`} d={`${d}L${last},${sy(0).toFixed(1)}L${first},${sy(0).toFixed(1)}Z`} fill={`url(#area-${pid})`} stroke="none" /> : null;
-            })}
-            {segments.map((d, i) => (
-              <path key={i} d={d} fill="none" stroke="var(--ink)" strokeWidth={1.4} strokeLinejoin="round" />
-            ))}
-          </g>
+          {areas.map((d, i) => (
+            <path key={`a${i}`} d={d} fill={`url(#area-${pid})`} className="fade-in-late" />
+          ))}
+          {segments.map((d, i) => (
+            <path key={i} d={d} pathLength={1} fill="none" stroke={`url(#line-${pid})`} strokeWidth={1.6} strokeLinejoin="round" filter={`url(#glow-${pid})`} className="draw" />
+          ))}
         </g>
 
         {/* Heat lane */}
@@ -267,16 +290,16 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
               const body = (
                 <g>
                   <title>{`${h.heatNo}: ${hhmm(h.startMin)}–${hhmm(h.tapMin)}${h.holdingMinutes ? `, holding ${Math.round(h.holdingMinutes)} min` : ""}${h.flagged ? " (flagged)" : ""}`}</title>
-                  <rect x={xa} y={laneY} width={Math.max(1, xm - xa - 1)} height={laneH - 8} rx={2} fill={isHl ? "var(--blue)" : "var(--ink-2)"} opacity={isHl || !highlightHeatId ? 1 : 0.45} />
+                  <rect x={xa} y={laneY} width={Math.max(1, xm - xa - 1)} height={laneH - 8} rx={2} fill={isHl ? "var(--blue)" : `url(#melt-${pid})`} opacity={isHl || !highlightHeatId ? 1 : 0.45} className="transition-opacity" />
                   {xb > xm ? <rect x={xm} y={laneY} width={Math.max(1, xb - xm - 1)} height={laneH - 8} rx={2} fill={`url(#hold-${pid})`} stroke="var(--amber-mark)" strokeWidth={0.8} /> : null}
-                  {h.flagged ? <rect x={xa - 1.5} y={laneY - 1.5} width={xb - xa + 2} height={laneH - 5} rx={3} fill="none" stroke="var(--amber-mark)" strokeWidth={1.5} /> : null}
+                  {h.flagged ? <rect x={xa - 1.5} y={laneY - 1.5} width={xb - xa + 2} height={laneH - 5} rx={3} fill="none" stroke="var(--amber-mark)" strokeWidth={1.5} className="glow-amber" /> : null}
                   {label ? (
                     <text x={xa + 3} y={laneY + laneH + 4} className={`num text-[10px] ${h.flagged ? "fill-amber font-semibold" : "fill-ink-3"}`}>
                       {h.heatNo}
                     </text>
                   ) : null}
                   {h.mouldReadyMin !== null && h.mouldReadyMin > h.startMin && h.mouldReadyMin <= (h.tapMin ?? 0) + 1 && h.holdingMinutes ? (
-                    <line x1={sx(h.mouldReadyMin)} x2={sx(h.mouldReadyMin)} y1={laneY - 4} y2={laneY + laneH - 4} stroke="var(--teal)" strokeWidth={2} />
+                    <line x1={sx(h.mouldReadyMin)} x2={sx(h.mouldReadyMin)} y1={laneY - 4} y2={laneY + laneH - 4} stroke="var(--teal)" strokeWidth={2} className="glow-teal" />
                   ) : null}
                 </g>
               );
@@ -286,7 +309,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
                   role="link"
                   tabIndex={0}
                   aria-label={`Open heat ${h.heatNo}`}
-                  className="cursor-pointer focus:outline-none [&:focus>g>rect]:stroke-blue"
+                  className="cursor-pointer transition-opacity hover:opacity-80 focus:outline-none [&:focus>g>rect]:stroke-blue"
                   onClick={() => router.push(`/heats/${h.id}`)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") router.push(`/heats/${h.id}`);
@@ -314,15 +337,20 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
           </g>
         ) : null}
 
-        {hover !== null ? <line x1={sx(hover + 0.5)} x2={sx(hover + 0.5)} y1={plotTop} y2={laneY + laneH - 6} stroke="var(--ink)" strokeWidth={1} opacity={0.5} pointerEvents="none" /> : null}
+        {hover !== null ? (
+          <g pointerEvents="none">
+            <line x1={sx(hover + 0.5)} x2={sx(hover + 0.5)} y1={plotTop} y2={laneY + laneH - 6} stroke="#22d3ee" strokeWidth={1} opacity={0.7} strokeDasharray="3 3" />
+            {hoverPoint?.kw != null ? <circle cx={sx(hover + 0.5)} cy={sy(hoverPoint.kw)} r={4} fill="#22d3ee" stroke="var(--canvas)" strokeWidth={2} filter={`url(#glow-${pid})`} /> : null}
+          </g>
+        ) : null}
       </svg>
 
       {hover !== null ? (
         <div
-          className="pointer-events-none absolute z-10 rounded-md border border-line bg-surface px-3 py-2 text-[12px] shadow-lg"
+          className="pointer-events-none absolute z-10 rounded-lg border border-accent-2/30 bg-surface-solid/90 px-3 py-2 text-[12px] shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8),0_0_20px_-8px_rgba(34,211,238,0.5)] backdrop-blur-md"
           style={{ left: Math.min(Math.max(sx(hover) + 12, 0), width - 190), top: 8, width: 180 }}
         >
-          <p className="num font-semibold">{hhmm(hover)}</p>
+          <p className="num font-semibold text-accent-2">{hhmm(hover)}</p>
           <p className="num text-ink-2">{hoverPoint?.kw === null || hoverPoint === null ? "No reading" : `${fmt(hoverPoint?.kw, 0)} kW`}</p>
           <p className="text-ink-3">{hoverHeat ? `${hoverHeat.heatNo} · ${phase}` : "No heat in the log"}</p>
           <p className="text-ink-3">{hoverBand ? `${hoverBand.label} · ₹${(hoverBand.ratePaise / 100).toFixed(2)}/kWh` : "—"}</p>
@@ -360,10 +388,10 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
 
       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3" aria-label="Legend">
         <li className="flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-ink" aria-hidden /> Furnace power (1-min)
+          <span className="h-0.5 w-4 rounded-full bg-gradient-to-r from-green-400 via-cyan-400 to-violet shadow-[0_0_6px_rgba(34,211,238,0.8)]" aria-hidden /> Furnace power (1-min)
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-ink-2" aria-hidden /> Melting
+          <span className="h-2.5 w-4 rounded-sm bg-gradient-to-b from-slate-500 to-slate-700" aria-hidden /> Melting
         </li>
         <li className="flex items-center gap-1.5">
           <span className="hatch-amber h-2.5 w-4 rounded-sm border border-amber-mark" aria-hidden /> Holding (metal waiting)

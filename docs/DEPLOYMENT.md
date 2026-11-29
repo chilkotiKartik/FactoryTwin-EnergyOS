@@ -45,3 +45,19 @@ Background analysis after meter ingest runs inside the server process, so run a 
 - Backups: copy the SQLite file (with `-wal`) while the app is stopped, or use `sqlite3 energyos.db ".backup backup.db"`.
 - Schema changes: edit `src/db/schema.ts`, run `pnpm db:generate`, commit the migration; `pnpm db:setup` applies it.
 - Meter connection: Factory settings → issue an ingest token → configure the gateway to `POST /api/ingest`. The endpoint only receives data.
+
+## Serverless demo (Vercel)
+
+For a public demo of the synthetic factory only. Each server instance creates and seeds its own SQLite file in `/tmp` on start, so data entered during a demo can reset when the platform starts a new instance. Use a VM or container with a volume (above) for anything real.
+
+Environment variables:
+
+```
+DATABASE_URL=file:/tmp/energyos.db
+ENERGYOS_DEMO_BOOTSTRAP=true   # migrate + seed on every cold start
+ENERGYOS_JOBS=false            # no background timers on serverless
+COOKIE_SECURE=true
+DEMO_PASSWORD=<private value>  # required: the app refuses the default password over HTTPS
+```
+
+The sign-in page lists the demo accounts and this password, so use a value meant to be shared.
