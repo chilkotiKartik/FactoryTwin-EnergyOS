@@ -76,13 +76,13 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
           </>
         }
         actions={
-          <nav aria-label="Period" className="flex rounded-md border border-line-strong bg-surface p-0.5">
+          <nav aria-label="Period" className="flex rounded-xl border border-line-strong bg-surface-2 p-1 backdrop-blur">
             {(Object.keys(RANGES) as RangeKey[]).map((k) => (
               <Link
                 key={k}
                 href={`/dashboard?range=${k}`}
                 aria-current={range === k ? "true" : undefined}
-                className={cn("rounded px-3 py-1.5 text-[13px] font-medium", range === k ? "bg-ink text-white" : "text-ink-2 hover:bg-surface-3")}
+                className={cn("rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200", range === k ? "bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "text-ink-2 hover:bg-surface-3 hover:text-ink")}
               >
                 {RANGES[k].label}
               </Link>
@@ -157,10 +157,10 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
                 }))}
             />
             {flaggedHeats.length ? (
-              <ul className="mt-3 divide-y divide-line rounded-md border border-line">
+              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-amber-mark/25 bg-amber-mark/[0.03]">
                 {flaggedHeats.slice(0, 4).map((h) => (
                   <li key={h.id}>
-                    <Link href={`/heats/${h.id}`} className="flex items-center gap-3 px-3 py-2 text-[13px] hover:bg-surface-2">
+                    <Link href={`/heats/${h.id}`} className="group flex items-center gap-3 px-3 py-2 text-[13px] transition-colors hover:bg-amber-mark/[0.08]">
                       <Badge tone={h.anomalySeverity === "HIGH" ? "amber" : "neutral"}>{h.anomalySeverity}</Badge>
                       <span className="font-medium">
                         {h.heatNo} <span className="font-normal text-ink-3">{h.dayDate}</span>
@@ -168,7 +168,7 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
                       <span className="num ml-auto text-ink-2">
                         {fmt(h.meterKwh, 0)} vs {fmt(h.expectedKwh, 0)} kWh · {pct(h.variancePct)}
                       </span>
-                      <ArrowRight className="size-4 text-ink-3" />
+                      <ArrowRight className="size-4 text-ink-3 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-amber" />
                     </Link>
                   </li>
                 ))}
@@ -188,7 +188,7 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
               </EmptyState>
             )}
             {actor.factory.isSimulation ? (
-              <p className="mt-3 rounded-md bg-surface-2 px-3 py-2 text-[12px] text-ink-3">
+              <p className="mt-3 rounded-lg border border-line bg-surface-2 px-3 py-2 text-[12px] text-ink-3">
                 Deck reference (synthetic script): {fmt(DECK_REFERENCE.baselineSec, 1)} → {fmt(DECK_REFERENCE.optimisedSec, 1)} kWh/t ({DECK_REFERENCE.secChangePct}%), ₹{fmt(DECK_REFERENCE.baselineCostPerTonne)} → ₹{fmt(DECK_REFERENCE.optimisedCostPerTonne)}/t ({DECK_REFERENCE.costPerTonneChangePct}%). Figures above are recomputed from this app&apos;s own dataset, so they differ slightly. See Evidence.
               </p>
             ) : null}
@@ -246,17 +246,27 @@ function CompareTable({ cur, rec }: { cur: Totals; rec: Totals }) {
         <tr className="text-[11px] uppercase tracking-wide text-ink-3">
           <th className="pb-2 text-left font-semibold">Metric</th>
           <th className="pb-2 text-right font-semibold">Current</th>
-          <th className="pb-2 text-right font-semibold">Recommended</th>
+          <th className="pb-2 text-right font-semibold text-accent">Recommended</th>
           <th className="pb-2 text-right font-semibold">Change</th>
         </tr>
       </thead>
       <tbody>
         {rows.map(([k, a, b, c]) => (
-          <tr key={k} className="border-t border-line">
-            <td className="py-1.5 text-ink-2">{k}</td>
-            <td className="num py-1.5 text-right">{a}</td>
-            <td className="num py-1.5 text-right font-medium">{b}</td>
-            <td className={cn("num py-1.5 text-right", c.startsWith("-") || c.startsWith("−") ? "text-teal" : "text-ink-3")}>{c}</td>
+          <tr key={k} className="border-t border-line transition-colors hover:bg-white/[0.03]">
+            <td className="py-2 text-ink-2">{k}</td>
+            <td className="num py-2 text-right text-ink-3">{a}</td>
+            <td className="num py-2 text-right font-semibold text-ink">{b}</td>
+            <td className="num py-2 text-right">
+              {c.startsWith("-") || c.startsWith("−") ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-teal/30 bg-teal-soft px-2 py-0.5 text-[12px] font-semibold text-teal shadow-[0_0_14px_-4px_rgba(45,212,191,0.6)]">
+                  <span aria-hidden>▼</span>
+                  {c.replace(/^[-−]/, "")}
+                  <span className="sr-only">decrease</span>
+                </span>
+              ) : (
+                <span className="text-ink-3">{c}</span>
+              )}
+            </td>
           </tr>
         ))}
       </tbody>
@@ -268,22 +278,27 @@ function TariffSplit({ byKind }: { byKind: Record<string, { kwh: number; paise: 
   const order = ["SOLAR", "NORMAL", "PEAK", "OFFPEAK"];
   const total = Object.values(byKind).reduce((s, v) => s + v.kwh, 0);
   const names: Record<string, string> = { SOLAR: "Solar window", NORMAL: "Normal", PEAK: "Peak", OFFPEAK: "Off-peak" };
-  const color: Record<string, string> = { SOLAR: "bg-[#e7b416]", NORMAL: "bg-ink-2", PEAK: "bg-red-mark", OFFPEAK: "bg-blue" };
+  const color: Record<string, string> = {
+    SOLAR: "bg-gradient-to-r from-yellow-300 to-amber-mark shadow-[0_0_14px_rgba(250,204,21,0.5)]",
+    NORMAL: "bg-gradient-to-r from-slate-400 to-slate-500",
+    PEAK: "bg-gradient-to-r from-red to-red-mark shadow-[0_0_14px_rgba(239,68,68,0.5)]",
+    OFFPEAK: "bg-gradient-to-r from-sky-300 to-blue shadow-[0_0_14px_rgba(96,165,250,0.5)]",
+  };
   const entries = order.filter((k) => byKind[k]);
   if (!entries.length) return <p className="text-[13px] text-ink-3">No priced energy in this period.</p>;
   return (
     <div>
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded" role="img" aria-label="Share of kWh by tariff window">
-        {entries.map((k) => (
-          <div key={k} className={color[k]} style={{ width: `${(100 * byKind[k].kwh) / total}%` }} />
+      <div className="flex h-4 w-full gap-1 rounded-full bg-surface-3 p-0.5" role="img" aria-label="Share of kWh by tariff window">
+        {entries.map((k, i) => (
+          <div key={k} className={cn("grow-x h-full rounded-full", color[k])} style={{ width: `${(100 * byKind[k].kwh) / total}%`, animationDelay: `${300 + i * 120}ms` }} />
         ))}
       </div>
       <table className="mt-3 w-full text-[13px]">
         <tbody>
           {entries.map((k) => (
-            <tr key={k} className="border-t border-line">
-              <td className="py-1.5">
-                <span className={cn("mr-2 inline-block size-2.5 rounded-sm align-middle", color[k])} aria-hidden />
+            <tr key={k} className="border-t border-line transition-colors hover:bg-white/[0.03]">
+              <td className="py-2">
+                <span className={cn("mr-2 inline-block size-2.5 rounded-full align-middle", color[k])} aria-hidden />
                 {names[k]}
               </td>
               <td className="num py-1.5 text-right">{fmt(byKind[k].kwh, 0)} kWh</td>

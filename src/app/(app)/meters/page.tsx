@@ -216,7 +216,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
             actions={
               <div className="flex gap-1 text-[12px]">
                 {["", "OK", "SUSPECT", "INVALID"].map((q) => (
-                  <Link key={q} href={qs({ quality: q || undefined, page: 1 })} className={`rounded-md border px-2 py-1 ${(quality ?? "") === q ? "border-ink bg-ink text-white" : "border-line hover:bg-surface-3"}`}>
+                  <Link key={q} href={qs({ quality: q || undefined, page: 1 })} className={`rounded-md border px-2 py-1 ${(quality ?? "") === q ? "border-accent/60 bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "border-line hover:bg-surface-3"}`}>
                     {q || "All"}
                   </Link>
                 ))}

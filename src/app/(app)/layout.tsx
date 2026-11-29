@@ -44,7 +44,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       />
       <div className="flex min-h-dvh flex-col">
         {actor.factory.isSimulation ? (
-          <div role="note" className="no-print sticky top-0 z-30 flex items-center justify-center gap-2 bg-violet px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+          <div role="note" className="sim-banner no-print sticky top-0 z-30 flex items-center justify-center gap-2 px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_4px_20px_-4px_rgba(124,58,237,0.6)]">
+            <span aria-hidden className="live-dot !size-1.5 text-white" />
             Simulation — synthetic data — not field validation
           </div>
         ) : null}
@@ -59,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           notifications={notifications}
           sticky={!actor.factory.isSimulation}
         />
-        <main id="main" className="print-full mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
+        <main id="main" className="stagger print-full mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
