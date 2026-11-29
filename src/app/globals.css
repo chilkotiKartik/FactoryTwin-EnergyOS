@@ -1,46 +1,60 @@
 @import "tailwindcss";
 
 /*
- * FactoryTwin EnergyOS design tokens.
- * Graphite-navy shell, warm-neutral analytical workspace, amber = energy
- * warnings / opportunities, teal = validated positive outcomes, red = critical.
+ * FactoryTwin EnergyOS design tokens: "control room" dark theme.
+ *
+ * Direction from the ui-ux-pro-max design system for a real-time industrial
+ * energy dashboard: dark tech base (#0F172A family), glass surfaces with 1px
+ * light borders, status-green energy accent, Fira Sans / Fira Code, dense
+ * 8–32 px spacing. Semantic meaning is unchanged from the light theme:
+ * amber = energy warnings / opportunities, teal = validated positive
+ * outcomes, red = critical, violet = simulation, blue = information.
+ * All text tokens keep ≥ 4.5:1 contrast against --canvas and --surface.
  */
 :root {
-  --shell: #0f1727;
-  --shell-2: #172238;
-  --shell-3: #22304b;
-  --shell-ink: #d3dae8;
-  --shell-muted: #8794ad;
+  --shell: rgba(7, 11, 21, 0.78);
+  --shell-2: rgba(148, 163, 184, 0.08);
+  --shell-3: rgba(34, 197, 94, 0.12);
+  --shell-ink: #cbd5e1;
+  --shell-muted: #8291ab;
 
-  --canvas: #f2f2ee;
-  --surface: #ffffff;
-  --surface-2: #f8f8f5;
-  --surface-3: #efefea;
-  --line: #e1e1db;
-  --line-strong: #c9c9c1;
+  --canvas: #060a13;
+  --surface: rgba(15, 23, 42, 0.66);
+  --surface-solid: #0e1627;
+  --surface-2: rgba(30, 41, 59, 0.5);
+  --surface-3: rgba(51, 65, 85, 0.42);
+  --line: rgba(148, 163, 184, 0.13);
+  --line-strong: rgba(148, 163, 184, 0.26);
 
-  --ink: #151a22;
-  --ink-2: #4a505c;
-  --ink-3: #767c87;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --ink-3: #94a3b8;
 
-  --amber: #b45309;
-  --amber-mark: #d97706;
-  --amber-soft: #fdf1d8;
-  --teal: #0f766e;
-  --teal-mark: #14937f;
-  --teal-soft: #dcf2ee;
-  --red: #b42318;
-  --red-mark: #d92d20;
-  --red-soft: #fde7e4;
-  --blue: #2a78d6;
-  --blue-soft: #e3eefb;
-  --violet: #6250d6;
+  --amber: #fbbf24;
+  --amber-mark: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --teal: #2dd4bf;
+  --teal-mark: #14b8a6;
+  --teal-soft: rgba(45, 212, 191, 0.13);
+  --red: #f87171;
+  --red-mark: #ef4444;
+  --red-soft: rgba(239, 68, 68, 0.15);
+  --blue: #60a5fa;
+  --blue-soft: rgba(96, 165, 250, 0.14);
+  --violet: #a78bfa;
 
-  --band-solar: #fff4cf;
-  --band-peak: #fde4e1;
-  --band-offpeak: #e3eefb;
+  --accent: #22c55e;
+  --accent-2: #06b6d4;
+  --on-accent: #04130b;
 
-  --focus: #2a78d6;
+  --band-solar: rgba(250, 204, 21, 0.13);
+  --band-peak: rgba(248, 113, 113, 0.13);
+  --band-offpeak: rgba(96, 165, 250, 0.1);
+
+  --focus: #22d3ee;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @theme inline {
@@ -51,6 +65,7 @@
   --color-shell-muted: var(--shell-muted);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-line: var(--line);
@@ -70,19 +85,90 @@
   --color-blue: var(--blue);
   --color-blue-soft: var(--blue-soft);
   --color-violet: var(--violet);
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  /* Type scale (public pages and page titles). Body copy in the app stays 13–14px. */
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.03em;
+  --text-headline: 2.125rem;
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.02em;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.3;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.14em;
+  /* Radius, elevation and motion. */
+  --radius-card: 0.625rem;
+  --radius-control: 0.375rem;
+  --shadow-card: 0 1px 2px rgb(15 23 39 / 0.04), 0 1px 1px rgb(15 23 39 / 0.03);
+  --shadow-raised: 0 12px 32px -12px rgb(15 23 39 / 0.28), 0 2px 6px rgb(15 23 39 / 0.06);
+  --shadow-overlay: 0 24px 64px -16px rgb(15 23 39 / 0.45);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 420ms var(--ease-out-soft) both;
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-fira-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  background: var(--canvas);
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient backdrop: drifting aurora + engineering grid. Fixed, GPU-only
+   (transform/opacity), never animates layout. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 12%, rgba(34, 197, 94, 0.13), transparent 70%),
+    radial-gradient(34vmax 28vmax at 85% 8%, rgba(6, 182, 212, 0.12), transparent 70%),
+    radial-gradient(40vmax 30vmax at 70% 85%, rgba(139, 92, 246, 0.1), transparent 70%),
+    radial-gradient(30vmax 24vmax at 10% 90%, rgba(245, 158, 11, 0.06), transparent 70%);
+  animation: aurora 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+}
+
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3vmax, -2vmax, 0) rotate(4deg) scale(1.05); }
+  100% { transform: translate3d(-2vmax, 2vmax, 0) rotate(-3deg) scale(1.02); }
+}
+
+::selection {
+  background: rgba(34, 197, 94, 0.35);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
 }
 
 .num {
@@ -95,24 +181,443 @@ body {
   outline-offset: 2px;
 }
 
+select option {
+  background: var(--surface-solid);
+  color: var(--ink);
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Glass panel: layered gradient, hairline highlight, soft depth. The cursor
+   spotlight (--mx/--my set by <Spotlight/>) adds a light source on hover. */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 40px -12px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(34, 211, 238, 0.45), rgba(34, 197, 94, 0.18) 40%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.glass:hover::before {
+  opacity: 1;
+}
+
+/* Interactive tile (KPI, loop step): lift + glow on hover, press feedback. */
+.tile {
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
+}
+.tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -10px rgba(34, 211, 238, 0.25), 0 0 0 1px rgba(34, 211, 238, 0.18);
+}
+.tile:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn-energy {
+  background: linear-gradient(135deg, #22c55e 0%, #10b981 45%, #06b6d4 100%);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4), 0 8px 24px -8px rgba(34, 197, 94, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-energy:hover {
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.6), 0 10px 30px -6px rgba(6, 182, 212, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  filter: brightness(1.06);
+}
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-out);
+}
+.shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* ---------- Motion ---------- */
+
+/* Staggered entrance for page sections (server-rendered, CSS-only). */
+.stagger > * {
+  animation: rise 560ms var(--ease-out) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(7) { animation-delay: 360ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 420ms; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+/* SVG line draw-in (paths carry pathLength="1"). */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1600ms var(--ease-out) 150ms forwards;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+.fade-in-late {
+  opacity: 0;
+  animation: fadeIn 900ms var(--ease-out) 700ms forwards;
+}
+
+/* Bars grow from their baseline. */
+.grow-x {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: growX 700ms var(--ease-out) both;
+}
+@keyframes growX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Live / attention pulse ring. */
+.pulse-ring:not(.absolute):not(.fixed) {
+  position: relative;
+}
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: ring 2.2s var(--ease-out) infinite;
+}
+@keyframes ring {
+  0% { opacity: 0.7; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Energy flowing along a connector. */
+.flow {
+  background-image: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.9) 50%, transparent 100%);
+  background-size: 30% 100%;
+  background-repeat: no-repeat;
+  animation: flow 2.6s linear infinite;
+}
+@keyframes flow {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+
+/* Simulation banner: slow shimmer. */
+.sim-banner {
+  background: linear-gradient(90deg, #4c1d95, #6d28d9 25%, #7c3aed 50%, #6d28d9 75%, #4c1d95);
+  background-size: 200% 100%;
+  animation: shimmer 9s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 0% 0; }
+  to { background-position: -200% 0; }
+}
+
+.text-gradient {
+  background: linear-gradient(120deg, #f8fafc 10%, #86efac 45%, #67e8f9 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-amber { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)); }
+.glow-teal { filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.5)); }
+.glow-cyan { filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.6)); }
+
 /* Hatched fill used for holding intervals (pattern + colour, never colour alone). */
 .hatch-amber {
   background-image: repeating-linear-gradient(135deg, var(--amber-mark) 0 2px, transparent 2px 6px);
   background-color: var(--amber-soft);
 }
 
+/* ---------- Motion and graphics (all decorative; disabled by reduced motion below) ---------- */
+
+/* Power flowing along a cable: dashes travel along the path. */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.flow-dash {
+  stroke-dasharray: 6 18;
+  animation: flow-dash 1.1s linear infinite;
+}
+.flow-dash-slow {
+  stroke-dasharray: 3 13;
+  animation: flow-dash 2.4s linear infinite;
+}
+
+/* Molten metal and coil glow. */
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.glow-pulse {
+  animation: glow-pulse 2.2s ease-in-out infinite;
+}
+.glow-pulse-fast {
+  animation: glow-pulse 0.9s ease-in-out infinite;
+}
+
+/* Sparks rising from the furnace. */
+@keyframes spark-rise {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sx, 6px), -46px) scale(0.3);
+    opacity: 0;
+  }
+}
+.spark {
+  transform-box: fill-box;
+  animation: spark-rise 1.8s ease-out infinite;
+}
+
+/* Moulds travelling along the conveyor. */
+@keyframes conveyor {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--travel, 60px));
+  }
+}
+.conveyor {
+  animation: conveyor 4s linear infinite;
+}
+
+/* Ladle tipping to pour. */
+@keyframes ladle-tip {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  70%,
+  85% {
+    transform: rotate(-24deg);
+  }
+}
+.ladle-tip {
+  transform-box: fill-box;
+  transform-origin: 80% 20%;
+  animation: ladle-tip 5s ease-in-out infinite;
+}
+@keyframes pour {
+  0%,
+  62%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  70%,
+  85% {
+    opacity: 1;
+  }
+}
+.pour {
+  animation: pour 5s ease-in-out infinite;
+}
+
+/* Meter digits blinking like a live counter (illustration only). */
+@keyframes tick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.tick {
+  animation: tick 1s steps(2) infinite;
+}
+
+/* Slow drifting light behind the hero. */
+@keyframes aurora {
+  0% {
+    transform: translate3d(-8%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-8%, -4%, 0) scale(1);
+  }
+}
+.aurora {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 20% 30%, color-mix(in oklab, var(--amber-mark) 28%, transparent), transparent 70%),
+    radial-gradient(35% 30% at 80% 20%, color-mix(in oklab, var(--blue) 30%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 60% 85%, color-mix(in oklab, var(--violet) 22%, transparent), transparent 70%);
+  filter: blur(30px);
+  animation: aurora 18s ease-in-out infinite;
+}
+
+/* Gradient sheen across a headline phrase. */
+@keyframes sheen {
+  to {
+    background-position: 200% center;
+  }
+}
+.text-sheen {
+  background: linear-gradient(100deg, var(--amber-mark) 0%, #ffd29a 30%, var(--amber-mark) 60%, #ffb35c 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 6s linear infinite;
+}
+
+/* Chart reveal: sweep the trace in from the left on first paint. */
+@keyframes sweep-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.sweep-in {
+  animation: sweep-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Auth page canvas: faint dot grid with warm and cool glows. */
+.auth-canvas {
+  background:
+    radial-gradient(60% 50% at 85% 10%, color-mix(in oklab, var(--blue) 10%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 10% 95%, color-mix(in oklab, var(--amber-mark) 12%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--ink) 9%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--canvas, #f3f2ee);
+}
+
+/* Card lift on hover. */
+.lift {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -12px rgb(15 23 39 / 0.28), 0 2px 6px rgb(15 23 39 / 0.06);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lift:hover {
+    transform: none;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .draw { stroke-dashoffset: 0; }
 }
 
 @media print {
+  :root {
+    --surface: #fff;
+    --surface-solid: #fff;
+    --surface-2: #f6f6f4;
+    --surface-3: #eeeeea;
+    --line: #ddd;
+    --line-strong: #bbb;
+    --ink: #111;
+    --ink-2: #333;
+    --ink-3: #555;
+    --canvas: #fff;
+  }
+  html,
   body {
     background: #fff;
+    color: #111;
+  }
+  body::before,
+  body::after {
+    display: none;
+  }
+  .glass {
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .stagger > * {
+    animation: none;
   }
   .no-print {
     display: none !important;
@@ -129,6 +634,48 @@ body {
   to { opacity: 1; }
 }
 @keyframes popIn {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  from { opacity: 0; transform: translate(-50%, -47%) scale(0.96); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Faint engineering grid used behind public-page heroes. */
+.bg-blueprint {
+  background-color: var(--shell);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Login hero: scan line sweeping the trace. */
+.hero-scan {
+  animation: scan 6s linear 2.4s infinite;
+  opacity: 0;
+}
+@keyframes scan {
+  0% { transform: translateX(-60px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(600px); opacity: 0; }
+}
+.float-slow {
+  animation: float 9s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -14px, 0); }
+}
+
+/* Scroll-driven reveal for public pages (no JS; ignored where unsupported). */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
 }

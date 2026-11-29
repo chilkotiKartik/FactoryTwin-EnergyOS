@@ -83,3 +83,9 @@ Every run stores a snapshot and SHA-256 fingerprint of its inputs (plan revision
 - **SIMULATION** — always for a simulation factory, with a persistent banner.
 - **LIVE** — only when MEASURED readings (ingest API, real factory) arrived within the last five meter intervals.
 - **OFFLINE** — otherwise. The app never shows LIVE for imported, manual or synthetic data.
+
+## Public site, dashboard pages and REST API (v2)
+
+- `src/app/(site)/`: public pages with their own header and footer: `/` overview, `/platform` (one section per module), `/architecture` (layers, security, API reference).
+- The dashboard is three routes sharing a header with period switch and tabs: `/dashboard` (decision loop, KPIs, attention), `/dashboard/energy` (power trace, SEC by heat, 30-day trend), `/dashboard/cost` (cost KPIs, baseline vs recommended, tariff split). Loader: `src/server/dashboard.ts`.
+- REST API v1 (`src/app/api/v1/*`, wrapper `src/server/api/v1.ts`): read-only JSON `{ data, meta }`, session-cookie auth, scoped to the active factory, domain errors mapped to 400/401/403/404/409. Endpoints: `/api/v1` (catalogue), `/me`, `/summary`, `/series`, `/heats`, `/heats/:id`, `/anomalies`, `/recommendations`. Covered by Playwright API tests.
