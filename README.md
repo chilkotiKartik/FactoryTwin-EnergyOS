@@ -1,4 +1,19 @@
+<div align="center">
+
 # FactoryTwin EnergyOS
+
+**Heat-level energy intelligence for small induction foundries: find the wasted energy, explain it, and propose a better schedule.**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Drizzle](https://img.shields.io/badge/ORM-Drizzle-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team)
+[![Tests](https://img.shields.io/badge/tests-90_passing-2EA44F?logo=vitest&logoColor=white)](#)
+[![Hackathon](https://img.shields.io/badge/Yuva_Yodha-Energy_Tech_Hackathon_2026-F59E0B)](#)
+
+</div>
+
+---
 
 Heat-level energy intelligence for small induction foundries. Built for the **Yuva Yodha Energy Tech Hackathon 2026, Challenge 04**.
 
