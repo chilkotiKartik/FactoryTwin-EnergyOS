@@ -1,4 +1,14 @@
-# FactoryTwin EnergyOS
+<div align="center">
+
+<img src="./assets/hero.svg" width="100%" alt="FactoryTwin EnergyOS"/>
+
+<a href="https://github.com/chilkotikartik/FactoryTwin-EnergyOS"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=2600&pause=800&color=00FF9C&center=true&vCenter=true&width=780&height=42&lines=FactoryTwin%20EnergyOS%20%E2%80%94%20Next.js%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind%20CSS%3BHeat-level%20energy%20intelligence%20for%20small%20induction%20foundries%3BClean%20Architecture%20%C2%B7%20Automated%20Setup%20%C2%B7%20Production%20Ready" alt="FactoryTwin EnergyOS animated summary"/></a>
+
+<img src="https://img.shields.io/badge/Next.js-0A0E14?style=flat-square&labelColor=0A0E14&color=00FF9C" alt="Next.js"/> <img src="https://img.shields.io/badge/TypeScript-0A0E14?style=flat-square&labelColor=0A0E14&color=00FF9C" alt="TypeScript"/> <img src="https://img.shields.io/badge/Tailwind%20CSS-0A0E14?style=flat-square&labelColor=0A0E14&color=00FF9C" alt="Tailwind CSS"/>
+
+</div>
+
+<img src="./assets/divider.svg" width="100%" alt=""/>
 
 Heat-level energy intelligence for small induction foundries. Built for the **Yuva Yodha Energy Tech Hackathon 2026, Challenge 04**.
 
@@ -86,3 +96,11 @@ Alerts (new high anomaly, recommendation awaiting a decision, advice paused, met
 - [docs/ASSUMPTIONS_AND_LIMITATIONS.md](docs/ASSUMPTIONS_AND_LIMITATIONS.md) — what is assumed, what is not claimed, sources
 - [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — three-minute demo
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — running it on a server
+
+<div align="center">
+
+<img src="./assets/divider.svg" width="100%" alt=""/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0A0E14,50:00B4FF,100:00FF9C&height=115&section=footer&text=FACTORYTWIN%20ENERGYOS%20%C2%B7%20KARTIK%20CHILKOTI&fontSize=16&fontColor=E2E8F0&fontAlignY=70&animation=fadeIn" width="100%" alt="Footer"/>
+
+</div>
