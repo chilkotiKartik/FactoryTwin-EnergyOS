@@ -77,7 +77,7 @@ Sign in with any demo account (password `energyos-demo`, set by `DEMO_PASSWORD`)
 
 The server refuses to start with `COOKIE_SECURE=true`, demo users and the default demo password.
 
-No secret is ever sent to the browser. Sessions are random opaque tokens stored only as SHA-256 hashes; passwords are scrypt hashes; meter ingest tokens are shown once and stored hashed.
+No secret is ever sent to the browser. Sessions are random opaque tokens stored only as SHA-256 hashes (the public Vercel demo uses signed tokens, see `docs/DEPLOYMENT.md`); passwords are scrypt hashes; meter ingest tokens are shown once and stored hashed.
 
 ## Screens
 

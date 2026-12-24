@@ -71,7 +71,7 @@ Every run stores a snapshot and SHA-256 fingerprint of its inputs (plan revision
 - Every service call takes an `Actor` resolved on the server from the session; queries are always scoped to `actor.factory.id`. A user can only act in factories they are a member of. Hiding buttons is a convenience, not the control.
 - Role permissions are enforced in services (`requirePerm`), covered by integration tests.
 - Zod validation on every input; CSV files are re-validated on commit (the preview is never trusted); size and row limits on uploads and exports; CSV export cells are protected against formula injection.
-- Passwords: scrypt. Sessions: random 256-bit tokens, stored as SHA-256, HttpOnly SameSite=Lax cookies, 12-hour expiry. Login is rate-limited per email.
+- Passwords: scrypt. Sessions: random 256-bit tokens, stored as SHA-256, HttpOnly SameSite=Lax cookies, 12-hour expiry. The public Vercel demo, where instances share no database, uses HMAC-signed tokens instead (`src/server/auth/signed-session.ts`). Login is rate-limited per email.
 - Security headers: per-request nonce CSP for pages (`src/proxy.ts`, scripts need the nonce; styles allow inline attributes for charts), a deny-all CSP for the API, HSTS when `COOKIE_SECURE=true`, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy.
 - Accounts: owners add members (new accounts get a one-time password that must be changed at first sign-in), change roles, reset passwords, disable accounts (only accounts that belong to this factory alone) and remove members; the last active owner cannot be removed or demoted. Users change their password and can sign out other devices.
 - Login takes the same time whether or not the email exists; limited per email and per client address.

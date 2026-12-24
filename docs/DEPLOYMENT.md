@@ -4,11 +4,13 @@ EnergyOS is a standard Next.js Node server with a SQLite file. It needs a persis
 
 ## Vercel (public demo)
 
-The `vercel-build` script migrates and seeds `data/seed.db` at deploy time and ships it with the server bundle. With no `DATABASE_URL` set, each server instance copies that file to `/tmp` on cold start. This is a **demo instance**: changes are not durable, reset whenever an instance restarts, and are not shared between instances (a sign-in can be lost if a request lands on a fresh instance). The banner says "public demo: changes reset".
+The `vercel-build` script migrates and seeds `data/seed.db` at deploy time and ships it with the server bundle. With no `DATABASE_URL` set, each server instance copies that file to `/tmp` on cold start. This is a **demo instance**: changes are not durable, reset whenever an instance restarts, and are not shared between instances (two pages can show different data if different instances answer). The banner says "public demo: changes reset".
 
 Project environment variables: `COOKIE_SECURE="true"`, `SEED_DEMO_USERS="true"` and a non-default `DEMO_PASSWORD` (the start-up check refuses the published default over HTTPS). The password is read at build time for seeding and shown on the login page, so redeploy after changing it.
 
-Self-service sign-up (`/register`) is on unless `ALLOW_REGISTRATION="false"`. On Vercel the database is a per-instance copy in `/tmp`, so sandbox accounts created there disappear when the instance is recycled; the sign-up page says so.
+Demo sign-ins work on every instance: the session cookie is signed with a random key that `vercel-build` creates in `data/session.key` and ships with the server bundle only. Each new deployment gets a new key, so everyone signs in again. Signing out clears the cookie, but because instances share no data, a copied cookie could still work on another instance until it expires (12 hours at most). With `DATABASE_URL` set, the app uses ordinary database sessions instead.
+
+Self-service sign-up (`/register`) is on unless `ALLOW_REGISTRATION="false"`. On Vercel the database is a per-instance copy in `/tmp`, so sandbox accounts created there exist only on the instance that created them and disappear when it is recycled; the sign-up page says so.
 
 For persistence, create a hosted libSQL database (for example Turso), run `pnpm db:setup` against it once, and set `DATABASE_URL="libsql://…"` and `DATABASE_AUTH_TOKEN` in the Vercel project. No code change is needed.
 
