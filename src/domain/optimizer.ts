@@ -226,6 +226,17 @@ export function evaluateSchedule(input: OptimizerInput, starts: number[]): Sched
   const checks: ConstraintCheck[] = [];
   const add = (id: string, label: string, ok: boolean, detail: string) => checks.push({ id, label, status: ok ? "PASS" : "FAIL", detail });
 
+  // Fail closed: comparisons with a missing (NaN) time are all false, so every check below would pass.
+  const missing = input.heats.filter((_, k) => !Number.isFinite(starts[k]));
+  if (missing.length > 0 || starts.length !== input.heats.length) {
+    add(
+      "complete",
+      "Every heat has a start time",
+      false,
+      missing.length > 0 ? `No start time for ${missing.map((h) => h.label).join(", ")}.` : `${starts.length} start times given for ${input.heats.length} heats.`,
+    );
+  }
+
   // One heat at a time on the furnace
   const overlapBad = items.findIndex((it, i) => i > 0 && it.startMin < items[i - 1].tapMin + input.process.turnaroundMinutes);
   add(

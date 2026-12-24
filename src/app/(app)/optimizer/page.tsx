@@ -11,7 +11,7 @@ import { buildInput, latestRun, listRuns } from "@/server/services/optimization"
 import { tariffBands } from "@/server/services/analytics";
 import { primaryFurnace } from "@/server/services/common";
 import { requestNow } from "@/lib/clock";
-import type { OptimizerResult } from "@/domain/optimizer";
+import { currentPracticeStarts, type OptimizerInput, type OptimizerResult } from "@/domain/optimizer";
 import { addDays } from "@/domain/time";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
@@ -23,6 +23,7 @@ import { PlanEditor } from "@/components/optimizer/plan-editor";
 import { RunOptimizerButton } from "@/components/optimizer/run-button";
 import { CreatePlanForm } from "@/components/optimizer/create-plan";
 import { ChecksList, PredictedTable, ScheduleCompare, ScheduleTable, type Predicted } from "@/components/optimizer/schedule-views";
+import { ScheduleSandbox } from "@/components/optimizer/schedule-sandbox";
 import { dayLabel, fmt, hhmm, localTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Schedule optimiser" };
@@ -66,8 +67,14 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
   ]);
   let currentHash: string | null = null;
   let inputError: string | null = null;
+  let builtInput: OptimizerInput | null = null;
   try {
-    currentHash = (await buildInput(db, actor, plan.id)).hash;
+    const built = await buildInput(db, actor, plan.id);
+    currentHash = built.hash;
+    builtInput = {
+      ...built.input,
+      pricePaise: Array.from(built.input.pricePaise),
+    };
   } catch (e) {
     inputError = (e as Error).message;
   }
@@ -87,7 +94,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
           plans.length > 1 ? (
             <div className="flex flex-wrap gap-1">
               {plans.slice(0, 6).map((p) => (
-                <Link key={p.id} href={`/optimizer?plan=${p.id}`} className={`rounded-md border px-2.5 py-1 text-[12px] ${p.id === plan.id ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-2 hover:bg-surface-3"}`}>
+                <Link key={p.id} href={`/optimizer?plan=${p.id}`} className={`rounded-md border px-2.5 py-1 text-[12px] ${p.id === plan.id ? "border-accent/60 bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "border-line bg-surface text-ink-2 hover:bg-surface-3"}`}>
                   {p.planDate}
                 </Link>
               ))}
@@ -141,7 +148,22 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
             </Panel>
           ) : null}
 
-          {result ? (
+          {builtInput && result ? (
+            <ScheduleSandbox
+              // The sandbox keeps edited start times in state; a new plan, run or input must start fresh.
+              key={`${plan.id}-${run!.id}-${currentHash}`}
+              input={builtInput}
+              currentStarts={currentPracticeStarts(builtInput)}
+              recommendedStarts={stale ? null : (result.recommended?.items.map((i) => i.startMin) ?? null)}
+              stale={stale}
+              isSimulation={actor.factory.isSimulation}
+              canExport={can(actor.role, "export")}
+              bands={bandsRes.bands}
+              deadlineMin={plan.deadlineMin}
+              downtime={plan.downtime}
+              planDate={plan.planDate}
+            />
+          ) : result ? (
             <Panel>
               <PanelHeader
                 title={result.status === "OPTIMAL" ? "Current practice vs recommended schedule" : "Current practice vs earliest possible schedule"}

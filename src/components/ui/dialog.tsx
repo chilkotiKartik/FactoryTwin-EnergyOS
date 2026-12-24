@@ -25,10 +25,10 @@ export function Dialog({
     <D.Root open={open} onOpenChange={onOpenChange}>
       {trigger ? <D.Trigger asChild>{trigger}</D.Trigger> : null}
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-ink/40 data-[state=open]:animate-[fadeIn_120ms_ease-out]" />
+        <D.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-[fadeIn_180ms_ease-out]" />
         <D.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 max-h-[92dvh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-surface shadow-2xl data-[state=open]:animate-[popIn_160ms_ease-out]",
+            "fixed left-1/2 top-1/2 z-50 max-h-[92dvh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line-strong bg-surface-solid/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8),0_0_0_1px_rgba(34,211,238,0.08)] backdrop-blur-xl data-[state=open]:animate-[popIn_260ms_cubic-bezier(0.16,1,0.3,1)]",
             wide ? "max-w-3xl" : "max-w-lg",
           )}
         >

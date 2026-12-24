@@ -8,28 +8,12 @@ import { audit } from "../audit";
 import { validation } from "../errors";
 import { loadTariffVersions } from "./common";
 import { rateAt } from "@/domain/tariff";
+import { toCsv } from "@/lib/csv";
 
 export const EXPORT_KINDS = ["heats", "readings", "anomalies", "recommendations", "audit"] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 const MAX_EXPORT_DAYS = 31;
 const MAX_EXPORT_ROWS = 60_000;
-
-/** Quote a CSV cell; neutralise spreadsheet formula injection in text cells. */
-export function csvCell(v: unknown): string {
-  if (v === null || v === undefined) return "";
-  if (typeof v === "number") return Number.isFinite(v) ? String(Math.round(v * 10000) / 10000) : "";
-  if (typeof v === "boolean") return v ? "true" : "false";
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export function toCsv(meta: Record<string, string>, header: string[], rows: unknown[][]): string {
-  const lines = Object.entries(meta).map(([k, v]) => `# ${k}: ${v.replace(/[\r\n]+/g, " ")}`);
-  lines.push(header.map(csvCell).join(","));
-  for (const r of rows) lines.push(r.map(csvCell).join(","));
-  return lines.join("\n") + "\n";
-}
 
 export async function buildExport(db: DB, actor: Actor, kind: string, fromDay: string, toDay: string): Promise<{ filename: string; csv: string }> {
   requirePerm(actor, "export");

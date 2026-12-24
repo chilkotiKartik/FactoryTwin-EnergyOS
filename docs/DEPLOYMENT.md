@@ -2,6 +2,16 @@
 
 EnergyOS is a standard Next.js Node server with a SQLite file. It needs a persistent disk, so use a VM, container host or PaaS with a volume (serverless platforms with an ephemeral filesystem are not suitable unless `DATABASE_URL` points to a hosted libSQL/Turso database).
 
+## Vercel (public demo)
+
+The `vercel-build` script migrates and seeds `data/seed.db` at deploy time and ships it with the server bundle. With no `DATABASE_URL` set, each server instance copies that file to `/tmp` on cold start. This is a **demo instance**: changes are not durable, reset whenever an instance restarts, and are not shared between instances (a sign-in can be lost if a request lands on a fresh instance). The banner says "public demo: changes reset".
+
+Project environment variables: `COOKIE_SECURE="true"`, `SEED_DEMO_USERS="true"` and a non-default `DEMO_PASSWORD` (the start-up check refuses the published default over HTTPS). The password is read at build time for seeding and shown on the login page, so redeploy after changing it.
+
+Self-service sign-up (`/register`) is on unless `ALLOW_REGISTRATION="false"`. On Vercel the database is a per-instance copy in `/tmp`, so sandbox accounts created there disappear when the instance is recycled; the sign-up page says so.
+
+For persistence, create a hosted libSQL database (for example Turso), run `pnpm db:setup` against it once, and set `DATABASE_URL="libsql://…"` and `DATABASE_AUTH_TOKEN` in the Vercel project. No code change is needed.
+
 ## Single server
 
 ```bash
@@ -35,3 +45,19 @@ Background analysis after meter ingest runs inside the server process, so run a 
 - Backups: copy the SQLite file (with `-wal`) while the app is stopped, or use `sqlite3 energyos.db ".backup backup.db"`.
 - Schema changes: edit `src/db/schema.ts`, run `pnpm db:generate`, commit the migration; `pnpm db:setup` applies it.
 - Meter connection: Factory settings → issue an ingest token → configure the gateway to `POST /api/ingest`. The endpoint only receives data.
+
+## Serverless demo (Vercel)
+
+For a public demo of the synthetic factory only. Each server instance creates and seeds its own SQLite file in `/tmp` on start, so data entered during a demo can reset when the platform starts a new instance. Use a VM or container with a volume (above) for anything real.
+
+Environment variables:
+
+```
+DATABASE_URL=file:/tmp/energyos.db
+ENERGYOS_DEMO_BOOTSTRAP=true   # migrate + seed on every cold start
+ENERGYOS_JOBS=false            # no background timers on serverless
+COOKIE_SECURE=true
+DEMO_PASSWORD=<private value>  # required: the app refuses the default password over HTTPS
+```
+
+The sign-in page lists the demo accounts and this password, so use a value meant to be shared.

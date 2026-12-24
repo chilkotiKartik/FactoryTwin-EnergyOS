@@ -18,7 +18,7 @@ test("wrong password is refused", async ({ page }) => {
   await page.fill("#email", "supervisor@foundry-a.test");
   await page.fill("#password", "not-the-password");
   await page.click("button[type=submit]");
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Email or password is incorrect" })).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });
 
@@ -59,6 +59,34 @@ test("analyst runs the optimiser but cannot approve", async ({ page }) => {
   await expect(page.getByText(/cannot approve or reject/)).toBeVisible();
 });
 
+test("sandbox drops old times when inputs change and only exports a labelled feasible draft", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/optimizer");
+  const csv = page.getByRole("button", { name: "What-if CSV" });
+  const optimum = page.getByRole("button", { name: "Optimum" });
+  const shift = page.getByRole("button", { name: "+30m", exact: true });
+  await expect(optimum).toBeVisible();
+  const download = page.waitForEvent("download");
+  await csv.click();
+  expect((await download).suggestedFilename()).toContain("NOT-APPROVED");
+
+  await shift.click();
+  await expect(page.getByText("+30 min shift")).toBeVisible();
+  await page.getByRole("button", { name: /run optimiser/i }).click();
+  await expect(page.getByText("Original alignment")).toBeVisible({ timeout: 60_000 });
+
+  for (let i = 0; i < 20; i++) await shift.click();
+  await expect(csv).toBeDisabled();
+});
+
+test("tariff presets load as assumptions", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/tariffs");
+  await page.getByRole("button", { name: /MSEDCL HT-I/ }).click();
+  await expect(page.getByLabel("Evidence")).toHaveValue("ASSUMPTION");
+  await expect(page.getByLabel(/^Source/)).toHaveValue(/NOT checked/);
+});
+
 test("supervisor approves, records the outcome and saves a verification report", async ({ page }) => {
   await login(page, "supervisor@foundry-a.test");
   await page.goto("/recommendations");
@@ -78,9 +106,12 @@ test("supervisor approves, records the outcome and saves a verification report",
 test("CSV import previews errors and stores only valid rows", async ({ page }) => {
   await login(page, "analyst@foundry-a.test");
   await page.goto("/meters");
-  await page.setInputFiles("#csv-file", path.resolve("public/samples/meter-sample-with-errors.csv"));
   const preview = page.getByTestId("csv-preview");
-  await expect(preview).toBeVisible();
+  // The file input only reacts once the page has hydrated, so retry the pick until the preview shows.
+  await expect(async () => {
+    await page.setInputFiles("#csv-file", path.resolve("public/samples/meter-sample-with-errors.csv"));
+    await expect(preview).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 30000 });
   await expect(preview).toContainText("Reject: 5");
   await expect(preview).toContainText("Duplicate in file: 1");
   await page.getByTestId("csv-commit").click();
@@ -123,4 +154,58 @@ test("owner verifies the audit chain, sees team and alerts, and pages carry a no
   await page.goto("/account");
   await expect(page.getByRole("button", { name: "Change password" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("public site has separate overview, platform and architecture pages", async ({ page }) => {
+  await page.context().clearCookies();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /energy it should have used/i })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Platform" }).click();
+  await expect(page).toHaveURL(/\/platform$/);
+  await expect(page.getByRole("heading", { name: /eight modules/i })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /architecture/i }).click();
+  await expect(page.getByText("/api/v1/summary").first()).toBeVisible();
+});
+
+test("dashboard is split into overview, energy and cost pages", async ({ page }) => {
+  await login(page, "supervisor@foundry-a.test");
+  const tabs = page.getByRole("navigation", { name: "Dashboard sections" });
+  await tabs.getByRole("link", { name: /energy & heats/i }).click();
+  await expect(page).toHaveURL(/\/dashboard\/energy/);
+  await expect(page.getByText("Furnace power and heats")).toBeVisible();
+  await tabs.getByRole("link", { name: /cost & savings/i }).click();
+  await expect(page).toHaveURL(/\/dashboard\/cost/);
+  await expect(page.getByText("Cost by tariff window")).toBeVisible();
+});
+
+test("REST API v1 requires a session and returns factory-scoped JSON", async ({ page, request }) => {
+  const cat = await request.get("/api/v1");
+  expect(cat.ok()).toBeTruthy();
+  expect((await cat.json()).endpoints.length).toBeGreaterThan(5);
+  const anon = await request.get("/api/v1/summary", { headers: { cookie: "" } });
+  expect(anon.status()).toBe(401);
+  await login(page, "analyst@foundry-a.test");
+  const me = await page.request.get("/api/v1/me");
+  expect((await me.json()).data.user.role).toBe("ANALYST");
+  const sum = await page.request.get("/api/v1/summary?from=2026-10-20&to=2026-10-20");
+  const body = await sum.json();
+  expect(body.data.tonnesPoured).toBeCloseTo(6, 1);
+  expect(body.meta.factory.simulation).toBe(true);
+  const heats = await page.request.get("/api/v1/heats?day=2026-10-20&flagged=1");
+  expect((await heats.json()).data.rows.some((h: { heatNo: string }) => h.heatNo === "H07")).toBeTruthy();
+  const bad = await page.request.get("/api/v1/summary?from=2026-13-40");
+  expect(bad.status()).toBe(400);
+});
+
+test("sandbox hides the old recommendation after plan inputs change", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/optimizer");
+  await page.getByRole("button", { name: /run optimiser/i }).click();
+  const optimum = page.getByRole("button", { name: "Optimum" });
+  await expect(optimum).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("optimal for current inputs")).toBeVisible({ timeout: 60_000 });
+  await page.getByLabel("Current practice start HH:MM").fill("06:30");
+  await page.getByRole("button", { name: "Save plan inputs" }).click();
+  await expect(page.getByText(/its recommended times are not shown here/)).toBeVisible();
+  await expect(optimum).toHaveCount(0);
 });
