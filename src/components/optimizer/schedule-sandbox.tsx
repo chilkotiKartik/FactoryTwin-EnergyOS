@@ -249,7 +249,7 @@ export function ScheduleSandbox({
                   className={cn(
                     "flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors",
                     activeTab === "workbench"
-                      ? "bg-ink text-white"
+                      ? "bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent"
                       : "text-ink-2 hover:bg-surface-2",
                   )}
                 >
@@ -262,7 +262,7 @@ export function ScheduleSandbox({
                   className={cn(
                     "flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors",
                     activeTab === "table"
-                      ? "bg-ink text-white"
+                      ? "bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent"
                       : "text-ink-2 hover:bg-surface-2",
                   )}
                 >
@@ -518,7 +518,7 @@ export function ScheduleSandbox({
             title="Heat Timing & Holding Adjusters"
             subtitle="Tweak each heat's start minute to observe how it impacts turnaround, mould waiting, and tariff band placement."
           />
-          <div className="divide-y divide-line border-t border-line">
+          <div className="@container divide-y divide-line border-t border-line">
             {sandboxEval.items.map((it, idx) => {
               const cur = currentEval.items[idx];
               const isHolding = it.holdMin > 0;
@@ -532,7 +532,7 @@ export function ScheduleSandbox({
                 <div
                   key={it.key}
                   className={cn(
-                    "flex flex-col gap-3 p-4 transition-colors lg:flex-row lg:items-center lg:justify-between",
+                    "flex flex-col gap-3 p-4 transition-colors @[700px]:flex-row @[700px]:items-center @[700px]:justify-between",
                     isHolding ? "bg-amber-soft/10" : "hover:bg-surface-2",
                   )}
                 >
@@ -586,7 +586,7 @@ export function ScheduleSandbox({
                   </div>
 
                   {/* Quick Step Buttons */}
-                  <div className="flex items-center gap-1">
+                  <div className="grid w-fit grid-cols-4 gap-1 @[700px]:grid-cols-2 @[820px]:grid-cols-4">
                     <Button size="sm" variant="secondary" onClick={() => adjustHeat(idx, -15)}>
                       −15m
                     </Button>
