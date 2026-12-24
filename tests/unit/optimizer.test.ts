@@ -2,6 +2,24 @@ import { describe, expect, it } from "vitest";
 import { evaluateSchedule, optimise } from "@/domain/optimizer";
 import { deckInput } from "../helpers/optimizer-input";
 
+describe("incomplete start times", () => {
+  const input = deckInput();
+  const starts = optimise(input).recommended!.items.map((i) => i.startMin);
+  it("is never feasible when a heat has no start time", () => {
+    const ev = evaluateSchedule(input, starts.slice(0, -1));
+    expect(ev.feasible).toBe(false);
+    expect(ev.checks.find((c) => c.id === "complete")?.detail).toContain("H12");
+  });
+  it("is never feasible when there are more start times than heats", () => {
+    expect(evaluateSchedule(input, [...starts, 1300]).feasible).toBe(false);
+  });
+  it("adds no extra check to a complete schedule", () => {
+    const ev = evaluateSchedule(input, starts);
+    expect(ev.feasible).toBe(true);
+    expect(ev.checks.some((c) => c.id === "complete")).toBe(false);
+  });
+});
+
 describe("optimiser on the deck day", () => {
   const r = optimise(deckInput());
   it("finds an optimal, fully feasible schedule", () => {

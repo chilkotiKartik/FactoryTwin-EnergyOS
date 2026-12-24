@@ -22,7 +22,7 @@ export interface GanttRow {
   label: string;
   sublabel?: string;
   items: GanttItem[];
-  tone?: "current" | "recommended";
+  tone?: "current" | "recommended" | "sandbox";
 }
 
 const BAND_FILL: Record<string, string> = {
@@ -269,7 +269,9 @@ export function ScheduleGantt({
                       fill={
                         r.tone === "recommended"
                           ? "var(--teal)"
-                          : "var(--ink-2)"
+                          : r.tone === "sandbox"
+                            ? "var(--blue)"
+                            : "var(--ink-2)"
                       }
                     />
                     {it.holdMin > 0 ? (

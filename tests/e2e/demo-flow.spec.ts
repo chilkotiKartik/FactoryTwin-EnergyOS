@@ -59,6 +59,34 @@ test("analyst runs the optimiser but cannot approve", async ({ page }) => {
   await expect(page.getByText(/cannot approve or reject/)).toBeVisible();
 });
 
+test("sandbox drops old times when inputs change and only exports a labelled feasible draft", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/optimizer");
+  const csv = page.getByRole("button", { name: "What-if CSV" });
+  const optimum = page.getByRole("button", { name: "Optimum" });
+  const shift = page.getByRole("button", { name: "+30m", exact: true });
+  await expect(optimum).toBeVisible();
+  const download = page.waitForEvent("download");
+  await csv.click();
+  expect((await download).suggestedFilename()).toContain("NOT-APPROVED");
+
+  await shift.click();
+  await expect(page.getByText("+30 min shift")).toBeVisible();
+  await page.getByRole("button", { name: /run optimiser/i }).click();
+  await expect(page.getByText("Original alignment")).toBeVisible({ timeout: 60_000 });
+
+  for (let i = 0; i < 20; i++) await shift.click();
+  await expect(csv).toBeDisabled();
+});
+
+test("tariff presets load as assumptions", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/tariffs");
+  await page.getByRole("button", { name: /MSEDCL HT-I/ }).click();
+  await expect(page.getByLabel("Evidence")).toHaveValue("ASSUMPTION");
+  await expect(page.getByLabel(/^Source/)).toHaveValue(/NOT checked/);
+});
+
 test("supervisor approves, records the outcome and saves a verification report", async ({ page }) => {
   await login(page, "supervisor@foundry-a.test");
   await page.goto("/recommendations");
@@ -105,4 +133,17 @@ test("phone width has no horizontal page scroll", async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, p).toBeLessThanOrEqual(1);
   }
+});
+
+test("sandbox hides the old recommendation after plan inputs change", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/optimizer");
+  await page.getByRole("button", { name: /run optimiser/i }).click();
+  const optimum = page.getByRole("button", { name: "Optimum" });
+  await expect(optimum).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("optimal for current inputs")).toBeVisible({ timeout: 60_000 });
+  await page.getByLabel("Current practice start HH:MM").fill("06:30");
+  await page.getByRole("button", { name: "Save plan inputs" }).click();
+  await expect(page.getByText(/its recommended times are not shown here/)).toBeVisible();
+  await expect(optimum).toHaveCount(0);
 });
