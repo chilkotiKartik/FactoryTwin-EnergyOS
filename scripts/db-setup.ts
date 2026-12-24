@@ -2,9 +2,12 @@
  * Create / migrate the database and seed the demo.
  *   pnpm db:setup            migrate + seed (idempotent; keeps existing data)
  *   pnpm db:setup --reset    delete the database file first
- *   --standalone             checkpoint the WAL so the file can be copied alone (Vercel seed)
+ *   --standalone             checkpoint the WAL so the file can be copied alone (Vercel seed),
+ *                            and create the key that signs demo sessions next to it
  */
-import { existsSync, rmSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { runMigrations } from "../src/db/migrate";
 import { seedAll } from "../src/server/bootstrap";
 
@@ -30,6 +33,9 @@ async function main() {
     await client.execute("PRAGMA wal_checkpoint(TRUNCATE)");
     await client.execute("PRAGMA journal_mode = DELETE");
     console.log("Database written as a single standalone file.");
+    // A new key per build, so a new deployment starts with nobody signed in.
+    writeFileSync(path.join(path.dirname(url.slice(5)), "session.key"), randomBytes(32).toString("base64url"), { mode: 0o600 });
+    console.log("Demo session key created.");
   }
   client.close();
 }

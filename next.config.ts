@@ -22,9 +22,9 @@ const nextConfig: NextConfig = {
   // Every screen is per-user and per-factory, so pages render dynamically.
   serverExternalPackages: ["@libsql/client", "libsql"],
   poweredByHeader: false,
-  // The deploy-time seed database ships with the server bundle (see src/db/client.ts);
+  // The deploy-time seed database and demo session key ship with the server bundle (see src/db/client.ts);
   // migrations are read at runtime by the optional demo bootstrap (instrumentation.ts).
-  outputFileTracingIncludes: { "/**": ["./data/seed.db", "./drizzle/**/*"] },
+  outputFileTracingIncludes: { "/**": ["./data/seed.db", "./data/session.key", "./drizzle/**/*"] },
   experimental: {
     serverActions: { bodySizeLimit: "3mb" },
     // The build cache does not see Tailwind's source scan, so a warm cache can ship

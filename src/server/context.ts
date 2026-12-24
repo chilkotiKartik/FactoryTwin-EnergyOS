@@ -21,7 +21,7 @@ export interface Actor {
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 export async function sessionFromToken(db: DB, token: string | undefined | null) {
-  if (!token || token.length < 20 || token.length > 200) return null;
+  if (!token || token.length < 20 || token.length > 512) return null;
   const rows = await db
     .select({ session: sessions, user: users })
     .from(sessions)

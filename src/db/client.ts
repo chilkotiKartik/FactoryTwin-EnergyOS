@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createClient, type Client } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
@@ -22,6 +22,21 @@ export function databaseUrl(): string {
 
 export function isEphemeralDemoDb(): boolean {
   return !process.env.DATABASE_URL && !!process.env.VERCEL;
+}
+
+/**
+ * Key for signing demo sessions, created with the seed database at build time
+ * (scripts/db-setup.ts). Null when the instances share one database, or if the
+ * build did not create a key.
+ */
+export function demoSessionKey(): string | null {
+  if (!isEphemeralDemoDb()) return null;
+  try {
+    const key = readFileSync(path.join(process.cwd(), "data", "session.key"), "utf8").trim();
+    return key.length >= 32 ? key : null;
+  } catch {
+    return null;
+  }
 }
 
 function ephemeralCopyOfSeed(): string {
