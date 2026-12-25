@@ -1,3 +1,5 @@
+import { Furnace } from "@/components/cartoon/cast";
+import { Drawing } from "@/components/cartoon/ink";
 import { Logo } from "./logo";
 
 const STEPS = [
@@ -11,16 +13,21 @@ const STEPS = [
 /** Sign in and register: the form first, and what the app does beside it. */
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto min-h-dvh max-w-6xl px-4 pb-12 pt-4 sm:px-6">
-      <header>
-        <Logo className="inline-block py-2.5" />
+    <div className="min-h-dvh pb-12">
+      <header className="on-steel bg-steel text-steel-ink">
+        <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+          <Logo className="inline-block py-2.5" />
+        </div>
       </header>
-      <div className="mt-4 grid items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-20">
+      <div className="mx-auto mt-5 max-w-6xl px-4 sm:px-6 grid items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-20">
         <main id="main" className="rounded-md bg-surface p-5 sm:p-8">
           {children}
         </main>
         <aside className="max-w-md lg:pt-8">
-          <h2 className="text-headline font-semibold">What you&apos;ll find inside</h2>
+          <Drawing viewBox="-10 -8 346 384" className="mb-5 hidden w-[190px] lg:block">
+            <Furnace mood="pour" />
+          </Drawing>
+          <h2 className="poster text-[38px] leading-none">What you&apos;ll find inside</h2>
           <ul className="mt-5 border-t border-line text-[17px] text-ink-2">
             {STEPS.map((s) => (
               <li key={s} className="border-b border-line py-3">

@@ -52,9 +52,9 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
     <>
       <DashboardNav tab="overview" range={range} />
 
-      <section className="mb-8 max-w-[760px]">
+      <section className="mb-7 max-w-[960px]">
         <p className="mb-1 text-ink-2">{oneDay ? dayLong(day) : `${dayShort(fromDay)} to ${dayShort(day)}`}</p>
-        <h1 className="text-[28px] font-semibold leading-[1.14] tracking-[-0.012em] sm:text-[36px]" data-testid="day-headline">
+        <h1 className="wide text-[29px] font-semibold leading-[1.12] sm:text-[40px]" data-testid="day-headline">
           {story.headline}
         </h1>
         {story.explanation.length || story.focus ? (
@@ -69,7 +69,7 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
         ) : null}
       </section>
 
-      <FurnaceStrip trace={trace} title={oneDay ? "The furnace" : `The furnace on ${dayShort(day)}`} />
+      <FurnaceStrip key={day} trace={trace} title={oneDay ? "The furnace" : `The furnace on ${dayShort(day)}`} />
 
       <div className="grid gap-9 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Figures sum={sum} title={oneDay ? "The day in figures" : `The ${RANGES[range].days} days in figures`} minCompleteness={f.minCompleteness} emissionFactor={f.emissionFactor} emissionFactorSource={f.emissionFactorSource} />

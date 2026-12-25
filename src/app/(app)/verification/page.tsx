@@ -114,7 +114,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
         <>
           <Panel className="mb-4">
             <PanelBody>
-              <form className="grid items-end gap-3 sm:grid-cols-3 lg:grid-cols-8" method="get">
+              <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4" method="get">
                 <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2 lg:col-span-1">
                   Baseline day
                   <Select name="baseline" defaultValue={baseline}>

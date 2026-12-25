@@ -37,14 +37,14 @@ export function Sidebar({ isSimulation, pendingApprovals, openAnomalies, canSeeA
   ];
 
   return (
-    <div className="no-print flex flex-wrap items-center justify-between px-4 pt-3 lg:sticky lg:top-0 lg:block lg:max-h-dvh lg:overflow-y-auto lg:py-6 lg:pl-6 lg:pr-3">
-      <Link href="/dashboard" className="rounded-control text-[17px] font-semibold leading-tight lg:mb-6 lg:block">
+    <div className="no-print on-steel flex flex-wrap items-center justify-between bg-steel px-4 py-3 text-steel-ink lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start lg:overflow-y-auto lg:px-4 lg:pb-14 lg:pt-6">
+      <Link href="/dashboard" className="rounded-control text-[18px] font-semibold leading-tight lg:mb-6 lg:block lg:px-2.5">
         FactoryTwin EnergyOS
       </Link>
       <button
         type="button"
         onClick={() => setOpenAt(open ? null : pathname)}
-        className="h-11 rounded-control border border-line-strong px-4 font-semibold lg:hidden"
+        className="h-11 rounded-control border border-steel-line px-4 font-semibold lg:hidden"
         aria-expanded={open}
         aria-controls="main-menu"
       >
@@ -61,13 +61,13 @@ export function Sidebar({ isSimulation, pendingApprovals, openAnomalies, canSeeA
                     href={it.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-control px-2.5 py-2.5 lg:-ml-2.5 lg:py-1.5",
-                      active ? "bg-surface font-semibold text-ink" : "text-ink-2 hover:bg-hover hover:text-ink",
+                      "flex items-center justify-between gap-2 rounded-control px-2.5 py-2.5 lg:py-1.5",
+                      active ? "bg-paper font-semibold text-ink" : "text-steel-ink-2 hover:bg-steel-2 hover:text-steel-ink",
                     )}
                   >
                     {it.label}
                     {it.count ? (
-                      <span className="num font-semibold text-amber">
+                      <span className={cn("num font-semibold", active ? "text-amber" : "text-hold-on-steel")}>
                         {it.count}
                         <span className="sr-only"> {it.countLabel}</span>
                       </span>
@@ -79,7 +79,7 @@ export function Sidebar({ isSimulation, pendingApprovals, openAnomalies, canSeeA
           </ul>
         ))}
       </nav>
-      <p className="mt-6 hidden pr-3 text-[14px] leading-snug text-ink-3 lg:block">No command is sent to plant equipment.</p>
+      <p className="mt-auto hidden px-2.5 pt-6 text-[14px] leading-snug text-steel-ink-2 lg:block">No command is sent to plant equipment.</p>
     </div>
   );
 }

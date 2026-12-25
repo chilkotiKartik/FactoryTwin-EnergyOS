@@ -127,3 +127,132 @@ test("sign out from the command palette", async ({ page }) => {
   await Promise.all([page.waitForURL("**/login"), page.keyboard.press("Enter")]);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
+
+test("the sample day on the front page can be read, re-planned and played", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const day = page.getByTestId("hero-day");
+  const pen = day.getByRole("slider", { name: "Time of day" });
+  await expect(day.getByText("Heat 7, holding, 60 kW")).toBeVisible();
+
+  // The arrow keys move the pen a minute at a time.
+  const before = Number(await pen.inputValue());
+  await pen.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(pen).toHaveValue(String(before + 1));
+
+  // The plan removes the waiting, and going back restores it.
+  await day.getByRole("button", { name: "Planned" }).click();
+  await expect(day.getByText("0 min", { exact: true })).toBeVisible();
+  await expect(day.getByRole("listitem").nth(6)).toContainText("Heat 7, 13:25 to 14:00, held 0 minutes");
+  await day.getByRole("button", { name: "As it ran" }).click();
+  await expect(day.getByText("138 min", { exact: true })).toBeVisible();
+
+  await day.getByRole("button", { name: "Play the day" }).click();
+  await expect(day.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  // It starts again from the morning, and the pen keeps moving.
+  const early = Number(await pen.inputValue());
+  expect(early).toBeLessThan(720);
+  await expect.poll(async () => Number(await pen.inputValue())).toBeGreaterThan(early);
+  await day.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(day.getByRole("button", { name: "Play the day" })).toBeVisible();
+});
+
+test("the furnace on the front page changes mood with the pen", async ({ page }) => {
+  await page.goto("/");
+  const day = page.getByTestId("hero-day");
+  const mood = day.getByTestId("furnace-mood");
+  const pen = day.getByRole("slider", { name: "Time of day" });
+  await expect(mood).toHaveAttribute("data-mood", "hold");
+  await pen.fill("720");
+  await expect(mood).toHaveAttribute("data-mood", "melt");
+  await pen.fill("350");
+  await expect(mood).toHaveAttribute("data-mood", "empty");
+});
+
+test("the comic, the crew and the questions tell the same story as the app", async ({ page }) => {
+  await page.goto("/comic");
+  const comic = page.getByTestId("comic");
+  await expect(comic.getByRole("listitem")).toHaveCount(10);
+  await expect(comic).toContainText("Poured at last. The metal waited 45 minutes.");
+  await expect(comic).toContainText("the day costs ₹2,088 less");
+
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Who uses it" }).click();
+  await page.waitForURL("**/people");
+  await expect(page.getByRole("row", { name: /Approve a plan/ }).getByRole("cell")).toHaveText(["No", "No", "Yes", "Yes"]);
+
+  await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Foundry words" }).click();
+  await page.waitForURL("**/words");
+  await page.goto("/questions");
+  await expect(page.getByText("Are the savings on this site real?")).toBeVisible();
+});
+
+test("printing a poster prints only that poster", async ({ page }) => {
+  // Stand in for the print dialog: record which posters would reach the paper.
+  await page.addInitScript(() => {
+    window.print = () => {
+      const w = window as unknown as { hiddenOnPaper: number };
+      w.hiddenOnPaper = [...document.querySelectorAll("main li")].filter((li) => li.className.includes("print:hidden")).length;
+    };
+  });
+  await page.goto("/posters");
+  await page.getByRole("button", { name: "Print the poster: Mould first, then melt" }).click();
+  expect(await page.evaluate(() => (window as unknown as { hiddenOnPaper: number }).hiddenOnPaper)).toBe(5);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(6);
+});
+
+test("a missing page says so and leads back", async ({ page }) => {
+  const res = await page.goto("/no-such-page");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Nothing melting here" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Home page" })).toBeVisible();
+});
+
+test.describe("the 3D cartoon", () => {
+  /** Test machines have no graphics card, so let the page use the slow software renderer it normally refuses. */
+  const allowSoftware3d = () => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, opts?: object) {
+      return real.call(this, type, { ...opts, failIfMajorPerformanceCaveat: false });
+    } as typeof real;
+  };
+
+  test("plays, and can be paused", async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const problems: string[] = [];
+    page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+    await page.addInitScript(allowSoftware3d);
+    await page.goto("/");
+    await expect(page.getByTestId("scene")).toHaveAttribute("data-scene", "live", { timeout: 30_000 });
+    // The day starts by itself, and pausing the cartoon stops the clock as well.
+    await expect(page.getByTestId("hero-day").getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Pause the cartoon" }).click();
+    await expect(page.getByTestId("hero-day").getByRole("button", { name: "Play the day" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play the cartoon" })).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test("holds still for people who ask for less motion", async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(allowSoftware3d);
+    await page.goto("/");
+    await expect(page.getByTestId("scene")).toHaveAttribute("data-scene", "still", { timeout: 30_000 });
+    await expect(page.getByRole("button", { name: /the cartoon/ })).toHaveCount(0);
+  });
+
+  test("leaves the drawing in place, and fetches nothing, where 3D can't run", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, opts?: object) {
+        (window as unknown as { asked3d?: boolean }).asked3d ||= type === "webgl2";
+        return type === "webgl2" ? null : real.call(this, type, opts);
+      } as typeof real;
+    });
+    await page.goto("/");
+    await page.waitForFunction(() => (window as unknown as { asked3d?: boolean }).asked3d);
+    await expect(page.getByTestId("scene")).toHaveAttribute("data-scene", "drawing");
+    await expect(page.getByRole("img", { name: /^Cartoon: a furnace full of hot metal/ })).toBeVisible();
+  });
+});

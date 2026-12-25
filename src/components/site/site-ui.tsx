@@ -14,15 +14,15 @@ export function Section({ id, className, children }: { id?: string; className?: 
 export function SectionTitle({ title, children, as: H = "h2" }: { title: React.ReactNode; children?: React.ReactNode; as?: "h1" | "h2" }) {
   return (
     <div className="mb-7 max-w-3xl">
-      <H className={cn("font-semibold text-ink", H === "h1" ? "text-[32px] leading-[1.12] sm:text-display" : "text-headline")}>{title}</H>
+      <H className={cn("poster text-ink", H === "h1" ? "text-[48px] leading-[0.94] sm:text-[72px]" : "text-[36px] leading-none sm:text-[44px]")}>{title}</H>
       {children ? <p className="mt-3 max-w-[62ch] text-[17px] text-ink-2">{children}</p> : null}
     </div>
   );
 }
 
-export function CtaLink({ href, children, variant = "primary" }: { href: string; children: React.ReactNode; variant?: "primary" | "ghost" }) {
+export function CtaLink({ href, children, variant = "primary" }: { href: string; children: React.ReactNode; variant?: "primary" | "ghost" | "paper" }) {
   return (
-    <Button asChild size="lg" variant={variant === "primary" ? "primary" : "secondary"}>
+    <Button asChild size="lg" variant={variant === "ghost" ? "secondary" : variant}>
       <Link href={href}>{children}</Link>
     </Button>
   );

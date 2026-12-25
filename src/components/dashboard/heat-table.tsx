@@ -31,7 +31,7 @@ export function HeatTable({ heats, timeZone, showDay, label }: { heats: HeatRow[
           {heats.map((h) => {
             const over = Boolean(h.anomalySeverity);
             return (
-              <tr key={h.id} className={cn("hover:bg-[#dfe5e3]", over && "font-semibold")}>
+              <tr key={h.id} className={cn("hover:bg-hover", over && "font-semibold")}>
                 <td className={cn(td, "pl-0 text-left")}>
                   <Link href={`/heats/${h.id}`} className="inline-block py-2.5 pr-3 underline underline-offset-4">
                     {heatName(h.heatNo)}

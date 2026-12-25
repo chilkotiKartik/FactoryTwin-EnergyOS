@@ -10,6 +10,18 @@ function Row({ term, children, warn }: { term: string; children: React.ReactNode
     </div>
   );
 }
+/** The three numbers people ask for first. */
+function Lead({ term, value, unit, warn }: { term: string; value: string; unit?: string; warn?: boolean }) {
+  return (
+    <div>
+      <dt className="text-ink-2">{term}</dt>
+      <dd className={cn("wide whitespace-nowrap text-[22px] font-semibold leading-tight sm:text-[32px]", warn && "text-amber")}>
+        {value}
+        {unit ? <span className="text-[16px] font-normal"> {unit}</span> : null}
+      </dd>
+    </div>
+  );
+}
 const Aside = ({ children }: { children: React.ReactNode }) => <small className="text-[14px] font-normal text-ink-3"> {children}</small>;
 
 /** The period's totals as a ledger, with how each is worked out one click away. */
@@ -21,16 +33,19 @@ export function Figures({ sum, title, minCompleteness, emissionFactor, emissionF
       <h2 id="figures-h" className="mb-1.5 text-[18px] font-semibold">
         {title}
       </h2>
+      <dl className="mb-5 mt-3 flex flex-wrap gap-x-5 gap-y-4 sm:gap-x-10">
+        <Lead term="Energy per tonne" value={sum.sec === null ? "—" : fmt(sum.sec, 1)} unit={sum.sec === null ? undefined : "kWh"} />
+        <Lead term="Cost per tonne" value={inr(sum.costPerTonnePaise)} />
+        <Lead term="Metal waiting" value={fmt(sum.holdingMinutes, 0)} unit="min" warn={sum.holdingKwh >= 0.5} />
+      </dl>
       <dl className="grid gap-x-8 sm:grid-cols-2">
         <Row term="Metal poured">
           {fmt(sum.tonnesPoured, 2)} t<Aside>{sum.heatsTapped} {sum.heatsTapped === 1 ? "heat" : "heats"}</Aside>
         </Row>
         <Row term="Energy used">{fmt(sum.energyKwh, 0)} kWh</Row>
-        <Row term="Energy per tonne">{sum.sec === null ? "—" : `${fmt(sum.sec, 1)} kWh`}</Row>
         <Row term="Energy cost">{inr(sum.costPaise)}</Row>
-        <Row term="Cost per tonne">{inr(sum.costPerTonnePaise)}</Row>
-        <Row term="Spent holding" warn={sum.holdingKwh >= 0.5}>
-          {fmt(sum.holdingKwh, 0)} kWh<Aside>{fmt(sum.holdingMinutes, 0)} min</Aside>
+        <Row term="Energy spent holding" warn={sum.holdingKwh >= 0.5}>
+          {fmt(sum.holdingKwh, 0)} kWh
         </Row>
         <Row term="Meter readings" warn={complete !== null && complete < minCompleteness}>
           {complete === null ? "None" : `${fmt(Math.floor(complete * 1000) / 10, complete === 1 ? 0 : 1)}%`}

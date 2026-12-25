@@ -52,13 +52,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       {actor.factory.isSimulation ? (
-        <p role="note" className="no-print bg-ink px-4 py-1.5 text-[14px] text-[#dfe7e5] lg:px-6">
+        <p role="note" className="no-print bg-steel-2 px-4 py-1.5 text-[14px] text-steel-ink lg:px-6">
           Demo with simulated data. It is not a record of a real foundry{isEphemeralDemoDb() ? ", and changes reset" : ""}.
         </p>
       ) : null}
-      <div className="mx-auto max-w-[1440px] lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:items-start">
+      <div className="lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:items-start">
         <Sidebar isSimulation={actor.factory.isSimulation} pendingApprovals={pending.length} openAnomalies={openAnoms.length} canSeeAudit={can(actor.role, "audit.view")} />
-        <div className="min-w-0 px-4 pb-14 pt-3 lg:pl-5 lg:pr-7 lg:pt-4">
+        <div className="mx-auto w-full min-w-0 max-w-[1280px] px-4 pb-14 pt-3 lg:px-8 lg:pt-4">
           <Topbar
             actor={{ name: actor.name, email: actor.email, role: actor.role }}
             factories={actor.memberships}

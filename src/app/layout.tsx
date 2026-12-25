@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin } from "next/font/google";
+import { Anek_Latin, Londrina_Solid } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
 // Anek is drawn by an Indian foundry, has a proper ₹, and its figures line up in tables.
-const anek = Anek_Latin({ subsets: ["latin", "latin-ext"], variable: "--font-anek", display: "swap" });
+const anek = Anek_Latin({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-anek", display: "swap" });
+
+// Londrina is based on hand-painted street signs. It is only used for poster lettering.
+const londrina = Londrina_Solid({ subsets: ["latin"], weight: "900", variable: "--font-londrina", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "FactoryTwin EnergyOS", template: "%s · FactoryTwin EnergyOS" },
@@ -15,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#e6eae9", colorScheme: "light",
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={anek.variable}>
+    <html lang="en-IN" className={`${anek.variable} ${londrina.variable}`}>
       <body className="min-h-dvh">
         {children}
         <Toaster position="bottom-right" theme="light" richColors closeButton toastOptions={{ style: { fontFamily: "var(--font-anek)", fontSize: "15px" } }} />

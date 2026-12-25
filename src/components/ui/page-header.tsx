@@ -21,7 +21,7 @@ export function PageHeader({ title, description, crumbs, actions }: { title: str
             ))}
           </nav>
         ) : null}
-        <h1 className="text-[30px] font-semibold leading-tight">{title}</h1>
+        <h1 className="wide text-[30px] font-semibold leading-tight">{title}</h1>
         {description ? <p className="mt-1 max-w-[68ch] text-[17px] text-ink-2">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

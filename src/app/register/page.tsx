@@ -14,7 +14,7 @@ export default async function RegisterPage() {
   const enabled = registrationEnabled();
   return (
     <AuthLayout>
-      <h1 className="text-[30px] font-semibold leading-tight">Create your sandbox</h1>
+      <h1 className="wide text-[30px] font-semibold leading-tight">Create your sandbox</h1>
       <p className="mt-1 text-ink-2">You get a private factory with 31 days of simulated furnace data to work with.</p>
       {enabled ? (
         <>

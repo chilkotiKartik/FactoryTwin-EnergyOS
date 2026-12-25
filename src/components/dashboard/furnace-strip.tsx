@@ -1,37 +1,48 @@
-import Link from "next/link";
-import { cn } from "@/lib/cn";
-import { heatName, hhmm } from "@/lib/format";
+"use client";
+
+import { useMemo } from "react";
+import { fmt, heatName, hhmm, inr } from "@/lib/format";
+import { readingsPath, runningTotals } from "@/domain/day-trace";
+import { ChartPaper, furnaceAt } from "@/components/recorder/chart-paper";
+import { usePen } from "@/components/recorder/use-pen";
 import type { TraceData } from "@/server/services/analytics";
 
-const RATE: Record<string, { text: string; cls: string }> = {
-  NORMAL: { text: "Normal rate", cls: "bg-[#e0e5e4] text-ink-2" },
-  SOLAR: { text: "Cheaper solar hours", cls: "bg-[var(--band-solar)] text-[var(--band-solar-ink)]" },
-  PEAK: { text: "Peak rate", cls: "bg-[var(--band-peak)] text-ink" },
-  OFFPEAK: { text: "Off-peak rate", cls: "bg-[var(--band-offpeak)] text-ink" },
-};
-
-/** The day's heats laid out in time: solid while melting, hatched orange while hot metal waits. */
+/** The day's meter readings on chart paper, with each heat below: solid while melting, hatched while hot metal waits. */
 export function FurnaceStrip({ trace, title }: { trace: TraceData; title: string }) {
   const heats = trace.heats.map((h) => {
     const end = h.tapMin ?? h.meltEndMin ?? h.startMin + 5;
-    return { ...h, end, ready: Math.min(h.meltEndMin ?? end, end), held: Math.round(h.holdingMinutes ?? 0) };
+    const held = Math.round(h.holdingMinutes ?? 0);
+    return {
+      key: h.id,
+      no: heatName(h.heatNo).replace(/^Heat /, ""),
+      startMin: h.startMin,
+      meltEndMin: Math.min(h.meltEndMin ?? end, end),
+      tapMin: end,
+      flagged: h.flagged,
+      href: `/heats/${h.id}`,
+      said: `${heatName(h.heatNo)}, ${hhmm(h.startMin)} to ${h.tapMin === null ? "not tapped yet" : hhmm(h.tapMin)}, held ${held} ${held === 1 ? "minute" : "minutes"}`,
+    };
   });
+  const first = heats.length ? Math.min(...heats.map((h) => h.startMin)) : 0;
+  const last = heats.length ? Math.max(...heats.map((h) => h.tapMin)) : 1;
+  // A little blank paper before the first heat and after the last.
+  const from = Math.max(0, first - 15);
+  const to = Math.min(1440, last + 15);
+  const worst = heats.filter((h) => h.flagged).sort((a, b) => b.tapMin - b.meltEndMin - (a.tapMin - a.meltEndMin))[0];
+  const pen = usePen(from, to, worst ? Math.round((worst.meltEndMin + worst.tapMin) / 2) : last);
+  const path = useMemo(() => readingsPath(trace.points, from, to), [trace.points, from, to]);
   if (!heats.length) return null;
-  const from = Math.min(...heats.map((h) => h.startMin));
-  const to = Math.max(...heats.map((h) => h.end));
-  const span = Math.max(1, to - from);
-  const x = (m: number) => (100 * (Math.min(Math.max(m, from), to) - from)) / span;
-  // Only the longest flagged hold is written on the strip, so labels never collide.
-  const worst = heats.filter((h) => h.flagged && h.held >= 10).sort((a, b) => b.held - a.held)[0];
-  const step = span > 720 ? 240 : 180;
-  const hours: number[] = [];
-  for (let m = Math.ceil(from / step) * step; m <= to; m += step) hours.push(m);
+
+  const now = furnaceAt(heats, pen.minute);
+  const kw = trace.points[Math.min(1439, Math.floor(pen.minute))]?.kw ?? null;
+  const reading = kw === null ? "no meter reading" : `${fmt(kw, 0)} kW`;
+  const soFar = runningTotals(trace.points, trace.tariffBands, pen.minute);
 
   return (
-    <section aria-labelledby="furnace-h" className="-mx-4 mb-8 bg-surface px-4 pb-4 pt-4 sm:mx-0 sm:rounded-md sm:px-5">
-      <div className="mb-9 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+    <section aria-labelledby="furnace-h" className="-mx-4 mb-9 sm:mx-0" data-testid="furnace-strip">
+      <div className="mb-2.5 flex flex-wrap items-baseline gap-x-5 gap-y-1 px-4 sm:px-0">
         <h2 id="furnace-h" className="mr-auto text-[18px] font-semibold">
-          {title}, {hhmm(from)} to {hhmm(to)}
+          {title}, {hhmm(first)} to {hhmm(last)}
         </h2>
         <span className="inline-flex items-center gap-2 text-[14px] text-ink-2">
           <i className="h-3 w-3.5 rounded-xs bg-melt" aria-hidden /> Melting
@@ -40,47 +51,30 @@ export function FurnaceStrip({ trace, title }: { trace: TraceData; title: string
           <i className="hatch-amber h-3 w-3.5 rounded-xs" aria-hidden /> Holding hot metal
         </span>
       </div>
-      <ol className="relative h-[74px]" data-testid="furnace-strip">
-        {heats.map((h) => {
-          const width = Math.max(1, h.end - h.startMin);
-          const melt = (100 * Math.max(0, h.ready - h.startMin)) / width;
-          const said = `${heatName(h.heatNo)}, ${hhmm(h.startMin)} to ${h.tapMin === null ? "not tapped yet" : hhmm(h.tapMin)}, held ${h.held} ${h.held === 1 ? "minute" : "minutes"}`;
-          return (
-            <li key={h.id} className="absolute top-0" style={{ left: `${x(h.startMin)}%`, width: `${(100 * width) / span}%` }}>
-              <Link href={`/heats/${h.id}`} aria-label={said} title={said} className="group block">
-                {h === worst ? (
-                  <span className={cn("absolute bottom-full whitespace-nowrap pb-1 text-[14px] font-semibold leading-tight text-amber", x(h.end) < 25 ? "left-0" : "right-0")}>Held {h.held} min</span>
-                ) : null}
-                <span className="flex h-[54px] overflow-hidden rounded-xs group-hover:brightness-110">
-                  <span className="bg-melt" style={{ width: `${melt}%` }} />
-                  <span className="hatch-amber" style={{ width: `${100 - melt}%` }} />
-                </span>
-                <span className={cn("mt-1 block overflow-hidden text-[13px] leading-none", h.flagged ? "font-bold text-amber" : "text-ink-3")}>{heatName(h.heatNo).replace(/^Heat /, "")}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="relative mt-1 h-6 text-[13px] leading-6">
-        {trace.tariffBands
-          .filter((b) => b.endMin > from && b.startMin < to)
-          .map((b) => {
-            const w = x(b.endMin) - x(b.startMin);
-            const r = RATE[b.kind] ?? RATE.NORMAL;
-            const price = `₹${(b.ratePaise / 100).toFixed(2)} per kWh`;
-            return (
-              <span key={b.startMin} title={`${r.text}, ${price}`} className={cn("absolute top-0 h-full overflow-hidden whitespace-nowrap", r.cls, w > 14 && "pl-2")} style={{ left: `${x(b.startMin)}%`, width: `${w}%` }}>
-                {w > 14 ? r.text : <span className="sr-only">{r.text}</span>}
-              </span>
-            );
-          })}
-      </div>
-      <div className="relative mt-1 h-5 text-[13px] text-ink-3" aria-hidden>
-        {hours.map((m) => (
-          <span key={m} className={cn("absolute", x(m) > 94 ? "-translate-x-full" : "")} style={{ left: `${x(m)}%` }}>
-            {hhmm(m)}
-          </span>
-        ))}
+      <ChartPaper
+        path={path}
+        heats={heats}
+        bands={trace.tariffBands}
+        from={from}
+        to={to}
+        minute={pen.minute}
+        kw={kw}
+        onMinute={pen.moveTo}
+        drawnTo={pen.playing ? pen.minute : undefined}
+        sliderLabel="Time of day"
+        valueText={`${hhmm(pen.minute)}, ${now.text}, ${reading}`}
+        heightClass="h-[150px] sm:h-[180px]"
+      />
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 px-4 sm:px-0">
+        <button type="button" onClick={pen.playing ? pen.pause : pen.play} className="h-10 min-w-30 cursor-pointer rounded-control border border-line-strong bg-surface-2 px-3.5 text-[15px] font-semibold hover:bg-surface-3">
+          {pen.playing ? "Pause" : "Play the day"}
+        </button>
+        <p>
+          <b className="inline-block min-w-12 font-semibold">{hhmm(pen.minute)}</b> <span className={now.holding ? "font-semibold text-amber" : undefined}>{now.text}, {reading}</span>
+        </p>
+        <p className="text-ink-2">
+          {fmt(soFar.kwh, 0)} kWh and {inr(soFar.costPaise)} so far
+        </p>
       </div>
     </section>
   );

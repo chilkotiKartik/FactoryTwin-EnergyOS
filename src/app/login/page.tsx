@@ -16,7 +16,7 @@ export default async function LoginPage() {
     return (
       <AuthLayout>
         <p className="text-ink-2">Already signed in</p>
-        <h1 className="text-[30px] font-semibold leading-tight">Hi, {actor.name.split(" ")[0]}</h1>
+        <h1 className="wide text-[30px] font-semibold leading-tight">Hi, {actor.name.split(" ")[0]}</h1>
         <p className="mt-1.5 text-[15.5px] text-ink-2">
           You are signed in as <b className="text-ink">{actor.email}</b> ({ROLE_LABEL[actor.role]}, {actor.factory.name}).
         </p>
@@ -36,7 +36,7 @@ export default async function LoginPage() {
   const showDemo = (process.env.SEED_DEMO_USERS ?? "true") !== "false";
   return (
     <AuthLayout>
-      <h1 className="text-[30px] font-semibold leading-tight">Sign in</h1>
+      <h1 className="wide text-[30px] font-semibold leading-tight">Sign in</h1>
       <LoginForm
         demo={
           showDemo

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { currentActor } from "@/server/auth/session-next";
 import { PublicShell } from "@/components/public/public-shell";
-import { CtaLink, SectionTitle } from "@/components/site/site-ui";
+import { PageTop } from "@/components/public/page-top";
+import { Furnace, Meter, Person, Sun } from "@/components/cartoon/cast";
+import { Drawing } from "@/components/cartoon/ink";
+import { CtaLink } from "@/components/site/site-ui";
 
 export const metadata: Metadata = { title: "How it works" };
 
@@ -45,22 +48,31 @@ const STEPS = [
   },
 ];
 
+const PICTURES = [
+  { box: "-6 0 192 252", art: <Meter /> },
+  { box: "-10 -8 346 384", art: <Furnace mood="hold" /> },
+  { box: "-134 -134 268 268", art: <Sun /> },
+  { box: "6 -4 244 434", art: <Person who="supervisor" /> },
+  { box: "6 -4 244 434", art: <Person who="operator" /> },
+  { box: "6 -4 244 434", art: <Person who="analyst" /> },
+];
+
 export default async function HowItWorks() {
   const signedIn = Boolean(await currentActor());
   return (
     <PublicShell signedIn={signedIn}>
-      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:pt-14">
-        <SectionTitle as="h1" title="From a meter reading to a checked saving">
-          Each step says what the app does, and the rule that keeps it honest. All demo data is simulated and labelled as such.
-        </SectionTitle>
-        <ol className="max-w-3xl">
+      <PageTop title="From a meter reading to a checked saving" ground="paper">
+        Each step says what the app does, and the rule that keeps it honest. All demo data is simulated and labelled as such.
+      </PageTop>
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <ol>
           {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-4 border-t border-line py-6">
-              <span className="w-6 shrink-0 text-[20px] leading-snug text-ink-3" aria-hidden>
-                {i + 1}
-              </span>
+            <li key={s.title} className="grid grid-cols-[92px_minmax(0,1fr)] gap-x-5 border-b border-line-strong py-8 sm:grid-cols-[200px_minmax(0,62ch)] sm:gap-x-12">
+              <Drawing viewBox={PICTURES[i].box} className="block h-[110px] w-full sm:h-[190px]">
+                {PICTURES[i].art}
+              </Drawing>
               <div>
-                <h2 className="text-[20px] font-semibold leading-snug">{s.title}</h2>
+                <h2 className="poster text-[28px] leading-none sm:text-[34px]">{s.title}</h2>
                 <p className="mt-2 text-[17px] text-ink-2">{s.what}</p>
                 <p className="mt-3 text-[17px] text-ink-2">
                   <b className="font-semibold text-ink">The rule:</b> {s.guard}
@@ -70,7 +82,7 @@ export default async function HowItWorks() {
             </li>
           ))}
         </ol>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <CtaLink href="/#simulator">Try the simulator</CtaLink>
           <CtaLink href={signedIn ? "/dashboard" : "/register"} variant="ghost">
             {signedIn ? "Open dashboard" : "Create a sandbox"}

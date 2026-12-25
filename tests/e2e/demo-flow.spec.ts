@@ -159,11 +159,11 @@ test("owner verifies the audit chain, sees team and alerts, and pages carry a no
 test("public site has separate overview, platform and architecture pages", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /energy it should have used/i })).toBeVisible();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Platform" }).click();
+  await expect(page.getByRole("heading", { name: "Don't keep hot metal waiting", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: "Every part of the app" }).click();
   await expect(page).toHaveURL(/\/platform$/);
   await expect(page.getByRole("heading", { name: /eight modules/i })).toBeVisible();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /architecture/i }).click();
+  await page.getByRole("navigation", { name: "All pages" }).getByRole("link", { name: /architecture/i }).click();
   await expect(page.getByText("/api/v1/summary").first()).toBeVisible();
 });
 
@@ -208,4 +208,13 @@ test("sandbox hides the old recommendation after plan inputs change", async ({ p
   await page.getByRole("button", { name: "Save plan inputs" }).click();
   await expect(page.getByText(/its recommended times are not shown here/)).toBeVisible();
   await expect(optimum).toHaveCount(0);
+});
+
+test("changing the day moves the furnace chart to that day", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  const pen = page.getByTestId("furnace-strip").getByRole("slider", { name: "Time of day" });
+  const days = await page.locator("#day-select option").evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
+  await page.selectOption("#day-select", days.find((d) => d.endsWith("-10-20"))!);
+  await expect(page.getByTestId("day-headline")).toContainText("Heat 7 waited 45 minutes");
+  await expect(pen).toHaveAttribute("aria-valuetext", /Heat 7, holding/);
 });

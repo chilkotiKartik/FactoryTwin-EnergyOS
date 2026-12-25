@@ -41,7 +41,7 @@ export function DashboardHeader({ tab, range, description }: { tab: DashTab; ran
   return (
     <>
       <DashboardNav tab={tab} range={range} />
-      <h1 className="text-[30px] font-semibold leading-tight">{TABS.find((t) => t.key === tab)!.label}</h1>
+      <h1 className="wide text-[30px] font-semibold leading-tight">{TABS.find((t) => t.key === tab)!.label}</h1>
       {description ? <p className="mb-6 mt-1 max-w-[68ch] text-[17px] text-ink-2">{description}</p> : null}
     </>
   );
