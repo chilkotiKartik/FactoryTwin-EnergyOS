@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, eq, sql } from "drizzle-orm";
-import { AlertTriangle, CalendarClock, PauseCircle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, PauseCircle, ShieldCheck } from "lucide-react";
 import { getDb } from "@/db/client";
 import { plannedHeats, recommendations } from "@/db/schema";
 import { requireActor } from "@/server/auth/session-next";
@@ -44,7 +44,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
       <>
         <PageHeader title="Schedule optimiser" crumbs={[{ label: actor.factory.name }, { label: "Optimiser" }]} />
         <Panel>
-          <EmptyState icon={CalendarClock} title="No production plan yet">
+          <EmptyState  title="No production plan yet">
             The optimiser needs a plan: the heats to melt, their mould-ready times, orders and the dispatch deadline.
           </EmptyState>
           {canPlan && !actor.factory.isSimulation ? (
@@ -94,7 +94,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
           plans.length > 1 ? (
             <div className="flex flex-wrap gap-1">
               {plans.slice(0, 6).map((p) => (
-                <Link key={p.id} href={`/optimizer?plan=${p.id}`} className={`rounded-md border px-2.5 py-1 text-[12px] ${p.id === plan.id ? "border-accent/60 bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "border-line bg-surface text-ink-2 hover:bg-surface-3"}`}>
+                <Link key={p.id} href={`/optimizer?plan=${p.id}`} className={`rounded-md border px-2.5 py-1 text-[13.5px] ${p.id === plan.id ? "border-accent/60 bg-accent font-semibold text-on-accent" : "border-line bg-surface text-ink-2 hover:bg-surface-3"}`}>
                   {p.planDate}
                 </Link>
               ))}
@@ -110,7 +110,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
             <PanelBody className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[15px] font-semibold">Plan for {dayLabel(plan.planDate)}</span>
+                  <span className="text-[16px] font-semibold">Plan for {dayLabel(plan.planDate)}</span>
                   <Badge>rev {plan.revision}</Badge>
                   <Evidence label={plan.provenance === "SIMULATED" ? "SIMULATED" : "MANUAL"} />
                   {!run ? <Badge>not yet optimised</Badge> : null}
@@ -119,16 +119,16 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                   {run?.status === "INFEASIBLE" ? <Badge tone="red">infeasible</Badge> : null}
                   {paused ? <Badge tone="amber">paused: data quality</Badge> : null}
                 </div>
-                <p className="text-[13px] text-ink-3">
+                <p className="text-[14.5px] text-ink-3">
                   {heats.length} heats · {fmt(heats.reduce((s, h) => s + h.pouredKg, 0) / 1000, 2)} t · deadline {hhmm(plan.deadlineMin)} · current practice starts {hhmm(plan.currentPracticeStartMin)}
                   {run ? <> · last run {localTime(run.createdAt, tz, true)}</> : null}
                 </p>
-                {inputError ? <p className="text-[13px] text-red">{inputError}</p> : null}
+                {inputError ? <p className="text-[14.5px] text-red">{inputError}</p> : null}
               </div>
               {canRun ? (
                 <RunOptimizerButton planId={plan.id} disabled={!!inputError} />
               ) : (
-                <p className="text-[12px] text-ink-3">Your role ({actor.role.toLowerCase()}) can view results but not run the optimiser.</p>
+                <p className="text-[13.5px] text-ink-3">Your role ({actor.role.toLowerCase()}) can view results but not run the optimiser.</p>
               )}
             </PanelBody>
           </Panel>
@@ -139,8 +139,8 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                 <PauseCircle className="mt-0.5 size-5 shrink-0 text-amber" aria-hidden />
                 <div>
                   <p className="font-semibold text-ink">Advice is paused</p>
-                  <p className="mt-1 text-[14px] text-ink-2">{paused.message}</p>
-                  <Link href="/meters#gaps" className="mt-2 inline-block text-[13px] font-medium text-blue hover:underline">
+                  <p className="mt-1 text-[15px] text-ink-2">{paused.message}</p>
+                  <Link href="/meters#gaps" className="mt-2 inline-block text-[14.5px] font-medium text-blue hover:underline">
                     Open meter data quality →
                   </Link>
                 </div>
@@ -191,13 +191,13 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                     <li key={i} className="flex gap-2 rounded-md border border-red/30 bg-red-soft px-3 py-2">
                       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red" aria-hidden />
                       <div>
-                        <p className="text-[13px] font-semibold text-ink">{b.constraint}</p>
-                        <p className="text-[13px] text-ink-2">{b.detail}</p>
+                        <p className="text-[14.5px] font-semibold text-ink">{b.constraint}</p>
+                        <p className="text-[14.5px] text-ink-2">{b.detail}</p>
                       </div>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[13px] text-ink-3">To make a plan feasible: move the deadline, shorten or move downtime, bring mould readiness forward, or split production across days. Edit the inputs on the right and re-run.</p>
+                <p className="mt-3 text-[14.5px] text-ink-3">To make a plan feasible: move the deadline, shorten or move downtime, bring mould readiness forward, or split production across days. Edit the inputs on the right and re-run.</p>
               </PanelBody>
             </Panel>
           ) : null}
@@ -210,7 +210,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                   subtitle={latestRecForRun ? `Recommendation v${latestRecForRun.version} · ${latestRecForRun.status.toLowerCase()}` : "No change recommended"}
                   actions={
                     latestRecForRun ? (
-                      <Button asChild size="sm" variant={latestRecForRun.status === "PENDING" ? "amber" : "secondary"}>
+                      <Button asChild size="sm" variant={latestRecForRun.status === "PENDING" ? "primary" : "secondary"}>
                         <Link href={`/recommendations/${latestRecForRun.id}`}>{latestRecForRun.status === "PENDING" ? "Review & decide" : "Open recommendation"}</Link>
                       </Button>
                     ) : null
@@ -220,7 +220,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                   {latestRecForRun ? (
                     <PredictedTable p={latestRecForRun.predicted as unknown as Predicted} />
                   ) : (
-                    <p className="text-[14px] text-ink-2">The best feasible schedule matches current practice within ₹1 and 1 kWh, so there is nothing to approve.</p>
+                    <p className="text-[15px] text-ink-2">The best feasible schedule matches current practice within ₹1 and 1 kWh, so there is nothing to approve.</p>
                   )}
                 </PanelBody>
               </Panel>
@@ -240,11 +240,11 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
           {result ? (
             <Panel>
               <PanelHeader title="Solver" />
-              <PanelBody className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
+              <PanelBody className="grid gap-x-6 gap-y-2 text-[14.5px] sm:grid-cols-2">
                 <Meta k="Status" v={result.status} />
                 <Meta k="Method" v={`${result.solver} v${result.solverVersion} (exact dynamic programme)`} />
                 <Meta k="Runtime" v={`${fmt(result.runtimeMs, 1)} ms · ${fmt(result.statesExplored)} states`} />
-                <Meta k="Input fingerprint" v={<code className="font-mono text-[12px]">{run!.inputHash.slice(0, 16)}</code>} />
+                <Meta k="Input fingerprint" v={<code className="font-mono text-[13.5px]">{run!.inputHash.slice(0, 16)}</code>} />
                 <Meta k="Tariff" v={snapshot?.tariff ? `${snapshot.tariff.name} (v${snapshot.tariff.version})` : "—"} />
                 <Meta k="Energy model" v={snapshot?.model ? `${snapshot.model.version} · n=${snapshot.model.n}` : "—"} />
                 <p className="text-ink-3 sm:col-span-2">{result.optimalityNote}</p>
@@ -282,7 +282,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
             <Panel className="border-amber/40">
               <PanelBody className="flex items-start gap-3">
                 <ShieldCheck className="mt-0.5 size-5 shrink-0 text-amber" aria-hidden />
-                <div className="text-[13px]">
+                <div className="text-[14.5px]">
                   <p className="font-semibold">Recommendation v{pendingRec.version} awaits a decision</p>
                   <p className="text-ink-3">{pendingRec.summary}</p>
                   <Link className="mt-1 inline-block font-medium text-blue hover:underline" href={`/recommendations/${pendingRec.id}`}>
@@ -295,7 +295,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
           <Panel>
             <PanelHeader title="Run history" />
             {runs.length === 0 ? (
-              <PanelBody className="text-[13px] text-ink-3">No runs yet.</PanelBody>
+              <PanelBody className="text-[14.5px] text-ink-3">No runs yet.</PanelBody>
             ) : (
               <Table>
                 <thead>
@@ -314,7 +314,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                         <Badge tone={r.status === "OPTIMAL" ? "teal" : r.status === "INFEASIBLE" ? "red" : "amber"}>{r.status.replace(/_/g, " ").toLowerCase()}</Badge>
                       </Td>
                       <Td align="right">{fmt(r.runtimeMs, 0)}</Td>
-                      <Td className="text-[12px]">{r.inputHash === currentHash ? <span className="text-teal">current</span> : <span className="text-ink-3">changed</span>}</Td>
+                      <Td className="text-[13.5px]">{r.inputHash === currentHash ? <span className="text-teal">current</span> : <span className="text-ink-3">changed</span>}</Td>
                     </tr>
                   ))}
                 </tbody>

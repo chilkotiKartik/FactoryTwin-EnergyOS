@@ -9,7 +9,7 @@ export function AnomalyStatus({ id, status }: { id: string; status: "OPEN" | "AC
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <label className="flex items-center gap-2 text-[12px] text-ink-3">
+    <label className="flex items-center gap-2 text-[13.5px] text-ink-3">
       Status
       <select
         value={status}
@@ -24,7 +24,7 @@ export function AnomalyStatus({ id, status }: { id: string; status: "OPEN" | "AC
             }
           })
         }
-        className="h-8 rounded-md border border-line-strong bg-surface px-2 text-[12px] text-ink"
+        className="h-8 rounded-md border border-line-strong bg-surface px-2 text-[13.5px] text-ink"
       >
         <option value="OPEN">Open</option>
         <option value="ACKNOWLEDGED">Acknowledged</option>

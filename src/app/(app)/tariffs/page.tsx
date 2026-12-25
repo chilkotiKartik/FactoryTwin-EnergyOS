@@ -39,12 +39,12 @@ function DayStrip({ v }: { v: TariffVersion }) {
     <div>
       <div className="flex h-9 overflow-hidden rounded-md border border-line" role="img" aria-label={`Rates over the day: ${segs.map((x) => `${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}`).join(", ")}`}>
         {segs.map((x, i) => (
-          <div key={i} className="num flex items-center justify-center border-r border-surface text-[11px] font-medium text-ink-2 last:border-r-0" style={{ width: `${((x.e - x.s) / 1440) * 100}%`, background: FILL[x.kind] }} title={`${x.label} ${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}/kWh`}>
+          <div key={i} className="num flex items-center justify-center border-r border-surface text-[13px] font-medium text-ink-2 last:border-r-0" style={{ width: `${((x.e - x.s) / 1440) * 100}%`, background: FILL[x.kind] }} title={`${x.label} ${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}/kWh`}>
             {x.e - x.s >= 120 ? `₹${(x.rate / 100).toFixed(2)}` : ""}
           </div>
         ))}
       </div>
-      <div className="num mt-1 flex justify-between text-[11px] text-ink-3">
+      <div className="num mt-1 flex justify-between text-[13px] text-ink-3">
         {[0, 6, 12, 18, 24].map((h) => (
           <span key={h}>{String(h).padStart(2, "0")}:00</span>
         ))}
@@ -85,7 +85,7 @@ export default async function TariffsPage() {
               />
               <PanelBody className="flex flex-col gap-3">
                 <DayStrip v={v} />
-                <ul className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
+                <ul className="grid gap-x-6 gap-y-1 text-[14.5px] sm:grid-cols-2">
                   <li className="flex justify-between gap-2 border-b border-line py-1">
                     <span className="text-ink-3">Normal (outside windows)</span>
                     <span className="num">₹{(v.normalRatePaise / 100).toFixed(2)}/kWh</span>
@@ -99,7 +99,7 @@ export default async function TariffsPage() {
                     </li>
                   ))}
                 </ul>
-                {v.sourceNote ? <p className="text-[12px] text-ink-3">Source: {v.sourceNote}</p> : null}
+                {v.sourceNote ? <p className="text-[13.5px] text-ink-3">Source: {v.sourceNote}</p> : null}
               </PanelBody>
             </Panel>
           ))}

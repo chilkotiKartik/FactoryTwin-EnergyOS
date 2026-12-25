@@ -200,10 +200,10 @@ export function CommandPalette({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-shell/40 backdrop-blur-[2px]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 animate-fade-up overflow-hidden rounded-card border border-line bg-surface shadow-overlay"
+          className="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-md border border-line bg-surface"
           data-testid="command-palette"
         >
           <Dialog.Title className="sr-only">Command palette</Dialog.Title>
@@ -218,7 +218,7 @@ export function CommandPalette({
               }}
               onKeyDown={onKeyDown}
               placeholder="Jump to a page, heat, day or factory…"
-              className="h-12 flex-1 bg-transparent text-[14px] placeholder:text-ink-3"
+              className="h-12 flex-1 bg-transparent text-[15px] placeholder:text-ink-3"
               // The open dialog is the focus indicator; a ring around the bare input looks like an error.
               style={{ outline: "none" }}
               role="combobox"
@@ -227,17 +227,17 @@ export function CommandPalette({
               aria-activedescendant={results[safeActive] ? `${listId}-${safeActive}` : undefined}
               aria-label="Search commands"
             />
-            <kbd className="rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-3">Esc</kbd>
+            <kbd className="rounded border border-line px-1.5 py-0.5 text-[13px] text-ink-3">Esc</kbd>
           </div>
           <ul ref={listRef} id={listId} role="listbox" aria-label="Commands" className="max-h-[min(420px,60vh)] overflow-y-auto p-1.5">
-            {results.length === 0 ? <li className="px-3 py-6 text-center text-[13px] text-ink-3">Nothing matches “{q}”.</li> : null}
+            {results.length === 0 ? <li className="px-3 py-6 text-center text-[14.5px] text-ink-3">Nothing matches “{q}”.</li> : null}
             {results.map((c, i) => {
               const header = c.group !== results[i - 1]?.group ? c.group : null;
               const Icon = c.icon;
               return (
                 <li key={c.id} role="presentation">
                   {header ? (
-                    <p className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-3" aria-hidden>
+                    <p className="px-2.5 pb-1 pt-2 text-[12.5px] font-semibold text-ink-3" aria-hidden>
                       {header}
                     </p>
                   ) : null}
@@ -248,21 +248,21 @@ export function CommandPalette({
                     data-index={i}
                     onPointerMove={() => setActive(i)}
                     onClick={() => choose(c)}
-                    className={cn("flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-[13.5px]", i === safeActive ? "bg-surface-3 text-ink" : "text-ink-2")}
+                    className={cn("flex cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-2 text-[15px]", i === safeActive ? "bg-surface-3 text-ink" : "text-ink-2")}
                   >
                     <Icon className="size-4 shrink-0 text-ink-3" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">
                       {c.label}
                       <span className="sr-only">, {c.group}</span>
                     </span>
-                    {c.hint ? <span className="num shrink-0 text-[12px] text-ink-3">{c.hint}</span> : null}
+                    {c.hint ? <span className="num shrink-0 text-[13.5px] text-ink-3">{c.hint}</span> : null}
                     {i === safeActive ? <CornerDownLeft className="size-3.5 shrink-0 text-ink-3" aria-hidden /> : null}
                   </div>
                 </li>
               );
             })}
           </ul>
-          <p className="border-t border-line px-3 py-2 text-[11.5px] text-ink-3">↑ ↓ to move · Enter to open · Ctrl/⌘ K to toggle. Pages still check your role on the server.</p>
+          <p className="border-t border-line px-3 py-2 text-[13px] text-ink-3">↑ ↓ to move · Enter to open · Ctrl/⌘ K to toggle. Pages still check your role on the server.</p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -275,13 +275,11 @@ export function PaletteButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("energyos:palette"))}
-      className={cn("inline-flex h-9 items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 text-[13px] text-ink-3 hover:text-ink", className)}
+      className={cn("inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control px-2 text-ink-2 hover:bg-hover hover:text-ink lg:h-10", className)}
       aria-label="Open command palette"
       aria-keyshortcuts="Control+K Meta+K"
     >
-      <Search className="size-4" aria-hidden />
-      <span className="hidden whitespace-nowrap 2xl:inline">Jump to…</span>
-      <kbd className="hidden whitespace-nowrap rounded border border-line px-1 text-[10.5px] 2xl:inline">Ctrl K</kbd>
+      <Search className="size-5" aria-hidden />
     </button>
   );
 }

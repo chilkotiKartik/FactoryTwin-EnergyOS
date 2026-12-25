@@ -89,8 +89,8 @@ test("animations stop under reduced motion and figures settle on real values", a
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  const iterations = await page.locator(".flow-dash").first().evaluate((el) => getComputedStyle(el).animationIterationCount);
-  expect(iterations).toBe("1");
+  const endless = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length);
+  expect(endless).toBe(0);
   await expect(page.getByText("−3.4%").first()).toBeVisible();
   await ctx.close();
 });
@@ -99,7 +99,7 @@ test("one-click demo role signs in", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/login");
   await Promise.all([page.waitForURL("**/dashboard"), page.getByRole("button", { name: /Sign in as .*Operator/ }).click()]);
-  await expect(page.getByRole("heading", { name: "Operations dashboard" })).toBeVisible();
+  await expect(page.getByTestId("day-headline")).toBeVisible();
 });
 
 test("sign out from the account menu, then sign in as a different role", async ({ page }) => {

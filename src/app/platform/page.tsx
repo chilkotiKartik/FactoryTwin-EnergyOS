@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { currentActor } from "@/server/auth/session-next";
 import { PublicShell } from "@/components/public/public-shell";
 import Link from "next/link";
-import { BadgeCheck, CalendarClock, CheckCircle2, ClipboardCheck, Database, Flame, Gauge, ShieldCheck, TriangleAlert } from "lucide-react";
 import { CtaLink, Screenshot, Section, SectionTitle } from "@/components/site/site-ui";
 import { cn } from "@/lib/cn";
 
@@ -11,17 +10,15 @@ export const metadata: Metadata = { title: "Platform" };
 const MODULES = [
   {
     id: "monitoring",
-    icon: Gauge,
     name: "Energy monitoring",
     route: "/dashboard",
-    title: "A dashboard in three focused pages.",
-    body: "Overview shows the decision loop and ten headline KPIs. Energy & heats has the minute-by-minute power trace, kWh per tonne for each heat and the 30-day SEC trend. Cost & savings splits cost by tariff window and compares current practice with the optimiser's plan.",
-    points: ["Day, 7-day and 30-day views", "Hover any KPI for its exact calculation and source", "Tariff windows drawn behind the power trace"],
+    title: "What the furnace did, in plain words.",
+    body: "The summary says what happened, shows the day's heats in time and lists the totals. Energy & heats has the minute-by-minute power trace, kWh per tonne for each heat and the 30-day SEC trend. Cost & savings splits cost by tariff window and compares current practice with the optimiser's plan.",
+    points: ["Day, 7-day and 30-day views", "How each figure is worked out, one click away", "Tariff windows drawn behind the power trace"],
     shot: "/screens/dashboard.png",
   },
   {
     id: "heats",
-    icon: Flame,
     name: "Heat log",
     route: "/heats",
     title: "Every heat is a record with its own energy.",
@@ -31,7 +28,6 @@ const MODULES = [
   },
   {
     id: "anomalies",
-    icon: TriangleAlert,
     name: "Explainable anomalies",
     route: "/anomalies",
     title: "Overruns explained from the trace and the heat log.",
@@ -41,7 +37,6 @@ const MODULES = [
   },
   {
     id: "optimizer",
-    icon: CalendarClock,
     name: "Schedule optimiser",
     route: "/optimizer",
     title: "Lowest-cost start times, under every hard constraint.",
@@ -51,7 +46,6 @@ const MODULES = [
   },
   {
     id: "approvals",
-    icon: ClipboardCheck,
     name: "Approvals",
     route: "/recommendations",
     title: "A person decides. The server enforces who.",
@@ -61,7 +55,6 @@ const MODULES = [
   },
   {
     id: "verification",
-    icon: BadgeCheck,
     name: "Savings verification",
     route: "/verification",
     title: "Saving measured per tonne against a stated baseline.",
@@ -71,7 +64,6 @@ const MODULES = [
   },
   {
     id: "data",
-    icon: Database,
     name: "Data & integration",
     route: "/meters",
     title: "Get data in, get data out.",
@@ -81,7 +73,6 @@ const MODULES = [
   },
   {
     id: "governance",
-    icon: ShieldCheck,
     name: "Evidence & audit",
     route: "/evidence",
     title: "Nothing is presented as more certain than it is.",
@@ -95,56 +86,51 @@ export default async function PlatformPage() {
   const signedIn = Boolean(await currentActor());
   return (
     <PublicShell signedIn={signedIn}>
-      <Section className="stagger pb-8 pt-16">
-        <SectionTitle eyebrow="Platform" title="Eight modules, one loop from meter to verified saving.">
-          Each module is a separate workspace in the app with its own pages, server service, database tables and permission checks.
+      <Section className="pb-2 lg:pt-14">
+        <SectionTitle as="h1" title="Eight modules, from the meter to a verified saving">
+          Each module has its own pages in the app, with its own data and permission checks.
         </SectionTitle>
-        <nav aria-label="Modules" className="flex flex-wrap gap-2">
-          {MODULES.map((m) => {
-            const Icon = m.icon;
-            return (
-              <a key={m.id} href={`#${m.id}`} className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface-2 px-3.5 py-1.5 text-[13px] text-ink-2 transition-colors hover:border-accent/50 hover:text-ink">
-                <Icon className="size-4 text-accent" aria-hidden />
-                {m.name}
-              </a>
-            );
-          })}
+        <nav aria-label="Modules">
+          <ul className="flex flex-wrap gap-x-6">
+            {MODULES.map((m) => (
+              <li key={m.id}>
+                <a href={`#${m.id}`} className="inline-block py-2 underline underline-offset-4">
+                  {m.name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
       </Section>
 
-      {MODULES.map((m, i) => {
-        const Icon = m.icon;
-        return (
-          <Section key={m.id} id={m.id} className="py-14">
-            <div className={cn("grid items-center gap-10", m.shot ? "lg:grid-cols-2" : "")}>
-              <div className={cn("reveal", m.shot && i % 2 ? "lg:order-2" : "")}>
-                <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-accent">
-                  <Icon className="size-4" aria-hidden /> {String(i + 1).padStart(2, "0")} · {m.name}
-                </p>
-                <h2 className="mt-3 text-[28px] font-semibold leading-tight tracking-tight text-ink">{m.title}</h2>
-                <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-ink-2">{m.body}</p>
-                <ul className="mt-5 grid gap-2">
-                  {m.points.map((p) => (
-                    <li key={p} className="flex items-start gap-2.5 text-[14px] text-ink-2">
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal" aria-hidden />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <Link href={m.route} className="mt-6 inline-flex text-[14px] font-medium text-accent-2 hover:underline">
-                  Open {m.name.toLowerCase()} in the app →
-                </Link>
-              </div>
-              {m.shot ? <Screenshot src={m.shot} alt={`${m.name} screen`} className="reveal" /> : null}
+      {MODULES.map((m) => (
+        <Section key={m.id} id={m.id} className="py-8">
+          <div className="grid gap-x-12 gap-y-6 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div>
+              <p className="text-ink-3">{m.name}</p>
+              <h2 className="mt-1 text-[24px] font-semibold leading-tight">{m.title}</h2>
+              <p className="mt-3 max-w-[60ch] text-[17px] text-ink-2">{m.body}</p>
+              <Link href={m.route} className="mt-3 inline-block py-2 underline underline-offset-4">
+                Open {m.name.toLowerCase()}
+              </Link>
             </div>
-            {i < MODULES.length - 1 ? <div aria-hidden className="mt-14 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent" /> : null}
-          </Section>
-        );
-      })}
+            <div className={cn(m.shot && "lg:order-first")}>
+              {m.shot ? <Screenshot src={m.shot} alt={`${m.name} screen`} className="mb-4" /> : null}
+              <ul className="list-disc pl-5 text-ink-2">
+                {m.points.map((p) => (
+                  <li key={p} className="py-0.5">
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Section>
+      ))}
 
-      <Section className="pb-28 text-center">
-        <h2 className="text-gradient text-[34px] font-semibold tracking-tight">Try it with the demo factory.</h2>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <Section>
+        <h2 className="text-headline font-semibold">Try it with the demo factory</h2>
+        <div className="mt-5 flex flex-wrap gap-3">
           <CtaLink href="/login">Sign in to the demo</CtaLink>
           <CtaLink href="/architecture" variant="ghost">
             Architecture & API

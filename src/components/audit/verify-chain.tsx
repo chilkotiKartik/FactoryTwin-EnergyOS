@@ -9,7 +9,7 @@ export function VerifyChain() {
   const [pending, start] = useTransition();
   const [res, setRes] = useState<{ ok: boolean; message: string } | null>(null);
   return (
-    <div className="flex flex-wrap items-center gap-2 text-[13px]">
+    <div className="flex flex-wrap items-center gap-2 text-[14.5px]">
       <Button
         variant="secondary"
         size="sm"

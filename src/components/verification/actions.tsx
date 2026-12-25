@@ -35,7 +35,7 @@ export function SaveReportButton(props: { baselineDay: string; comparisonDay: st
   const [pending, start] = useTransition();
   return (
     <Button
-      variant="teal"
+      variant="primary"
       disabled={pending}
       data-testid="save-report"
       onClick={() =>

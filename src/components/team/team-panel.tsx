@@ -28,7 +28,7 @@ export interface Member {
 
 function OneTime({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-amber/30 bg-amber-soft p-2 text-[12px]">
+    <div className="rounded-md border border-amber/30 bg-amber-soft p-2 text-[13.5px]">
       <p className="mb-1 font-medium text-amber">{label} Shown once; they must change it at first sign-in.</p>
       <code className="break-all font-mono">{value}</code>
     </div>
@@ -48,7 +48,7 @@ export function TeamPanel({ members, selfId, canManage }: { members: Member[]; s
     });
 
   return (
-    <div className="flex flex-col gap-3 text-[13px]">
+    <div className="flex flex-col gap-3 text-[14.5px]">
       <ul className="flex flex-col divide-y divide-line">
         {members.map((m) => (
           <li key={m.userId} className="flex flex-col gap-2 py-2">

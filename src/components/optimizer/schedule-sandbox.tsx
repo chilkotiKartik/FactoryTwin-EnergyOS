@@ -1,23 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Download,
-  Flame,
-  Info,
-  RotateCcw,
-  SlidersHorizontal,
-  Sparkles,
-  Table as TableIcon,
-  TrendingDown,
-  TrendingUp,
-  XCircle,
-  Zap,
-} from "lucide-react";
+import { CheckCircle2, Clock, Download, RotateCcw, SlidersHorizontal, Sparkles, Table as TableIcon, TrendingDown, TrendingUp, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import {
   evaluateSchedule,
@@ -226,20 +210,19 @@ export function ScheduleSandbox({
   return (
     <div className="flex flex-col gap-4">
       {/* Top Banner & Control Deck */}
-      <Panel className="border-blue/30 bg-blue-soft/20">
+      <Panel>
         <PanelHeader
           title={
             <div className="flex flex-wrap items-center gap-2">
-              <SlidersHorizontal className="size-4 text-blue" />
-              <span>Interactive What-If Schedule Sandbox</span>
+              <span>Try other start times</span>
               {sandboxEval.feasible ? (
-                <Badge tone="teal">all constraints pass</Badge>
+                <Badge tone="teal">all limits kept</Badge>
               ) : (
-                <Badge tone="red">{failingChecks.length} constraint violation(s)</Badge>
+                <Badge tone="red">{failingChecks.length} {failingChecks.length === 1 ? "limit" : "limits"} broken</Badge>
               )}
             </div>
           }
-          subtitle="Explore schedule trade-offs by shifting heats across solar and peak tariff bands. Every physical, mould, turnaround, and deadline constraint is re-evaluated instantaneously."
+          subtitle="Move heats and see the cost change. Every limit is checked again each time. Nothing here changes the plan."
           actions={
             <div className="flex flex-wrap items-center gap-1.5">
               <div className="flex rounded-md border border-line bg-surface p-0.5">
@@ -247,39 +230,39 @@ export function ScheduleSandbox({
                   type="button"
                   onClick={() => setActiveTab("workbench")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors",
+                    "flex items-center gap-1.5 rounded px-2.5 py-1 text-[13.5px] font-medium transition-colors",
                     activeTab === "workbench"
-                      ? "bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent"
+                      ? "bg-accent font-semibold text-on-accent"
                       : "text-ink-2 hover:bg-surface-2",
                   )}
                 >
                   <SlidersHorizontal className="size-3.5" />
-                  Workbench
+                  Adjust
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("table")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition-colors",
+                    "flex items-center gap-1.5 rounded px-2.5 py-1 text-[13.5px] font-medium transition-colors",
                     activeTab === "table"
-                      ? "bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent"
+                      ? "bg-accent font-semibold text-on-accent"
                       : "text-ink-2 hover:bg-surface-2",
                   )}
                 >
                   <TableIcon className="size-3.5" />
-                  Schedule Table
+                  Table
                 </button>
               </div>
 
               {recommendedStarts ? (
                 <Button size="sm" variant="secondary" onClick={resetToRecommended}>
-                  <Sparkles className="size-3.5 text-teal" />
+                  <Sparkles className="size-3.5 text-ink-3" />
                   Optimum
                 </Button>
               ) : null}
               <Button size="sm" variant="secondary" onClick={alignToMoulds}>
-                <Clock className="size-3.5 text-blue" />
-                Mould Align
+                <Clock className="size-3.5 text-ink-3" />
+                Follow moulds
               </Button>
               {canExport ? (
                 <Button
@@ -303,7 +286,7 @@ export function ScheduleSandbox({
 
         <PanelBody className="flex flex-col gap-4">
           {stale ? (
-            <p className="text-[13px] text-amber" role="status">
+            <p className="text-[14.5px] text-amber" role="status">
               Inputs changed since the last run, so its recommended times are not shown here. Re-run the optimiser to get new ones.
             </p>
           ) : null}
@@ -311,11 +294,11 @@ export function ScheduleSandbox({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {/* Cost */}
             <div className="rounded-md border border-line bg-surface p-3">
-              <div className="text-[11.5px] font-medium text-ink-3">Energy Cost</div>
+              <div className="text-[13px] font-medium text-ink-3">Energy cost</div>
               <div className="num mt-0.5 text-[20px] font-semibold text-ink">
                 {inr(sandboxEval.totals.costPaise)}
               </div>
-              <div className="mt-1 flex items-center gap-1 text-[12px]">
+              <div className="mt-1 flex items-center gap-1 text-[13.5px]">
                 {costDelta < 0 ? (
                   <span className="flex items-center gap-0.5 font-medium text-teal">
                     <TrendingDown className="size-3.5" />
@@ -324,7 +307,7 @@ export function ScheduleSandbox({
                 ) : costDelta > 0 ? (
                   <span className="flex items-center gap-0.5 font-medium text-amber">
                     <TrendingUp className="size-3.5" />
-                    +{inr(costDelta)} (+{pct(costPct)})
+                    +{inr(costDelta)} ({pct(costPct)})
                   </span>
                 ) : (
                   <span className="text-ink-3">matches current practice</span>
@@ -334,11 +317,11 @@ export function ScheduleSandbox({
 
             {/* SEC */}
             <div className="rounded-md border border-line bg-surface p-3">
-              <div className="text-[11.5px] font-medium text-ink-3">Specific Energy (SEC)</div>
+              <div className="text-[13px] font-medium text-ink-3">Energy per tonne</div>
               <div className="num mt-0.5 text-[20px] font-semibold text-ink">
-                {fmt(sandboxSec, 1)} <span className="text-[12px] font-normal text-ink-3">kWh/t</span>
+                {fmt(sandboxSec, 1)} <span className="text-[13.5px] font-normal text-ink-3">kWh/t</span>
               </div>
-              <div className="mt-1 flex items-center gap-1 text-[12px]">
+              <div className="mt-1 flex items-center gap-1 text-[13.5px]">
                 {secDelta < -0.05 ? (
                   <span className="font-medium text-teal">{signed(secDelta, 1)} kWh/t</span>
                 ) : secDelta > 0.05 ? (
@@ -351,7 +334,7 @@ export function ScheduleSandbox({
 
             {/* Total Holding */}
             <div className="rounded-md border border-line bg-surface p-3">
-              <div className="text-[11.5px] font-medium text-ink-3">Holding Duration</div>
+              <div className="text-[13px] font-medium text-ink-3">Holding</div>
               <div
                 className={cn(
                   "num mt-0.5 text-[20px] font-semibold",
@@ -359,9 +342,9 @@ export function ScheduleSandbox({
                 )}
               >
                 {fmt(sandboxEval.totals.holdMinutes)}{" "}
-                <span className="text-[12px] font-normal text-ink-3">min</span>
+                <span className="text-[13.5px] font-normal text-ink-3">min</span>
               </div>
-              <div className="mt-1 text-[12px]">
+              <div className="mt-1 text-[13.5px]">
                 {holdDelta < 0 ? (
                   <span className="font-medium text-teal">{signed(holdDelta)} min vs current</span>
                 ) : holdDelta > 0 ? (
@@ -381,25 +364,25 @@ export function ScheduleSandbox({
                   : "border-red/30 bg-red-soft/30",
               )}
             >
-              <div className="text-[11.5px] font-medium text-ink-3">Feasibility Status</div>
+              <div className="text-[13px] font-medium text-ink-3">Limits</div>
               <div className="mt-1 flex items-center gap-1.5">
                 {sandboxEval.feasible ? (
                   <>
                     <CheckCircle2 className="size-4 text-teal" />
-                    <span className="text-[14px] font-semibold text-teal">Feasible Schedule</span>
+                    <span className="text-[15px] font-semibold text-teal">All kept</span>
                   </>
                 ) : (
                   <>
                     <XCircle className="size-4 text-red" />
-                    <span className="text-[14px] font-semibold text-red">
-                      {failingChecks.length} Conflict{failingChecks.length > 1 ? "s" : ""}
+                    <span className="text-[15px] font-semibold text-red">
+                      {failingChecks.length} broken
                     </span>
                   </>
                 )}
               </div>
-              <div className="mt-1 text-[11.5px] text-ink-3 truncate">
+              <div className="mt-1 text-[13px] text-ink-3 truncate">
                 {sandboxEval.feasible
-                  ? "All 8 shopfloor constraints pass"
+                  ? `${sandboxEval.checks.length} checked`
                   : failingChecks[0]?.label ?? "Review errors below"}
               </div>
             </div>
@@ -408,9 +391,8 @@ export function ScheduleSandbox({
           {/* Master Train Shift Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <Clock className="size-4 text-blue" />
-              <span className="text-[13px] font-medium text-ink">Shift Entire Train:</span>
-              <span className="num text-[12px] text-ink-3">
+              <span className="text-[14.5px] font-medium text-ink">Move every heat:</span>
+              <span className="num text-[13.5px] text-ink-3">
                 {shiftOffset === 0
                   ? "Original alignment"
                   : `${shiftOffset > 0 ? "+" : ""}${shiftOffset} min shift`}
@@ -443,8 +425,8 @@ export function ScheduleSandbox({
       {/* Live Gantt Chart: Current vs Algorithm vs Sandbox */}
       <Panel>
         <PanelHeader
-          title="Schedule Timeline"
-          subtitle="Top = Current Practice · Middle = Algorithm Recommended · Bottom = What-If Sandbox (Blue bars highlight active slider adjustments)"
+          title="The three schedules"
+          subtitle="Current start times, the recommended ones, and yours."
         />
         <PanelBody>
           <ScheduleGantt
@@ -469,8 +451,8 @@ export function ScheduleSandbox({
                 : []),
               {
                 key: "sandbox",
-                label: "What-If Sandbox",
-                sublabel: sandboxEval.feasible ? "Feasible" : "Check failing",
+                label: "Yours",
+                sublabel: sandboxEval.feasible ? "Limits kept" : "Limit broken",
                 items: toGantt(sandboxEval.items),
                 tone: "sandbox",
               },
@@ -489,8 +471,8 @@ export function ScheduleSandbox({
       {failingChecks.length > 0 ? (
         <Panel className="border-red/40 bg-red-soft/20">
           <PanelHeader
-            title="Blocking Constraint Violations"
-            subtitle="The customized schedule violates shopfloor limits. Adjust timings until all checks pass."
+            title="Limits this schedule breaks"
+            subtitle="Move the heats until these are gone."
           />
           <PanelBody>
             <ul className="flex flex-col gap-2">
@@ -501,8 +483,8 @@ export function ScheduleSandbox({
                 >
                   <XCircle className="mt-0.5 size-4 shrink-0 text-red" />
                   <div>
-                    <span className="text-[13px] font-semibold text-red">{c.label}</span>
-                    <p className="text-[12.5px] text-ink-2">{c.detail}</p>
+                    <span className="text-[14.5px] font-semibold text-red">{c.label}</span>
+                    <p className="text-[14px] text-ink-2">{c.detail}</p>
                   </div>
                 </li>
               ))}
@@ -515,8 +497,8 @@ export function ScheduleSandbox({
       {activeTab === "workbench" ? (
         <Panel>
           <PanelHeader
-            title="Heat Timing & Holding Adjusters"
-            subtitle="Tweak each heat's start minute to observe how it impacts turnaround, mould waiting, and tariff band placement."
+            title="Move one heat"
+            subtitle="Drag a heat's start time, or use the buttons."
           />
           <div className="@container divide-y divide-line border-t border-line">
             {sandboxEval.items.map((it, idx) => {
@@ -539,7 +521,7 @@ export function ScheduleSandbox({
                   {/* Heat Identity */}
                   <div className="flex min-w-[200px] flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-ink text-[14px]">{it.label}</span>
+                      <span className="font-semibold text-ink text-[15px]">{it.label}</span>
                       <Badge>{it.chargeKg} kg</Badge>
                       {it.cold ? <Badge tone="blue">cold start</Badge> : null}
                       {isHolding ? (
@@ -548,7 +530,7 @@ export function ScheduleSandbox({
                         <Badge tone="teal">0m hold</Badge>
                       )}
                     </div>
-                    <div className="text-[12px] text-ink-3">
+                    <div className="text-[13.5px] text-ink-3">
                       Mould {it.mouldSet ? `#${it.mouldSet}` : "—"} ready:{" "}
                       <span className="font-medium text-ink-2">
                         {it.mouldReadyMin !== null ? hhmm(it.mouldReadyMin) : "Anytime"}
@@ -563,9 +545,9 @@ export function ScheduleSandbox({
 
                   {/* Interactive Slider and Stepper Buttons */}
                   <div className="flex flex-1 max-w-md flex-col gap-1.5 px-2">
-                    <div className="flex items-center justify-between text-[12px] text-ink-3">
+                    <div className="flex items-center justify-between text-[13.5px] text-ink-3">
                       <span>
-                        Start: <strong className="text-ink text-[13px]">{hhmm(it.startMin)}</strong>
+                        Start: <strong className="text-ink text-[14.5px]">{hhmm(it.startMin)}</strong>
                       </span>
                       <span>
                         Melt end: <strong className="text-ink">{hhmm(it.meltEndMin)}</strong> → Tap:{" "}
@@ -580,7 +562,7 @@ export function ScheduleSandbox({
                         step={5}
                         value={it.startMin}
                         onChange={(e) => updateHeatStart(idx, Number(e.target.value))}
-                        className="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-line accent-blue"
+                        className="h-1.5 flex-1 cursor-pointer appearance-none rounded-md bg-line accent-blue"
                       />
                     </div>
                   </div>
@@ -602,8 +584,8 @@ export function ScheduleSandbox({
                   </div>
 
                   {/* Energy & Cost Breakdown */}
-                  <div className="min-w-[140px] text-right text-[12px]">
-                    <div className="num font-semibold text-ink text-[13.5px]">
+                  <div className="min-w-[140px] text-right text-[13.5px]">
+                    <div className="num font-semibold text-ink text-[15px]">
                       {inr(it.costPaise)}
                     </div>
                     <div className="num text-ink-3">
@@ -630,17 +612,17 @@ export function ScheduleSandbox({
         /* Tab 2: Detailed Comparison Table */
         <Panel>
           <PanelHeader
-            title="Heat-by-Heat Comparison Table"
-            subtitle="Current Practice vs What-If Sandbox Schedule"
+            title="Heat by heat"
+            subtitle="Current start times against yours."
           />
           <Table className="[&_td]:px-2 [&_th]:px-2">
             <thead>
               <tr>
                 <Th>Heat</Th>
-                <Th align="right">Mould Ready</Th>
-                <Th align="right">Start (Now → Sandbox)</Th>
-                <Th align="right">Tap (Now → Sandbox)</Th>
-                <Th align="right">Hold Min</Th>
+                <Th align="right">Mould ready</Th>
+                <Th align="right">Start (now → yours)</Th>
+                <Th align="right">Tap (now → yours)</Th>
+                <Th align="right">Hold min</Th>
                 <Th align="right">kWh</Th>
                 <Th align="right">Cost</Th>
               </tr>
@@ -654,7 +636,7 @@ export function ScheduleSandbox({
                     <Td className="font-medium">
                       {sb.label}
                       {sb.cold ? (
-                        <span className="ml-1.5 text-[11px] font-normal text-blue">cold start</span>
+                        <span className="ml-1.5 text-[13px] font-normal text-blue">cold start</span>
                       ) : null}
                     </Td>
                     <Td align="right">{hhmm(sb.mouldReadyMin)}</Td>

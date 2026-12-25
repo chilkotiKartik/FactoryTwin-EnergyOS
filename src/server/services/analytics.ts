@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, lte, sql, inArray } from "drizzle-orm";
 import type { DB } from "@/db/client";
-import { anomalies, heats, meterReadings, recommendations } from "@/db/schema";
+import { anomalies, heats, meterReadings, recommendations, tariffVersions } from "@/db/schema";
 import { costPerTonne, emissionsKg, energyCost, specificEnergy } from "@/domain/energy";
 import { combineProvenance, type Provenance } from "@/domain/evidence";
 import { completeness, findGaps, freshness, linkReadingsToHeats } from "@/domain/quality";
@@ -49,8 +49,11 @@ export interface HeatRow {
   id: string;
   heatNo: string;
   dayDate: string;
+  grade: string;
   startAt: number;
+  meltEndAt: number | null;
   tapAt: number | null;
+  mouldReadyAt: number | null;
   chargeKg: number;
   pouredKg: number | null;
   meterKwh: number | null;
@@ -79,6 +82,8 @@ export interface RangeSummary {
   costPaise: number;
   costPerTonnePaise: number | null;
   unpricedKwh: number;
+  /** True only when every tariff in force during the period is marked VERIFIED. */
+  tariffVerified: boolean;
   costByKind: Record<string, { kwh: number; paise: number }>;
   holdingMinutes: number;
   holdingKwh: number;
@@ -105,7 +110,7 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
   const tz = f.timeZone;
   const from = localDayStart(fromDay, tz);
   const to = localDayStart(addDays(toDay, 1), tz);
-  const [readings, heatRows, versions, meter, pending] = await Promise.all([
+  const [readings, heatRows, versions, meter, pending, verifiedRows] = await Promise.all([
     readingsBetween(db, f.id, from, to),
     db
       .select()
@@ -118,6 +123,7 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
       .select({ c: sql<number>`count(*)` })
       .from(recommendations)
       .where(and(eq(recommendations.factoryId, f.id), eq(recommendations.status, "PENDING"))),
+    db.select({ id: tariffVersions.id }).from(tariffVersions).where(and(eq(tariffVersions.factoryId, f.id), eq(tariffVersions.evidence, "VERIFIED"))),
   ]);
   const intervalSeconds = meter?.intervalSeconds ?? 60;
   const valid = readings.filter((r) => r.quality !== "INVALID");
@@ -154,8 +160,11 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
       id: h.id,
       heatNo: h.heatNo,
       dayDate: h.dayDate,
+      grade: h.grade,
       startAt: h.startAt,
+      meltEndAt: h.meltEndAt,
       tapAt: h.tapAt,
+      mouldReadyAt: h.mouldReadyAt,
       chargeKg: h.chargeKg,
       pouredKg: h.pouredKg,
       meterKwh: kwh,
@@ -173,6 +182,10 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
     };
   });
 
+  const verified = new Set(verifiedRows.map((v) => v.id));
+  const firstVersion = versionAt(versions, from);
+  const inForce = versions.filter((v) => v === firstVersion || (v.effectiveFrom > from && v.effectiveFrom < to));
+
   return {
     fromDay,
     toDay,
@@ -185,6 +198,7 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
     costPaise: cost.totalPaise,
     costPerTonnePaise: costPerTonne(cost.totalPaise, tonnesPoured),
     unpricedKwh: cost.unpricedKwh,
+    tariffVerified: inForce.length > 0 && inForce.every((v) => verified.has(v.id)),
     costByKind: cost.byKind,
     holdingMinutes: heatRows.reduce((s, h) => s + (h.holdingMinutes ?? 0), 0),
     holdingKwh: heatRows.reduce((s, h) => s + (h.holdingKwh ?? 0), 0),

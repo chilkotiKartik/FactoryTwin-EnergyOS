@@ -55,7 +55,7 @@ export default async function RecommendationPage(props: PageProps<"/recommendati
             <Panel className="border-amber/40">
               <PanelBody className="flex items-start gap-3">
                 <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber" aria-hidden />
-                <div className="text-[14px]">
+                <div className="text-[15px]">
                   <p className="font-semibold">This recommendation is stale</p>
                   <p className="text-ink-2">The plan, tariff or energy model changed after it was computed, so it can no longer be approved.</p>
                   <Link href={`/optimizer?plan=${plan.id}`} className="mt-1 inline-block font-medium text-blue hover:underline">
@@ -98,7 +98,7 @@ export default async function RecommendationPage(props: PageProps<"/recommendati
               {rec.status === "PENDING" && canDecide ? (
                 <DecisionPanel recommendationId={rec.id} version={rec.version} summary={rec.summary} />
               ) : approval ? (
-                <Appear className="flex items-start gap-3 text-[14px]" data-testid="decision-record">
+                <Appear className="flex items-start gap-3 text-[15px]" data-testid="decision-record">
                   <ShieldCheck className={`mt-0.5 size-5 shrink-0 ${approval.a.decision === "APPROVED" ? "text-teal" : "text-red"}`} aria-hidden />
                   <div>
                     <p className="font-semibold">{approval.a.decision === "APPROVED" ? "Approved" : "Rejected"} by {approval.name ?? "unknown"}</p>
@@ -114,22 +114,22 @@ export default async function RecommendationPage(props: PageProps<"/recommendati
                   </div>
                 </Appear>
               ) : rec.status === "PENDING" ? (
-                <p className="text-[14px] text-ink-2">Awaiting a supervisor or owner. Your role ({ROLE_LABEL[actor.role]}) cannot approve or reject.</p>
+                <p className="text-[15px] text-ink-2">Awaiting a supervisor or owner. Your role ({ROLE_LABEL[actor.role]}) cannot approve or reject.</p>
               ) : (
-                <p className="text-[14px] text-ink-2">No decision was taken; this version is {rec.status.toLowerCase()}.</p>
+                <p className="text-[15px] text-ink-2">No decision was taken; this version is {rec.status.toLowerCase()}.</p>
               )}
             </PanelBody>
           </Panel>
           <Panel>
             <PanelHeader title="Provenance" />
-            <PanelBody className="flex flex-col gap-1.5 text-[13px]">
+            <PanelBody className="flex flex-col gap-1.5 text-[14.5px]">
               <Row k="Created" v={`${localTime(rec.createdAt, tz, true)}${creator ? ` by ${creator.name}` : ""}`} />
               <Row k="Plan inputs as of" v={localTime(rec.inputTimestamp, tz, true)} />
               <Row k="Plan revision" v={String(plan.revision)} />
               <Row k="Solver" v={`${run.solver} v${run.solverVersion} · ${run.runtimeMs.toFixed(1)} ms`} />
               <Row k="Energy model" v={snapshot.model ? `${snapshot.model.version} (n=${snapshot.model.n})` : run.modelVersion} />
               <Row k="Tariff" v={snapshot.tariff ? `${snapshot.tariff.name} v${snapshot.tariff.version}` : "—"} />
-              <Row k="Input fingerprint" v={<code className="font-mono text-[12px]">{rec.inputHash.slice(0, 16)}</code>} />
+              <Row k="Input fingerprint" v={<code className="font-mono text-[13.5px]">{rec.inputHash.slice(0, 16)}</code>} />
               <Link href={`/optimizer?plan=${plan.id}`} className="mt-1 font-medium text-blue hover:underline">
                 Open optimiser run →
               </Link>
@@ -137,7 +137,7 @@ export default async function RecommendationPage(props: PageProps<"/recommendati
           </Panel>
           <Panel>
             <PanelHeader title="Versions for this plan" />
-            <PanelBody className="flex flex-col gap-1.5 text-[13px]">
+            <PanelBody className="flex flex-col gap-1.5 text-[14.5px]">
               {siblings.map((s) => (
                 <Link key={s.id} href={`/recommendations/${s.id}`} className={`flex items-center justify-between gap-2 rounded px-2 py-1 ${s.id === rec.id ? "bg-surface-3" : "hover:bg-surface-2"}`}>
                   <span className="font-medium">v{s.version}</span>
@@ -150,7 +150,7 @@ export default async function RecommendationPage(props: PageProps<"/recommendati
             <Panel>
               <PanelHeader title="History" />
               <PanelBody>
-                <ol className="flex flex-col gap-2 text-[13px]">
+                <ol className="flex flex-col gap-2 text-[14.5px]">
                   {events.map((e) => (
                     <li key={e.id} className="border-l-2 border-line pl-3">
                       <p className="font-medium">{e.action}</p>

@@ -66,8 +66,8 @@ export function ChecksList({ checks }: { checks: { id: string; label: string; st
         <li key={c.id} className={cn("flex items-start gap-2 rounded-md border px-3 py-2", c.status === "PASS" ? "border-line" : "border-red/30 bg-red-soft")}>
           {c.status === "PASS" ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal" aria-label="Pass" /> : <XCircle className="mt-0.5 size-4 shrink-0 text-red" aria-label="Fail" />}
           <div className="min-w-0">
-            <p className="text-[13px] font-medium text-ink">{c.label}</p>
-            <p className="text-[12px] text-ink-3">{c.detail}</p>
+            <p className="text-[14.5px] font-medium text-ink">{c.label}</p>
+            <p className="text-[13.5px] text-ink-3">{c.detail}</p>
           </div>
         </li>
       ))}
@@ -97,7 +97,7 @@ export function ScheduleTable({ current, recommended }: { current: ItemLike[]; r
             <tr key={i}>
               <Td className="font-medium">
                 {r.label ?? r.heatNo}
-                {r.cold ? <span className="ml-1.5 text-[11px] font-normal text-blue">cold start</span> : null}
+                {r.cold ? <span className="ml-1.5 text-[13px] font-normal text-blue">cold start</span> : null}
               </Td>
               <Td align="right">{hhmm(r.mouldReadyMin)}</Td>
               <Td align="right">
@@ -165,7 +165,7 @@ export function PredictedTable({ p }: { p: Predicted }) {
           ))}
         </tbody>
       </Table>
-      <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-3">
+      <p className="mt-2 flex items-center gap-2 text-[13.5px] text-ink-3">
         <Evidence label="MODELLED" /> Prediction from the fitted energy model and the tariff in force. Not an achieved saving until an outcome is recorded and verified.
       </p>
     </div>

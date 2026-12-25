@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requestNow } from "@/lib/clock";
 import Link from "next/link";
-import { Flame, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { getDb } from "@/db/client";
 import { requireActor } from "@/server/auth/session-next";
 import { listHeats } from "@/server/services/heats";
@@ -16,7 +16,7 @@ import { EmptyState } from "@/components/ui/empty";
 import { Input, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { NewHeatButton } from "@/components/heats/new-heat-button";
-import { fmt, localTime, pct } from "@/lib/format";
+import { fmt, localTime, pct, plain } from "@/lib/format";
 import { localDate, formatLocalTime } from "@/domain/time";
 
 export const metadata: Metadata = { title: "Heat log" };
@@ -68,7 +68,7 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
       <Panel>
         <form className="flex flex-wrap items-end gap-3 border-b border-line p-3" action="/heats">
           <div className="flex flex-col gap-1">
-            <label htmlFor="f-day" className="text-[12px] font-medium text-ink-2">
+            <label htmlFor="f-day" className="text-[13.5px] font-medium text-ink-2">
               Day
             </label>
             <Select id="f-day" name="day" defaultValue={filterDay} className="w-44">
@@ -81,7 +81,7 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
             </Select>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="f-q" className="text-[12px] font-medium text-ink-2">
+            <label htmlFor="f-q" className="text-[13.5px] font-medium text-ink-2">
               Search
             </label>
             <div className="relative">
@@ -90,7 +90,7 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="f-quality" className="text-[12px] font-medium text-ink-2">
+            <label htmlFor="f-quality" className="text-[13.5px] font-medium text-ink-2">
               Data quality
             </label>
             <Select id="f-quality" name="quality" defaultValue={quality} className="w-44">
@@ -101,20 +101,20 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
               <option value="OPEN">Open (not tapped)</option>
             </Select>
           </div>
-          <label className="flex h-9 items-center gap-2 text-[13px]">
-            <input type="checkbox" name="flagged" value="1" defaultChecked={flagged} className="size-4 accent-amber-mark" /> Flagged only
+          <label className="flex h-9 items-center gap-2 text-[14.5px]">
+            <input type="checkbox" name="flagged" value="1" defaultChecked={flagged} className="size-4 accent-accent" /> Flagged only
           </label>
           <Button type="submit" variant="secondary">
             Apply
           </Button>
-          <span className="num ml-auto text-[12px] text-ink-3">{res.total.toLocaleString("en-IN")} heats</span>
+          <span className="num ml-auto text-[13.5px] text-ink-3">{res.total.toLocaleString("en-IN")} heats</span>
         </form>
         {res.rows.length === 0 ? (
-          <EmptyState icon={Flame} title="No heats match">
+          <EmptyState title="No heats match">
             Change the filters, or log a heat. Heats need a heat number, charge and start time.
           </EmptyState>
         ) : (
-          <Table>
+          <Table className="[&_td]:px-2 [&_th]:px-2">
             <thead>
               <tr>
                 <Th>Heat</Th>
@@ -155,20 +155,20 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
                     <Td align="right">{fmt(h.pouredKg)}</Td>
                     <Td align="right">
                       {fmt(kwh, 1)}
-                      {h.meterKwh === null && h.manualKwh !== null ? <span className="ml-1 text-[11px] text-ink-3">manual</span> : null}
+                      {h.meterKwh === null && h.manualKwh !== null ? <span className="ml-1 text-[13px] text-ink-3">manual</span> : null}
                     </Td>
                     <Td align="right" className="text-ink-2">
                       {fmt(h.expectedKwh, 1)}
                     </Td>
                     <Td align="right" className={v !== null && h.anomaly ? "font-semibold text-amber" : ""}>
-                      {v === null ? "—" : `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`} <span className="text-[11px] text-ink-3">{pct(v !== null && h.expectedKwh ? (100 * v) / h.expectedKwh : null)}</span>
+                      {v === null ? "—" : `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`} <span className="text-[13px] text-ink-3">{pct(v !== null && h.expectedKwh ? (100 * v) / h.expectedKwh : null)}</span>
                     </Td>
                     <Td align="right">{kwh !== null && h.pouredKg ? fmt(kwh / (h.pouredKg / 1000), 1) : "—"}</Td>
                     <Td align="right" className={h.holdingMinutes ? "text-amber" : ""}>
                       {fmt(h.holdingMinutes)}
                     </Td>
                     <Td>
-                      <Badge tone={QUALITY_TONE[h.dataQuality]}>{h.dataQuality.replace(/_/g, " ")}</Badge>
+                      <Badge tone={QUALITY_TONE[h.dataQuality]}>{plain(h.dataQuality)}</Badge>
                     </Td>
                     <Td>
                       <Evidence label={h.provenance} />
@@ -179,7 +179,7 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
             </tbody>
           </Table>
         )}
-        <div className="flex items-center justify-between gap-2 p-3 text-[13px]">
+        <div className="flex items-center justify-between gap-2 p-3 text-[14.5px]">
           <span className="num text-ink-3">
             Page {res.page} of {pages}
           </span>

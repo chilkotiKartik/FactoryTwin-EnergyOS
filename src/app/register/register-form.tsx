@@ -23,7 +23,7 @@ export function RegisterForm() {
         <Input id="factoryName" name="factoryName" required minLength={2} maxLength={80} placeholder="e.g. Shree Castings, Kolhapur" aria-invalid={!!fe?.factoryName} aria-describedby={fe?.factoryName ? "factoryName-error" : undefined} />
       </Field>
       {state && !state.ok && !fe ? (
-        <p role="alert" className="rounded-control border border-red/25 bg-red-soft px-3 py-2 text-[13px] text-red">
+        <p role="alert" className="rounded-control border border-red/25 bg-red-soft px-3 py-2 text-[14.5px] text-red">
           {state.message}
         </p>
       ) : null}

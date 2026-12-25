@@ -190,33 +190,12 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
       >
         <defs>
           <pattern id={`hold-${pid}`} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(135)">
-            <rect width="6" height="6" fill="var(--amber-soft)" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--amber-mark)" strokeWidth="2.2" />
+            <rect width="6" height="6" fill="var(--hold)" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--hold-light)" strokeWidth="3" />
           </pattern>
           <pattern id={`gap-${pid}`} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink-3)" strokeWidth="1" />
           </pattern>
-          <linearGradient id={`area-${pid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.32" />
-            <stop offset="60%" stopColor="#22c55e" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#22c55e" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id={`line-${pid}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#4ade80" />
-            <stop offset="55%" stopColor="#22d3ee" />
-            <stop offset="100%" stopColor="#a78bfa" />
-          </linearGradient>
-          <linearGradient id={`melt-${pid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#64748b" />
-            <stop offset="100%" stopColor="#334155" />
-          </linearGradient>
-          <filter id={`glow-${pid}`} x="-5%" y="-20%" width="110%" height="140%">
-            <feGaussianBlur stdDeviation="2.2" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
           <clipPath id={`clip-${pid}`}>
             <rect x={padL} y={0} width={innerW} height={height} />
           </clipPath>
@@ -227,11 +206,11 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
             .filter((b) => b.kind !== "NORMAL" && b.endMin > x0 && b.startMin < x1)
             .map((b) => (
               <g key={`${b.startMin}-${b.kind}`}>
-                <rect x={sx(Math.max(b.startMin, x0))} y={plotTop} width={sx(Math.min(b.endMin, x1)) - sx(Math.max(b.startMin, x0))} height={plotH} fill={BAND_FILL[b.kind] ?? "transparent"} />
+                <rect x={sx(Math.max(b.startMin, x0))} y={plotTop} width={sx(Math.min(b.endMin, x1)) - sx(Math.max(b.startMin, x0))} height={plotH} fill={BAND_FILL[b.kind] ?? "transparent"} fillOpacity={0.5} />
                 <text
                   {...(padL + innerW - sx(Math.max(b.startMin, x0)) < 170 ? { x: sx(Math.min(b.endMin, x1)) - 4, textAnchor: "end" as const } : { x: sx(Math.max(b.startMin, x0)) + 4 })}
                   y={plotTop - 6}
-                  className="fill-ink-3 text-[10.5px]"
+                  className="fill-ink-3 text-[12.5px]"
                 >
                   {b.label} · ₹{(b.ratePaise / 100).toFixed(2)}
                 </text>
@@ -248,7 +227,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
           {heatGaps.map((g) => (
             <g key={`gap-${g.a}`}>
               <rect x={sx(g.a)} y={plotTop} width={sx(g.b) - sx(g.a)} height={plotH} fill={`url(#gap-${pid})`} opacity={0.5} />
-              <text x={sx(g.a) + 3} y={plotTop + 12} className="fill-ink-2 text-[10.5px] font-semibold">
+              <text x={sx(g.a) + 3} y={plotTop + 12} className="fill-ink-2 text-[12.5px] font-semibold">
                 No data
               </text>
             </g>
@@ -258,21 +237,21 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
         {kwTicks.map((k) => (
           <g key={k}>
             <line x1={padL} x2={width - padR} y1={sy(k)} y2={sy(k)} stroke="var(--line)" strokeDasharray={k === 0 ? undefined : "2 3"} />
-            <text x={padL - 6} y={sy(k) + 3.5} textAnchor="end" className="num fill-ink-3 text-[10.5px]">
+            <text x={padL - 6} y={sy(k) + 3.5} textAnchor="end" className="num fill-ink-3 text-[12.5px]">
               {k}
             </text>
           </g>
         ))}
-        <text x={4} y={plotTop - 6} className="fill-ink-3 text-[10.5px]">
+        <text x={4} y={plotTop - 6} className="fill-ink-3 text-[12.5px]">
           kW
         </text>
 
         <g clipPath={`url(#clip-${pid})`}>
           {areas.map((d, i) => (
-            <path key={`a${i}`} d={d} fill={`url(#area-${pid})`} className="fade-in-late" />
+            <path key={`a${i}`} d={d} fill="var(--melt)" fillOpacity={0.14} />
           ))}
           {segments.map((d, i) => (
-            <path key={i} d={d} pathLength={1} fill="none" stroke={`url(#line-${pid})`} strokeWidth={1.6} strokeLinejoin="round" filter={`url(#glow-${pid})`} className="draw" />
+            <path key={i} d={d} fill="none" stroke="var(--ink)" strokeWidth={1.4} strokeLinejoin="round" />
           ))}
         </g>
 
@@ -290,16 +269,16 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
               const body = (
                 <g>
                   <title>{`${h.heatNo}: ${hhmm(h.startMin)}–${hhmm(h.tapMin)}${h.holdingMinutes ? `, holding ${Math.round(h.holdingMinutes)} min` : ""}${h.flagged ? " (flagged)" : ""}`}</title>
-                  <rect x={xa} y={laneY} width={Math.max(1, xm - xa - 1)} height={laneH - 8} rx={2} fill={isHl ? "var(--blue)" : `url(#melt-${pid})`} opacity={isHl || !highlightHeatId ? 1 : 0.45} className="transition-opacity" />
-                  {xb > xm ? <rect x={xm} y={laneY} width={Math.max(1, xb - xm - 1)} height={laneH - 8} rx={2} fill={`url(#hold-${pid})`} stroke="var(--amber-mark)" strokeWidth={0.8} /> : null}
-                  {h.flagged ? <rect x={xa - 1.5} y={laneY - 1.5} width={xb - xa + 2} height={laneH - 5} rx={3} fill="none" stroke="var(--amber-mark)" strokeWidth={1.5} className="glow-amber" /> : null}
+                  <rect x={xa} y={laneY} width={Math.max(1, xm - xa - 1)} height={laneH - 8} rx={2} fill={isHl ? "var(--accent)" : "var(--melt)"} opacity={isHl || !highlightHeatId ? 1 : 0.45} className="transition-opacity" />
+                  {xb > xm ? <rect x={xm} y={laneY} width={Math.max(1, xb - xm - 1)} height={laneH - 8} rx={2} fill={`url(#hold-${pid})`} /> : null}
+                  {h.flagged ? <rect x={xa - 1.5} y={laneY - 1.5} width={xb - xa + 2} height={laneH - 5} rx={3} fill="none" stroke="var(--amber-mark)" strokeWidth={1.5} /> : null}
                   {label ? (
-                    <text x={xa + 3} y={laneY + laneH + 4} className={`num text-[10px] ${h.flagged ? "fill-amber font-semibold" : "fill-ink-3"}`}>
+                    <text x={xa + 3} y={laneY + laneH + 4} className={`num text-[12.5px] ${h.flagged ? "fill-amber font-semibold" : "fill-ink-3"}`}>
                       {h.heatNo}
                     </text>
                   ) : null}
                   {h.mouldReadyMin !== null && h.mouldReadyMin > h.startMin && h.mouldReadyMin <= (h.tapMin ?? 0) + 1 && h.holdingMinutes ? (
-                    <line x1={sx(h.mouldReadyMin)} x2={sx(h.mouldReadyMin)} y1={laneY - 4} y2={laneY + laneH - 4} stroke="var(--teal)" strokeWidth={2} className="glow-teal" />
+                    <line x1={sx(h.mouldReadyMin)} x2={sx(h.mouldReadyMin)} y1={laneY - 4} y2={laneY + laneH - 4} stroke="var(--teal)" strokeWidth={2} />
                   ) : null}
                 </g>
               );
@@ -324,7 +303,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
         </g>
 
         {ticks.map((t) => (
-          <text key={t} x={sx(t)} y={height - 4} textAnchor="middle" className="num fill-ink-3 text-[10.5px]">
+          <text key={t} x={Math.min(sx(t), width - 18)} y={height - 4} textAnchor="middle" className="num fill-ink-3 text-[12.5px]">
             {hhmm(t)}
           </text>
         ))}
@@ -339,18 +318,18 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
 
         {hover !== null ? (
           <g pointerEvents="none">
-            <line x1={sx(hover + 0.5)} x2={sx(hover + 0.5)} y1={plotTop} y2={laneY + laneH - 6} stroke="#22d3ee" strokeWidth={1} opacity={0.7} strokeDasharray="3 3" />
-            {hoverPoint?.kw != null ? <circle cx={sx(hover + 0.5)} cy={sy(hoverPoint.kw)} r={4} fill="#22d3ee" stroke="var(--canvas)" strokeWidth={2} filter={`url(#glow-${pid})`} /> : null}
+            <line x1={sx(hover + 0.5)} x2={sx(hover + 0.5)} y1={plotTop} y2={laneY + laneH - 6} stroke="var(--ink-2)" strokeWidth={1} strokeDasharray="3 3" />
+            {hoverPoint?.kw != null ? <circle cx={sx(hover + 0.5)} cy={sy(hoverPoint.kw)} r={4} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} /> : null}
           </g>
         ) : null}
       </svg>
 
       {hover !== null ? (
         <div
-          className="pointer-events-none absolute z-10 rounded-lg border border-accent-2/30 bg-surface-solid/90 px-3 py-2 text-[12px] shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8),0_0_20px_-8px_rgba(34,211,238,0.5)] backdrop-blur-md"
+          className="pointer-events-none absolute z-10 rounded-md border border-line-strong bg-surface-solid px-3 py-2 text-[13.5px]"
           style={{ left: Math.min(Math.max(sx(hover) + 12, 0), width - 190), top: 8, width: 180 }}
         >
-          <p className="num font-semibold text-accent-2">{hhmm(hover)}</p>
+          <p className="num font-semibold text-accent">{hhmm(hover)}</p>
           <p className="num text-ink-2">{hoverPoint?.kw === null || hoverPoint === null ? "No reading" : `${fmt(hoverPoint?.kw, 0)} kW`}</p>
           <p className="text-ink-3">{hoverHeat ? `${hoverHeat.heatNo} · ${phase}` : "No heat in the log"}</p>
           <p className="text-ink-3">{hoverBand ? `${hoverBand.label} · ₹${(hoverBand.ratePaise / 100).toFixed(2)}/kWh` : "—"}</p>
@@ -358,7 +337,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
       ) : null}
 
       {stats ? (
-        <div role="status" aria-live="polite" data-testid="window-stats" className="mt-1 flex animate-fade-up flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-blue/25 bg-blue-soft px-3 py-2 text-[12.5px] text-ink-2">
+        <div role="status" aria-live="polite" data-testid="window-stats" className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-blue/25 bg-blue-soft px-3 py-2 text-[14px] text-ink-2">
           <span className="num font-semibold text-ink">
             {hhmm(stats.fromMin)}–{hhmm(stats.toMin)} · {stats.minutes} min
           </span>
@@ -380,21 +359,21 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
           {stats.holdingMinutes > 0 ? <span className="num text-amber">{Math.round(stats.holdingMinutes)} min holding</span> : null}
           <span className="num">{stats.heatsTouched} {stats.heatsTouched === 1 ? "heat" : "heats"}</span>
           {stats.coveredMinutes < stats.minutes ? <span className="num text-ink-3">{stats.minutes - stats.coveredMinutes} min without readings</span> : null}
-          <button type="button" onClick={() => setSel(null)} className="ml-auto inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-ink-2 hover:bg-white/70" aria-label="Clear selected window">
+          <button type="button" onClick={() => setSel(null)} className="ml-auto inline-flex items-center gap-1 rounded-control px-1.5 py-0.5 text-ink-2 hover:bg-surface-3" aria-label="Clear selected window">
             <X className="size-3.5" aria-hidden /> Clear
           </button>
         </div>
       ) : null}
 
-      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3" aria-label="Legend">
+      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-3" aria-label="Legend">
         <li className="flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full bg-gradient-to-r from-green-400 via-cyan-400 to-violet shadow-[0_0_6px_rgba(34,211,238,0.8)]" aria-hidden /> Furnace power (1-min)
+          <span className="h-0.5 w-4 bg-ink" aria-hidden /> Furnace power (1-min)
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-gradient-to-b from-slate-500 to-slate-700" aria-hidden /> Melting
+          <span className="h-2.5 w-4 rounded-xs bg-melt" aria-hidden /> Melting
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="hatch-amber h-2.5 w-4 rounded-sm border border-amber-mark" aria-hidden /> Holding (metal waiting)
+          <span className="hatch-amber h-2.5 w-4 rounded-xs" aria-hidden /> Holding (metal waiting)
         </li>
         <li className="flex items-center gap-1.5">
           <span className="h-3 w-0.5 bg-teal" aria-hidden /> Mould ready

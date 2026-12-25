@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { currentActor } from "@/server/auth/session-next";
 import { PublicShell } from "@/components/public/public-shell";
-import { Boxes, Code2, Database, Layers, Lock, Server, TestTube2 } from "lucide-react";
 import { API_V1 } from "@/server/api/v1";
 import { CtaLink, Section, SectionTitle } from "@/components/site/site-ui";
 import { cn } from "@/lib/cn";
@@ -9,15 +8,15 @@ import { cn } from "@/lib/cn";
 export const metadata: Metadata = { title: "Architecture & API" };
 
 const LAYERS = [
-  { icon: Layers, name: "Web app (client)", tech: "React 19 · Tailwind CSS v4 · Motion · Recharts + custom SVG", d: "Pages for each module, interactive charts, forms with validation, role-aware controls." },
-  { icon: Server, name: "Server (Next.js 16)", tech: "Server components · server actions · route handlers", d: "Renders pages on the server, handles every mutation as a server action, and exposes the REST API, ingest and export routes." },
-  { icon: Boxes, name: "Services", tech: "17 service modules · Zod validation · permission checks", d: "One module per area (heats, meters, analysis, optimisation, recommendations, verification…). Every call takes the signed-in actor and checks the role." },
-  { icon: Code2, name: "Domain engine", tech: "Pure TypeScript, framework-free", d: "SEC and cost maths, tariff engine, data-quality checks, energy model (OLS), anomaly explainer, exact DP optimiser and independent constraint checker." },
-  { icon: Database, name: "Database", tech: "SQLite / libSQL · Drizzle ORM · SQL migrations", d: "25+ tables: organisations, factories, users, sessions, heats, meter readings, tariffs, plans, runs, recommendations, approvals, verification reports, audit events." },
+  { name: "Web app (client)", tech: "React 19 · Tailwind CSS v4 · Motion · Recharts + custom SVG", d: "Pages for each module, interactive charts, forms with validation, role-aware controls." },
+  { name: "Server (Next.js 16)", tech: "Server components · server actions · route handlers", d: "Renders pages on the server, handles every mutation as a server action, and exposes the REST API, ingest and export routes." },
+  { name: "Services", tech: "17 service modules · Zod validation · permission checks", d: "One module per area (heats, meters, analysis, optimisation, recommendations, verification…). Every call takes the signed-in actor and checks the role." },
+  { name: "Domain engine", tech: "Pure TypeScript, framework-free", d: "SEC and cost maths, tariff engine, data-quality checks, energy model (OLS), anomaly explainer, exact DP optimiser and independent constraint checker." },
+  { name: "Database", tech: "SQLite / libSQL · Drizzle ORM · SQL migrations", d: "25+ tables: organisations, factories, users, sessions, heats, meter readings, tariffs, plans, runs, recommendations, approvals, verification reports, audit events." },
 ];
 
 const SECURITY = [
-  ["Authentication", "scrypt-hashed passwords, opaque session tokens in HTTP-only cookies."],
+  ["Authentication", "Passwords are hashed with scrypt. Sessions use signed cookies that page scripts cannot read."],
   ["Authorisation", "Role → permission matrix (owner, supervisor, analyst, operator) checked in every service call, not just in the UI."],
   ["Tenant isolation", "Every query is scoped to the actor's active factory; a user of Foundry B can't read Foundry A."],
   ["Integrity", "Recommendations carry an input fingerprint; edits use revision numbers; the audit log is append-only."],
@@ -27,55 +26,47 @@ export default async function ArchitecturePage() {
   const signedIn = Boolean(await currentActor());
   return (
     <PublicShell signedIn={signedIn}>
-      <Section className="stagger pb-10 pt-16">
-        <SectionTitle eyebrow="Architecture" title="A full-stack app: UI, server, services, engine and database.">
+      <Section className="pb-2 lg:pt-14">
+        <SectionTitle as="h1" title="One app: pages, server, services, engine and database">
           FactoryTwin EnergyOS runs as one Next.js application with a real backend and database. Nothing in the demo is mocked in the browser: every figure is computed on the server from stored records.
         </SectionTitle>
       </Section>
 
       <Section className="py-6">
-        <ol className="grid gap-3">
-          {LAYERS.map((l, i) => {
-            const Icon = l.icon;
-            return (
-              <li key={l.name} className="reveal glass tile grid gap-4 rounded-xl border border-line p-5 md:grid-cols-[48px_220px_1fr] md:items-center" style={{ marginLeft: `${i * 0}px` }}>
-                <span className="grid size-12 place-items-center rounded-xl border border-accent/30 bg-accent/10 text-accent">
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <div>
-                  <p className="font-semibold text-ink">{l.name}</p>
-                  <p className="text-[12.5px] text-accent-2">{l.tech}</p>
-                </div>
-                <p className="text-[14px] leading-relaxed text-ink-2">{l.d}</p>
-              </li>
-            );
-          })}
+        <ol className="border-t border-line">
+          {LAYERS.map((l) => (
+            <li key={l.name} className="grid gap-x-8 gap-y-1 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+              <div>
+                <h2 className="text-[18px] font-semibold">{l.name}</h2>
+                <p className="text-[15px] text-ink-3">{l.tech}</p>
+              </div>
+              <p className="text-ink-2">{l.d}</p>
+            </li>
+          ))}
         </ol>
-        <p className="mt-3 text-center text-[12.5px] text-ink-3">Top to bottom: each layer only calls the one below it. The domain engine has no database or framework code, so it is fully unit tested.</p>
+        <p className="mt-3 text-[15px] text-ink-3">Top to bottom: each layer only calls the one below it. The domain engine has no database or framework code, so it is fully unit tested.</p>
       </Section>
 
       <Section id="security">
-        <SectionTitle eyebrow="Security" title="Enforced on the server, not in the button." />
-        <div className="grid gap-4 md:grid-cols-2">
+        <SectionTitle title="Enforced on the server, not in the button" />
+        <dl className="grid gap-x-12 md:grid-cols-2">
           {SECURITY.map(([t, d]) => (
-            <div key={t} className="reveal glass rounded-xl border border-line p-5">
-              <p className="flex items-center gap-2 font-semibold text-ink">
-                <Lock className="size-4 text-teal" aria-hidden /> {t}
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{d}</p>
+            <div key={t} className="border-t border-line py-4">
+              <dt className="text-[18px] font-semibold">{t}</dt>
+              <dd className="mt-0.5 text-ink-2">{d}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </Section>
 
       <Section id="api">
-        <SectionTitle eyebrow="REST API" title="Everything in the app is also available as JSON.">
-          Read endpoints use the same session as the web app and return <code className="font-mono text-[14px] text-accent-2">{"{ data, meta }"}</code>. Meter gateways push readings to the ingest endpoint with a Bearer token.
+        <SectionTitle title="Everything in the app is also available as JSON">
+          Read endpoints use the same session as the web app and return <code className="font-mono text-[15px] text-ink">{"{ data, meta }"}</code>. Meter gateways push readings to the ingest endpoint with a Bearer token.
         </SectionTitle>
-        <div className="reveal glass overflow-hidden rounded-2xl border border-line">
-          <table className="w-full text-left text-[13.5px]">
+        <div className="overflow-x-auto rounded-md bg-surface">
+          <table className="w-full text-left text-[15px]">
             <thead>
-              <tr className="border-b border-line-strong text-[11px] uppercase tracking-[0.1em] text-ink-3">
+              <tr className="border-b border-line-strong text-[13px] text-ink-3">
                 <th className="px-4 py-3 font-semibold">Method</th>
                 <th className="px-4 py-3 font-semibold">Endpoint</th>
                 <th className="hidden px-4 py-3 font-semibold md:table-cell">Returns</th>
@@ -84,19 +75,19 @@ export default async function ArchitecturePage() {
             </thead>
             <tbody>
               {API_V1.map((e) => (
-                <tr key={e.path} className="border-b border-line last:border-0 hover:bg-white/[0.03]">
+                <tr key={e.path} className="border-b border-line last:border-0 hover:bg-surface-3">
                   <td className="px-4 py-2.5">
-                    <span className={cn("rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold", e.method === "GET" ? "bg-teal-soft text-teal" : "bg-amber-soft text-amber")}>{e.method}</span>
+                    <span className={cn("rounded px-1.5 py-0.5 font-mono text-[13px] font-semibold", e.method === "GET" ? "bg-teal-soft text-teal" : "bg-amber-soft text-amber")}>{e.method}</span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[13px] text-ink">{e.path}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[14.5px] text-ink">{e.path}</td>
                   <td className="hidden px-4 py-2.5 text-ink-2 md:table-cell">{e.summary}</td>
-                  <td className="hidden px-4 py-2.5 font-mono text-[12px] text-ink-3 lg:table-cell">{e.params || "—"}</td>
+                  <td className="hidden px-4 py-2.5 font-mono text-[13.5px] text-ink-3 lg:table-cell">{e.params || "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <pre className="reveal mt-5 overflow-x-auto rounded-xl border border-line bg-surface-solid p-5 font-mono text-[12.5px] leading-relaxed text-ink-2">
+        <pre className="mt-5 overflow-x-auto rounded-md border border-line bg-surface-solid p-5 font-mono text-[14px] leading-relaxed text-ink-2">
 {`# after signing in, with the session cookie
 curl -b cookies.txt "http://localhost:3000/api/v1/summary?from=2026-10-20&to=2026-10-20"
 
@@ -106,14 +97,11 @@ curl -b cookies.txt "http://localhost:3000/api/v1/summary?from=2026-10-20&to=202
       </Section>
 
       <Section id="quality">
-        <div className="reveal glass flex flex-col items-start gap-6 rounded-2xl border border-line p-8 md:flex-row md:items-center">
-          <TestTube2 className="size-10 shrink-0 text-accent glow-cyan" aria-hidden />
-          <div className="flex-1">
-            <p className="text-[18px] font-semibold text-ink">Tested end to end</p>
-            <p className="mt-1 text-[14px] text-ink-2">Unit tests for the domain engine, integration tests against a temporary database for every workflow and security rule, and Playwright tests that click through the full demo in a real browser.</p>
-          </div>
-          <CtaLink href="/login">Open the app</CtaLink>
-        </div>
+        <h2 className="text-headline font-semibold">How it is tested</h2>
+        <p className="mb-6 mt-3 max-w-[62ch] text-[17px] text-ink-2">
+          Unit tests cover the calculations. Integration tests run every workflow and security rule against a temporary database. Browser tests click through the whole demo.
+        </p>
+        <CtaLink href="/login">Open the app</CtaLink>
       </Section>
     </PublicShell>
   );

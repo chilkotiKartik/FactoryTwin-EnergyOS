@@ -62,21 +62,21 @@ export function PlanEditor(p: PlanEditorProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Dispatch deadline
           <Input value={deadline} disabled={dis} onChange={(e) => (setDeadline(e.target.value), touch())} aria-label="Dispatch deadline HH:MM" />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Current practice start
           <Input value={startT} disabled={dis} onChange={(e) => (setStartT(e.target.value), touch())} aria-label="Current practice start HH:MM" />
         </label>
       </div>
 
       <div>
-        <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3">Orders (production that must be preserved)</p>
-        <table className="w-full text-[13px]">
+        <p className="mb-2 text-[13.5px] font-semibold text-ink-3">Orders (production that must be preserved)</p>
+        <table className="w-full text-[14.5px]">
           <thead>
-            <tr className="text-left text-[11px] uppercase tracking-wide text-ink-3">
+            <tr className="text-left text-[13px] text-ink-3">
               <th className="pb-1 font-semibold">Order</th>
               <th className="pb-1 font-semibold">Heats</th>
               <th className="pb-1 font-semibold">Required t</th>
@@ -88,10 +88,10 @@ export function PlanEditor(p: PlanEditorProps) {
               <tr key={o.id} className="border-t border-line">
                 <td className="py-1.5 pr-2">
                   <span className="block font-medium">{o.code}</span>
-                  <span className="block text-[11px] text-ink-3">{o.grade}</span>
+                  <span className="block text-[13px] text-ink-3">{o.grade}</span>
                 </td>
                 <td className="num py-1.5 pr-2 text-ink-2">
-                  {o.heats} <span className="text-[11px] text-ink-3">({o.heatTonnes.toFixed(2)} t)</span>
+                  {o.heats} <span className="text-[13px] text-ink-3">({o.heatTonnes.toFixed(2)} t)</span>
                 </td>
                 <td className="py-1.5 pr-2">
                   <Input value={orders[i].tonnes} disabled={dis} className="h-8 w-16" aria-label={`Required tonnes for ${o.code}`} onChange={(e) => (setOrders(orders.map((x, j) => (j === i ? { ...x, tonnes: e.target.value } : x))), touch())} />
@@ -107,14 +107,14 @@ export function PlanEditor(p: PlanEditorProps) {
 
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Planned downtime (no melting or holding)</p>
+          <p className="text-[13.5px] font-semibold text-ink-3">Planned downtime (no melting or holding)</p>
           {p.canEdit ? (
             <Button type="button" variant="ghost" size="sm" disabled={dis} onClick={() => (setDowntime([...downtime, { from: "12:00", to: "13:00", reason: "Maintenance" }]), touch())}>
               <Plus /> Add
             </Button>
           ) : null}
         </div>
-        {downtime.length === 0 ? <p className="text-[13px] text-ink-3">None.</p> : null}
+        {downtime.length === 0 ? <p className="text-[14.5px] text-ink-3">None.</p> : null}
         <ul className="flex flex-col gap-2">
           {downtime.map((d, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2">
@@ -133,10 +133,10 @@ export function PlanEditor(p: PlanEditorProps) {
       </div>
 
       <div>
-        <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3">Mould readiness plan</p>
+        <p className="mb-2 text-[13.5px] font-semibold text-ink-3">Mould readiness plan</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {mould.map((m, i) => (
-            <label key={m.set} className="flex flex-col gap-0.5 text-[11px] text-ink-3">
+            <label key={m.set} className="flex flex-col gap-0.5 text-[13px] text-ink-3">
               Set {m.set} · {m.heatNo}
               <Input value={m.ready} disabled={dis} placeholder="HH:MM" className="h-8" onChange={(e) => (setMould(mould.map((x, j) => (j === i ? { ...x, ready: e.target.value } : x))), touch())} />
             </label>
@@ -146,13 +146,13 @@ export function PlanEditor(p: PlanEditorProps) {
 
       {p.canEdit ? (
         <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
-          {dirty ? <span className="text-[12px] text-amber">Unsaved changes</span> : null}
+          {dirty ? <span className="text-[13.5px] text-amber">Unsaved changes</span> : null}
           <Button type="button" variant="secondary" disabled={!dirty || pending} onClick={save}>
             {pending ? <Loader2 className="animate-spin" /> : null} Save plan inputs
           </Button>
         </div>
       ) : (
-        <p className="text-[12px] text-ink-3">Your role can view the plan but not change it.</p>
+        <p className="text-[13.5px] text-ink-3">Your role can view the plan but not change it.</p>
       )}
     </div>
   );

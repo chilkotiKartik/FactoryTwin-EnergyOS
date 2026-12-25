@@ -16,7 +16,7 @@ import { Badge, Evidence } from "@/components/ui/badge";
 import { EnergyTimeline } from "@/components/charts/energy-timeline";
 import { EditHeatButton } from "@/components/heats/new-heat-button";
 import { AnomalyStatus } from "@/components/heats/anomaly-status";
-import { fmt, localTime, pct, toLocalInput } from "@/lib/format";
+import { fmt, localTime, pct, toLocalInput, heatName } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Heat" };
@@ -59,12 +59,12 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
   return (
     <>
       <PageHeader
-        title={`Heat ${h.heatNo}`}
+        title={heatName(h.heatNo)}
         crumbs={[{ label: "Heat log", href: "/heats" }, { label: h.dayDate, href: `/heats?day=${h.dayDate}` }, { label: h.heatNo }]}
         description={
           <span className="flex flex-wrap items-center gap-2">
             {h.grade || "Grade not recorded"} · {h.orderCode ?? "no order"} · {localTime(h.startAt, tz)}–{localTime(h.tapAt, tz)} <Evidence label={h.provenance} />
-            {anomaly?.severity ? <Badge tone={anomaly.severity === "HIGH" ? "amber" : "neutral"}>{anomaly.severity} variance</Badge> : null}
+            {anomaly?.severity ? <Badge tone={anomaly.severity === "HIGH" ? "amber" : "neutral"}>{anomaly.severity === "HIGH" ? "Well over expected" : "Over expected"}</Badge> : null}
           </span>
         }
         actions={
@@ -102,11 +102,11 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
               ["kWh per tonne", kwh !== null && h.pouredKg ? fmt(kwh / (h.pouredKg / 1000), 1) : "—", "kWh/t", `${fmt(h.pouredKg)} kg poured`],
             ].map(([k, v, u, s]) => (
               <div key={k} className="bg-surface px-4 py-3">
-                <p className="text-[12px] text-ink-3">{k}</p>
+                <p className="text-[13.5px] text-ink-3">{k}</p>
                 <p className={cn("num mt-1 text-[24px] font-semibold leading-none", k === "Variance" && anomaly?.severity ? "text-amber" : "")}>
-                  {v} <span className="text-[12px] font-normal text-ink-3">{u}</span>
+                  {v} <span className="text-[13.5px] font-normal text-ink-3">{u}</span>
                 </p>
-                <p className="mt-1 text-[12px] text-ink-3">{s}</p>
+                <p className="mt-1 text-[13.5px] text-ink-3">{s}</p>
               </div>
             ))}
           </div>
@@ -132,12 +132,12 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
               {events.map((e, i) => (
                 <li key={i} className="mb-4 ml-4 last:mb-0">
                   <span className={cn("absolute -left-[5px] mt-1.5 size-2.5 rounded-full", e.tone === "teal" ? "bg-teal" : "bg-ink")} aria-hidden />
-                  <p className="num text-[14px] font-semibold">{localTime(e.t!, tz)}</p>
-                  <p className="text-[13px] text-ink-2">{e.label}</p>
+                  <p className="num text-[15px] font-semibold">{localTime(e.t!, tz)}</p>
+                  <p className="text-[14.5px] text-ink-2">{e.label}</p>
                 </li>
               ))}
             </ol>
-            <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line pt-4 text-[13px]">
+            <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line pt-4 text-[14.5px]">
               <dt className="text-ink-3">Melt at full power</dt>
               <dd className="num text-right">{a ? `${fmt(a.meltMinutes)} min` : "—"}</dd>
               <dt className="text-ink-3">Holding (trace)</dt>
@@ -168,33 +168,33 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
                     <Badge tone={LEVEL[f.level].tone} title={LEVEL[f.level].help}>
                       {LEVEL[f.level].text}
                     </Badge>
-                    <span className="text-[11px] uppercase tracking-wide text-ink-3">Source: {f.source.replace("+", " + ").replace("_", " ").toLowerCase()}</span>
+                    <span className="text-[13px] text-ink-3">Source: {f.source.replace("+", " + ").replace("_", " ").toLowerCase()}</span>
                   </div>
-                  <p className="mt-2 text-[14px] font-semibold">{f.title}</p>
-                  <p className="mt-0.5 text-[13px] text-ink-2">{f.detail}</p>
+                  <p className="mt-2 text-[15px] font-semibold">{f.title}</p>
+                  <p className="mt-0.5 text-[14.5px] text-ink-2">{f.detail}</p>
                 </div>
               ))
             ) : (
-              <p className="text-[13px] text-ink-3">No findings: the heat used what the model expected, within tolerance.</p>
+              <p className="text-[14.5px] text-ink-3">No findings: the heat used what the model expected, within tolerance.</p>
             )}
             {a?.suggestedInvestigation.length ? (
               <div className="rounded-md bg-amber-soft/60 p-3">
-                <p className="text-[12px] font-semibold uppercase tracking-wide text-amber">Suggested investigation</p>
-                <ul className="mt-1 list-disc pl-5 text-[13px] text-ink">
+                <p className="text-[13.5px] font-semibold text-amber">Suggested investigation</p>
+                <ul className="mt-1 list-disc pl-5 text-[14.5px] text-ink">
                   {a.suggestedInvestigation.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>
               </div>
             ) : null}
-            <p className="text-[12px] text-ink-3">
+            <p className="text-[13.5px] text-ink-3">
               Not inferred: furnace-lid position, slag condition, charge chemistry and similar states cannot be seen in an energy trace and are never claimed.
             </p>
           </PanelBody>
         </Panel>
         <Panel>
           <PanelHeader title="Model and rule" />
-          <PanelBody className="text-[13px]">
+          <PanelBody className="text-[14.5px]">
             {model ? (
               <>
                 <p className="font-medium">
@@ -210,7 +210,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
                 <p className="num mt-1 text-ink-3">Threshold for this heat: {fmt(a?.thresholdKwh, 1)} kWh</p>
               </>
             ) : null}
-            <dl className="mt-4 grid grid-cols-2 gap-y-1.5 border-t border-line pt-3 text-[12px]">
+            <dl className="mt-4 grid grid-cols-2 gap-y-1.5 border-t border-line pt-3 text-[13.5px]">
               <dt className="text-ink-3">Record source</dt>
               <dd className="text-right">
                 <Evidence label={h.provenance} />
@@ -222,7 +222,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
               <dt className="text-ink-3">Last updated</dt>
               <dd className="num text-right">{localTime(h.updatedAt, tz, true)}</dd>
             </dl>
-            <Link href={`/audit?entity=${h.id}`} className="mt-3 inline-block text-[12px] text-blue hover:underline">
+            <Link href={`/audit?entity=${h.id}`} className="mt-3 inline-block text-[13.5px] text-blue hover:underline">
               View audit history
             </Link>
           </PanelBody>
@@ -231,7 +231,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
       {h.operatorNotes ? (
         <Panel className="mt-5">
           <PanelHeader title="Operator note" />
-          <PanelBody className="text-[14px]">{h.operatorNotes}</PanelBody>
+          <PanelBody className="text-[15px]">{h.operatorNotes}</PanelBody>
         </Panel>
       ) : null}
     </>

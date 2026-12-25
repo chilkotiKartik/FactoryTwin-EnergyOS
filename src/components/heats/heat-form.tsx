@@ -110,7 +110,7 @@ export function HeatForm({ defaults, capacityKg, heatId, revision, onDone }: { d
           </Field>
         </div>
       ) : (
-        <button type="button" onClick={() => setMore(true)} className="self-start text-[13px] font-medium text-blue hover:underline">
+        <button type="button" onClick={() => setMore(true)} className="self-start text-[14.5px] font-medium text-blue hover:underline">
           More fields (mould ready time, grade, order, notes)
         </button>
       )}

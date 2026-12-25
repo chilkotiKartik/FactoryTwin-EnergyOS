@@ -25,7 +25,7 @@ export default async function EnergyPage(props: PageProps<"/dashboard/energy">) 
 
   return (
     <>
-      <DashboardHeader tab="energy" range={range} factoryName={actor.factory.name} description={<>Where the kilowatt-hours went on <span className="font-medium text-ink">{dayLabel(day)}</span>: minute by minute, heat by heat, and against the last 30 days.</>} />
+      <DashboardHeader tab="energy" range={range} description={<>Where the kilowatt-hours went on <span className="font-medium text-ink">{dayLabel(day)}</span>: minute by minute, heat by heat, and against the last 30 days.</>} />
 
       <Panel className="mb-5">
         <PanelHeader title="Furnace power and heats" subtitle={`${dayLabel(day)} · 1-minute readings. Hover for values; click a heat to investigate.`} actions={<Evidence label={sum.evidence} />} />
@@ -36,7 +36,7 @@ export default async function EnergyPage(props: PageProps<"/dashboard/energy">) 
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Panel>
-          <PanelHeader title="kWh per tonne, per heat" subtitle={range === "day" ? "Amber = flagged against expected energy." : `Showing ${day} only.`} />
+          <PanelHeader title="kWh per tonne, per heat" subtitle={range === "day" ? "Orange heats used more than expected." : `Showing ${day} only.`} />
           <PanelBody>
             <SecByHeat
               baselineSec={(daySum ?? sum).sec}
@@ -51,10 +51,10 @@ export default async function EnergyPage(props: PageProps<"/dashboard/energy">) 
                 }))}
             />
             {flaggedHeats.length ? (
-              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-amber-mark/25 bg-amber-mark/[0.03]">
+              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-md border border-amber-mark/25 bg-amber-mark/[0.03]">
                 {flaggedHeats.slice(0, 4).map((h) => (
                   <li key={h.id}>
-                    <Link href={`/heats/${h.id}`} className="group flex items-center gap-3 px-3 py-2 text-[13px] transition-colors hover:bg-amber-mark/[0.08]">
+                    <Link href={`/heats/${h.id}`} className="group flex items-center gap-3 px-3 py-2 text-[14.5px] transition-colors hover:bg-amber-mark/[0.08]">
                       <Badge tone={h.anomalySeverity === "HIGH" ? "amber" : "neutral"}>{h.anomalySeverity}</Badge>
                       <span className="font-medium">
                         {h.heatNo} <span className="font-normal text-ink-3">{h.dayDate}</span>
@@ -62,7 +62,7 @@ export default async function EnergyPage(props: PageProps<"/dashboard/energy">) 
                       <span className="num ml-auto text-ink-2">
                         {fmt(h.meterKwh, 0)} vs {fmt(h.expectedKwh, 0)} kWh · {pct(h.variancePct)}
                       </span>
-                      <ArrowRight className="size-4 text-ink-3 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-amber" />
+                      <ArrowRight className="size-4 text-ink-3 transition-transform duration-200 group-hover:text-amber" />
                     </Link>
                   </li>
                 ))}
@@ -71,7 +71,7 @@ export default async function EnergyPage(props: PageProps<"/dashboard/energy">) 
           </PanelBody>
         </Panel>
         <Panel>
-          <PanelHeader title="Daily SEC, last 30 days" subtitle="Per-day kWh ÷ tonnes. Amber dot = selected day." actions={<Evidence label={sum.evidence} />} />
+          <PanelHeader title="Energy per tonne, last 30 days" subtitle="kWh per tonne each day. The dot is the selected day." actions={<Evidence label={sum.evidence} />} />
           <PanelBody>
             <DailyTrend data={series} highlight={day} />
           </PanelBody>

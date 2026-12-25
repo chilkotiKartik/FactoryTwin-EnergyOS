@@ -59,7 +59,7 @@ export default async function SettingsPage() {
           </Panel>
           <Panel>
             <PanelHeader title="Alerts" subtitle="High anomalies, pending approvals, paused advice and offline meters. Sent as signed JSON to your webhook (for example a WhatsApp or SMS gateway)." />
-            <PanelBody className="flex flex-col gap-3 text-[13px]">
+            <PanelBody className="flex flex-col gap-3 text-[14.5px]">
               <WebhookForm current={f.alertWebhookUrl} canEdit={canConfigure} />
               {recentAlerts.length ? (
                 <ul className="flex flex-col gap-1.5 border-t border-line pt-3">
@@ -81,7 +81,7 @@ export default async function SettingsPage() {
           </Panel>
           <Panel>
             <PanelHeader title="Meter connection (read-only)" subtitle="Meters push readings in; EnergyOS never writes to equipment." />
-            <PanelBody className="flex flex-col gap-4 text-[13px]">
+            <PanelBody className="flex flex-col gap-4 text-[14.5px]">
               {meters.map((m) => (
                 <div key={m.id} className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
@@ -102,7 +102,7 @@ export default async function SettingsPage() {
               ))}
               <div>
                 <p className="mb-1 font-medium">Push format</p>
-                <pre className="overflow-x-auto rounded-md bg-shell p-3 font-mono text-[11px] leading-relaxed text-shell-ink">{`POST /api/ingest
+                <pre className="overflow-x-auto rounded-md bg-surface-3 p-3 font-mono text-[13px] leading-relaxed text-ink">{`POST /api/ingest
 Authorization: Bearer eos_…
 Content-Type: application/json
 

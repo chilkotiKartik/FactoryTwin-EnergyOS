@@ -29,7 +29,7 @@ export function ResetScenarioButton({ scenarioKey, name, active }: { scenarioKey
           Cancel
         </Button>
         <Button
-          variant="amber"
+          variant="primary"
           disabled={pending}
           data-testid="confirm-reset"
           onClick={() =>

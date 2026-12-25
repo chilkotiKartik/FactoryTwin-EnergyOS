@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
-import { ShieldCheck } from "lucide-react";
 import { getDb } from "@/db/client";
 import { anomalies, heats } from "@/db/schema";
 import { requireActor } from "@/server/auth/session-next";
@@ -50,7 +49,7 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
         actions={can(actor.role, "analysis.run") ? <RunAnalysisButton /> : null}
       />
       <Panel className="mb-4">
-        <PanelBody className="grid gap-3 text-[13px] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <PanelBody className="grid gap-3 text-[14.5px] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div>
             <p className="font-semibold">Detection rule</p>
             <p className="text-ink-2">{ANOMALY_RULE_TEXT}</p>
@@ -72,16 +71,16 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
           </div>
         </PanelBody>
       </Panel>
-      <div className="mb-3 flex flex-wrap gap-1 text-[12px]">
+      <div className="mb-3 flex flex-wrap gap-1 text-[13.5px]">
         {[null, ...STATUSES].map((s) => (
-          <Link key={s ?? "all"} href={s ? `/anomalies?status=${s}` : "/anomalies"} className={`rounded-md border px-2.5 py-1 ${status === s ? "border-accent/60 bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "border-line bg-surface hover:bg-surface-3"}`}>
+          <Link key={s ?? "all"} href={s ? `/anomalies?status=${s}` : "/anomalies"} className={`rounded-md border px-2.5 py-1 ${status === s ? "border-accent/60 bg-accent font-semibold text-on-accent" : "border-line bg-surface hover:bg-surface-3"}`}>
             {s ? s.charAt(0) + s.slice(1).toLowerCase() : "All"}
           </Link>
         ))}
       </div>
       <Panel>
         {rows.length === 0 ? (
-          <EmptyState icon={ShieldCheck} title="No flagged heats">
+          <EmptyState  title="No flagged heats">
             No heat exceeds its expected energy by more than the threshold{status ? ` with status ${status.toLowerCase()}` : ""}.
           </EmptyState>
         ) : (
@@ -105,7 +104,7 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
                     <Link href={`/heats/${h.id}`} className="font-medium text-blue hover:underline">
                       {h.heatNo}
                     </Link>
-                    <div className="text-[12px] text-ink-3">{h.dayDate}</div>
+                    <div className="text-[13.5px] text-ink-3">{h.dayDate}</div>
                     <Evidence label={a.provenance} className="mt-1" />
                   </Td>
                   <Td>
@@ -119,7 +118,7 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
                   <Td align="right" className="font-medium text-amber">
                     +{fmt(a.varianceKwh, 1)} ({pct(a.variancePct)})
                   </Td>
-                  <Td className="min-w-[280px] max-w-[440px] whitespace-normal text-[13px] text-ink-2">{a.explanation}</Td>
+                  <Td className="min-w-[280px] max-w-[440px] whitespace-normal text-[14.5px] text-ink-2">{a.explanation}</Td>
                   <Td>{canEdit ? <AnomalyStatus id={a.id} status={a.status} /> : <Badge>{a.status}</Badge>}</Td>
                 </tr>
               ))}

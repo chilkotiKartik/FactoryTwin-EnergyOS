@@ -82,7 +82,7 @@ export default async function EvidencePage() {
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel>
           <PanelHeader title="Evidence labels" />
-          <PanelBody className="flex flex-col gap-3 text-[13px]">
+          <PanelBody className="flex flex-col gap-3 text-[14.5px]">
             {LABELS.map(([l, t]) => (
               <div key={l} className="flex gap-3">
                 <span className="w-28 shrink-0">
@@ -97,7 +97,7 @@ export default async function EvidencePage() {
         <Panel>
           <PanelHeader title="Sources" />
           <PanelBody>
-            <ul className="flex flex-col gap-3 text-[13px]">
+            <ul className="flex flex-col gap-3 text-[14.5px]">
               {SOURCES.map((s) => (
                 <li key={s.id}>
                   <a href={s.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-medium text-blue hover:underline">
@@ -141,7 +141,7 @@ export default async function EvidencePage() {
         <Panel>
           <PanelHeader title="Assumptions" />
           <PanelBody>
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-[13px] text-ink-2">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-[14.5px] text-ink-2">
               {ASSUMPTIONS.map((a) => (
                 <li key={a}>{a}</li>
               ))}
@@ -152,7 +152,7 @@ export default async function EvidencePage() {
         <Panel>
           <PanelHeader title="Limitations" />
           <PanelBody>
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-[13px] text-ink-2">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-[14.5px] text-ink-2">
               {LIMITS.map((a) => (
                 <li key={a}>{a}</li>
               ))}

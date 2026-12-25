@@ -1,39 +1,26 @@
-# UI refresh: "control room" theme
+# The interface
 
-Design direction taken from the ui-ux-pro-max skill (`--design-system` for a real-time
-industrial energy dashboard, variance 6 / motion 7 / density 8): dark tech base, glass
-surfaces, status-green energy accent, Fira Sans + Fira Code, transform/opacity-only motion,
-`prefers-reduced-motion` respected everywhere.
+The app is read on a shop floor, often in daylight and often on a phone. It should say what
+happened, in ordinary words, and then show the evidence.
 
-## What changed
-- **Theme**: dark navy canvas with a slow-drifting aurora and an engineering grid behind
-  everything; all colour tokens remapped in `globals.css`, semantic meaning unchanged
-  (amber = warning/opportunity, teal = validated, red = critical, violet = simulation).
-- **Glass panels** with a cursor-following edge light (`components/fx/spotlight.tsx`,
-  one rAF-throttled listener for the whole app) and a green/cyan heading accent.
-- **KPIs count up** from 0 when they scroll into view (`components/fx/count-up.tsx`),
-  written straight to the DOM; screen readers and the final frame read the exact value.
-- **Decision loop**: progress line glows with energy flowing along it, steps spring in,
-  steps needing attention pulse, hover lifts each card.
-- **Furnace power chart**: gradient, glowing trace that draws itself in, filled area,
-  gradient heat blocks, glowing flagged heats and cursor dot, glass tooltip.
-- **Other charts**: gradient bars (flagged heat glows amber), gradient area trend line,
-  recommended schedule bars glow teal, tariff split bar grows in.
-- **Shell**: glass sidebar with sliding gradient active indicator, live-status logo,
-  "Advisory mode" card; glass top bar; pulsing simulation/notification badges; shimmering
-  simulation banner.
-- **Buttons**: energy-gradient primary with a light sweep on hover and press feedback;
-  gradient amber/teal/red variants.
-- **Login**: animated hero showing a furnace day (trace draws in, scan line sweeps,
-  the holding heat glows), glass sign-in card.
-- **Page entrance**: sections rise in with a short stagger on every page (CSS only).
-- **Print**: print stylesheet restores a white, plain layout for reports.
+## Rules
+- **Lead with a sentence.** The dashboard heading is written from the day's records
+  (`src/domain/day-summary.ts`), for example "Heat 7 waited 45 minutes for its mould". The plan
+  panel does the same (`src/domain/plan-status.ts`). Both are plain functions with unit tests.
+- **Orange means holding, or more energy than expected.** Nothing else uses it. Holding is also
+  hatched, so it can be told apart without colour.
+- **Flat and light.** No glow, glass, gradients or entrance animations. The only motion is a short
+  fade on menus and dialogs, and it stops when the device asks for reduced motion.
+- **Ordinary words.** Sentence case everywhere. Stored codes such as `NO_METER_DATA` go through
+  `plain()` in `src/lib/format.ts` before they are shown.
+- **Say when data is simulated.** One line at the top of every page in a simulation factory, and a
+  label beside figures that need it. Exports keep their full warning.
 
-No data, logic, routes or test IDs changed. Unit/integration (66) and e2e demo flow (9) pass.
+## Where things are
+- Colours and type sizes: tokens at the top of `src/app/globals.css`. Use the tokens, not hex values.
+- Typeface: Anek Latin, loaded in `src/app/layout.tsx`.
+- Shared parts: `src/components/ui`. Menu and top bar: `src/components/shell`.
+- Dashboard parts: `src/components/dashboard` (`furnace-strip`, `figures`, `heat-table`).
 
-## v2: multi-page structure
-
-- **Public website** (`/`, `/platform`, `/architecture`) with its own navigation: hero, impact figures, problem, how it works, module grid, trust, product shots, a section per module, architecture layers, security and the API reference. Scroll-driven reveals (CSS only).
-- **Dashboard split into three pages** with tabs: Overview, Energy & heats, Cost & savings; also listed in the sidebar.
-- **REST API v1** for every main read: summary, daily series, heats, heat detail, anomalies, recommendations, current user.
-- **3 new end-to-end tests** (public site, dashboard tabs, API auth and data); 12 e2e + 66 unit/integration pass.
+## Checks
+Text contrast is at least 4.5:1. No page scrolls sideways at 393 px. Controls show a visible focus ring.

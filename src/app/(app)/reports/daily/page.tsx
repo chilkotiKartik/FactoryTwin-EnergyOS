@@ -47,14 +47,14 @@ export default async function DailyReport(props: PageProps<"/reports/daily">) {
       <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
         <Panel>
           <PanelHeader title="Summary" />
-          <PanelBody className="flex flex-col gap-1.5 text-[13px]">
+          <PanelBody className="flex flex-col gap-1.5 text-[14.5px]">
             {kv.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 border-b border-line pb-1">
                 <span className="text-ink-3">{k}</span>
                 <span className="num text-right">{v}</span>
               </div>
             ))}
-            <p className="mt-2 text-[12px] text-ink-3">SEC = metered furnace kWh ÷ poured tonnes. Cost uses the tariff version in force at each reading. Holding is measured from the power trace.</p>
+            <p className="mt-2 text-[13.5px] text-ink-3">SEC = metered furnace kWh ÷ poured tonnes. Cost uses the tariff version in force at each reading. Holding is measured from the power trace.</p>
           </PanelBody>
         </Panel>
         <Panel>

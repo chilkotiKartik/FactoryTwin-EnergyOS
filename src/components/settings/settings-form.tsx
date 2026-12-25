@@ -67,12 +67,12 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
     >
       <fieldset disabled={!canEdit || pending} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {FIELDS.map((f) => (
-          <label key={f.k} className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+          <label key={f.k} className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
             {f.label} {f.unit ? <span className="font-normal text-ink-3">({f.unit})</span> : null}
             <Input inputMode="decimal" value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
           </label>
         ))}
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Start-time grid
           <Select value={v.gridMinutes} onChange={(e) => setV({ ...v, gridMinutes: e.target.value })}>
             {[1, 5, 10, 15].map((g) => (
@@ -82,15 +82,15 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
             ))}
           </Select>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Furnace available from
           <Input value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Furnace available until
           <Input value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2 sm:col-span-2 lg:col-span-3">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2 sm:col-span-2 lg:col-span-3">
           Emission factor source
           <Input value={v.emissionFactorSource} onChange={(e) => setV({ ...v, emissionFactorSource: e.target.value })} />
         </label>
@@ -102,7 +102,7 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
           </Button>
         </div>
       ) : (
-        <p className="text-[12px] text-ink-3">Only an owner can change factory settings.</p>
+        <p className="text-[13.5px] text-ink-3">Only an owner can change factory settings.</p>
       )}
     </form>
   );
@@ -149,7 +149,7 @@ export function IngestToken({ meterId, hasToken }: { meterId: string; hasToken: 
         </Button>
       ) : null}
       {token ? (
-        <div className="rounded-md border border-amber/30 bg-amber-soft p-2 text-[12px]">
+        <div className="rounded-md border border-amber/30 bg-amber-soft p-2 text-[13.5px]">
           <p className="mb-1 font-medium text-amber">Copy this token now. It is shown once and stored only as a hash. Any previous token stops working.</p>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 break-all font-mono">{token}</code>

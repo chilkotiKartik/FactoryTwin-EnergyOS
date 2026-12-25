@@ -81,7 +81,7 @@ No secret is ever sent to the browser. Sessions are random opaque tokens stored 
 
 ## Screens
 
-Dashboard (decision loop, KPIs with definitions, power trace with tariff windows, SEC by heat, trends) · Heat log (filters, tablet quick entry, edit with revision check) · Heat detail (expected vs actual, trace, findings, evidence level) · Meter data (quality, gaps, unlinked energy, CSV preview → commit, readings) · Anomalies · Schedule optimiser (plan inputs, Gantt current vs recommended, constraint checks, infeasibility explanation, run history) · Approvals · Verification (baseline vs comparison per tonne, payback, avoided CO₂, printable reports) · Tariffs (versioned) · Reports & exports (CSV with metadata, printable daily report) · Audit log · Evidence & assumptions · Factory settings (process parameters, team, meter ingest token) · Scenario control.
+Dashboard (the day in one sentence, the furnace strip, figures with definitions, the next plan, power trace with tariff windows, SEC by heat, trends) · Heat log (filters, tablet quick entry, edit with revision check) · Heat detail (expected vs actual, trace, findings, evidence level) · Meter data (quality, gaps, unlinked energy, CSV preview → commit, readings) · Anomalies · Schedule optimiser (plan inputs, Gantt current vs recommended, constraint checks, infeasibility explanation, run history) · Approvals · Verification (baseline vs comparison per tonne, payback, avoided CO₂, printable reports) · Tariffs (versioned) · Reports & exports (CSV with metadata, printable daily report) · Audit log · Evidence & assumptions · Factory settings (process parameters, team, meter ingest token) · Scenario control.
 
 ## API
 

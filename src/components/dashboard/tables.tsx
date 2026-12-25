@@ -28,31 +28,23 @@ export function CompareTable({ cur, rec }: { cur: Totals; rec: Totals }) {
     ["Last tap", hhmm(cur.lastTapMin), hhmm(rec.lastTapMin), ""],
   ];
   return (
-    <table className="w-full text-[13px]">
+    <table className="w-full text-[14.5px]">
       <thead>
-        <tr className="text-[11px] uppercase tracking-wide text-ink-3">
+        <tr className="text-[13px] text-ink-3">
           <th className="pb-2 text-left font-semibold">Metric</th>
           <th className="pb-2 text-right font-semibold">Current</th>
-          <th className="pb-2 text-right font-semibold text-accent">Recommended</th>
+          <th className="pb-2 text-right font-semibold text-ink">Recommended</th>
           <th className="pb-2 text-right font-semibold">Change</th>
         </tr>
       </thead>
       <tbody>
         {rows.map(([k, a, b, c]) => (
-          <tr key={k} className="border-t border-line transition-colors hover:bg-white/[0.03]">
+          <tr key={k} className="border-t border-line transition-colors hover:bg-surface-3">
             <td className="py-2 text-ink-2">{k}</td>
             <td className="num py-2 text-right text-ink-3">{a}</td>
             <td className="num py-2 text-right font-semibold text-ink">{b}</td>
             <td className="num py-2 text-right">
-              {c.startsWith("-") || c.startsWith("−") ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-teal/30 bg-teal-soft px-2 py-0.5 text-[12px] font-semibold text-teal shadow-[0_0_14px_-4px_rgba(45,212,191,0.6)]">
-                  <span aria-hidden>▼</span>
-                  {c.replace(/^[-−]/, "")}
-                  <span className="sr-only">decrease</span>
-                </span>
-              ) : (
-                <span className="text-ink-3">{c}</span>
-              )}
+              {c}
             </td>
           </tr>
         ))}
@@ -64,28 +56,23 @@ export function CompareTable({ cur, rec }: { cur: Totals; rec: Totals }) {
 export function TariffSplit({ byKind }: { byKind: Record<string, { kwh: number; paise: number }> }) {
   const order = ["SOLAR", "NORMAL", "PEAK", "OFFPEAK"];
   const total = Object.values(byKind).reduce((s, v) => s + v.kwh, 0);
-  const names: Record<string, string> = { SOLAR: "Solar window", NORMAL: "Normal", PEAK: "Peak", OFFPEAK: "Off-peak" };
-  const color: Record<string, string> = {
-    SOLAR: "bg-gradient-to-r from-yellow-300 to-amber-mark shadow-[0_0_14px_rgba(250,204,21,0.5)]",
-    NORMAL: "bg-gradient-to-r from-slate-400 to-slate-500",
-    PEAK: "bg-gradient-to-r from-red to-red-mark shadow-[0_0_14px_rgba(239,68,68,0.5)]",
-    OFFPEAK: "bg-gradient-to-r from-sky-300 to-blue shadow-[0_0_14px_rgba(96,165,250,0.5)]",
-  };
+  const names: Record<string, string> = { SOLAR: "Solar hours", NORMAL: "Normal", PEAK: "Peak", OFFPEAK: "Off-peak" };
+  const color: Record<string, string> = { SOLAR: "bg-[var(--band-solar)]", NORMAL: "bg-melt", PEAK: "bg-red-mark", OFFPEAK: "bg-blue" };
   const entries = order.filter((k) => byKind[k]);
-  if (!entries.length) return <p className="text-[13px] text-ink-3">No priced energy in this period.</p>;
+  if (!entries.length) return <p className="text-[14.5px] text-ink-3">No priced energy in this period.</p>;
   return (
     <div>
-      <div className="flex h-4 w-full gap-1 rounded-full bg-surface-3 p-0.5" role="img" aria-label="Share of kWh by tariff window">
-        {entries.map((k, i) => (
-          <div key={k} className={cn("grow-x h-full rounded-full", color[k])} style={{ width: `${(100 * byKind[k].kwh) / total}%`, animationDelay: `${300 + i * 120}ms` }} />
+      <div className="flex h-6 w-full gap-0.5" role="img" aria-label="Share of kWh by tariff window">
+        {entries.map((k) => (
+          <div key={k} className={cn("h-full", color[k])} style={{ width: `${(100 * byKind[k].kwh) / total}%` }} />
         ))}
       </div>
-      <table className="mt-3 w-full text-[13px]">
+      <table className="mt-3 w-full text-[14.5px]">
         <tbody>
           {entries.map((k) => (
-            <tr key={k} className="border-t border-line transition-colors hover:bg-white/[0.03]">
+            <tr key={k} className="border-t border-line transition-colors hover:bg-surface-3">
               <td className="py-2">
-                <span className={cn("mr-2 inline-block size-2.5 rounded-full align-middle", color[k])} aria-hidden />
+                <span className={cn("mr-2 inline-block size-3 rounded-xs align-middle", color[k])} aria-hidden />
                 {names[k]}
               </td>
               <td className="num py-1.5 text-right">{fmt(byKind[k].kwh, 0)} kWh</td>
@@ -95,7 +82,7 @@ export function TariffSplit({ byKind }: { byKind: Record<string, { kwh: number; 
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-[12px] text-ink-3">Shifting melting into the solar window lowers cost; it does not by itself lower kWh.</p>
+      <p className="mt-2 text-[13.5px] text-ink-3">Melting in solar hours costs less. It does not use less energy.</p>
     </div>
   );
 }

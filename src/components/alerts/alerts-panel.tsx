@@ -53,7 +53,7 @@ export function WebhookForm({ current, canEdit }: { current: string | null; canE
         ) : null}
       </div>
       {secret ? (
-        <div className="rounded-md border border-amber/30 bg-amber-soft p-2 text-[12px]">
+        <div className="rounded-md border border-amber/30 bg-amber-soft p-2 text-[13.5px]">
           <p className="mb-1 font-medium text-amber">Signing secret (shown once). Verify the X-EnergyOS-Signature header: HMAC-SHA256 of “timestamp.body”.</p>
           <code className="break-all font-mono">{secret}</code>
         </div>

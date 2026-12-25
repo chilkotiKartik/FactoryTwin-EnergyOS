@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useId, useMemo, useState } from "react";
-import { FlaskConical, RotateCcw, TriangleAlert } from "lucide-react";
+import { RotateCcw, TriangleAlert } from "lucide-react";
 import { deckDayInput, deckPeriods, type DeckDayOptions } from "@/domain/deck";
 import { optimise, type ScheduleEvaluation } from "@/domain/optimizer";
 import { fmt, hhmm, inr, pct } from "@/lib/format";
@@ -38,16 +38,16 @@ export function ShiftSimulator() {
   const changed = (Object.keys(DEFAULTS) as (keyof Opts)[]).some((k) => opts[k] !== DEFAULTS[k]);
 
   return (
-    <div className="overflow-hidden rounded-card border border-white/10 bg-surface text-ink shadow-overlay" data-testid="shift-simulator">
+    <div className="overflow-hidden rounded-md bg-surface" data-testid="shift-simulator">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-        <p className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-violet">
-          <FlaskConical className="size-4" aria-hidden /> Simulated · deck assumptions · 12 heats × 500 kg
+        <p className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-ink-3">
+          Simulated · deck assumptions · 12 heats of 500 kg
         </p>
         <button
           type="button"
           onClick={() => setOpts(DEFAULTS)}
           disabled={!changed}
-          className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[12px] text-ink-2 hover:bg-surface-3 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[13.5px] text-ink-2 hover:bg-surface-3 disabled:opacity-40"
         >
           <RotateCcw className="size-3.5" aria-hidden /> Reset
         </button>
@@ -59,7 +59,7 @@ export function ShiftSimulator() {
           <Slider label="Dispatch cut-off" value={opts.deadlineMin} min={15 * 60} max={22 * 60} step={30} onChange={set("deadlineMin")} display={hhmm} />
           <Slider label="Solar-hours discount" value={opts.solarDiscount} min={0} max={0.4} step={0.05} onChange={set("solarDiscount")} display={(v) => `−${Math.round(v * 100)}%`} />
           <Slider label="Evening peak multiplier" value={opts.peakMultiplier} min={1} max={1.6} step={0.05} onChange={set("peakMultiplier")} display={(v) => `${v.toFixed(2)}×`} />
-          <p className="text-[11.5px] leading-snug text-ink-3">The same exact optimiser and constraint checker the app uses, running in your browser in a few milliseconds.</p>
+          <p className="text-[13px] leading-snug text-ink-3">This runs the app&apos;s own optimiser, in your browser.</p>
         </fieldset>
         <div className={cn("min-w-0 p-4 transition-opacity", stale && "opacity-70")} aria-live="polite" aria-busy={stale}>
           {rec && r ? (
@@ -70,13 +70,13 @@ export function ShiftSimulator() {
                 <Kpi label="Holding" unit="min" before={cur.totals.holdMinutes} after={rec.totals.holdMinutes} digits={0} />
               </div>
               <MiniGantt current={cur} recommended={rec} opts={deferred} />
-              <p className="mt-3 text-[12.5px] text-ink-2">
-                Recommended: start <b className="num">{hhmm(rec.totals.firstStartMin)}</b>, last tap <b className="num">{hhmm(rec.totals.lastTapMin)}</b>. Saves{" "}
-                <b className="num">{inr(cur.totals.costPaise - rec.totals.costPaise)}</b> on this day, all {rec.checks.length} constraints pass.
+              <p className="mt-3 text-[14px] text-ink-2">
+                Best plan: start at <b className="num">{hhmm(rec.totals.firstStartMin)}</b>, last tap <b className="num">{hhmm(rec.totals.lastTapMin)}</b>. It costs{" "}
+                <b className="num">{inr(cur.totals.costPaise - rec.totals.costPaise)}</b> less for the day, and all {rec.checks.length} limits are kept.
               </p>
             </>
           ) : (
-            <div className="flex h-full flex-col justify-center gap-2 rounded-card border border-red/25 bg-red-soft p-4 text-[13px] text-red" data-testid="sim-infeasible">
+            <div className="flex h-full flex-col justify-center gap-2 rounded-md border border-red/25 bg-red-soft p-4 text-[14.5px] text-red" data-testid="sim-infeasible">
               <p className="inline-flex items-center gap-2 font-semibold">
                 <TriangleAlert className="size-4" aria-hidden /> No feasible schedule. The optimiser will not bend a limit to make one.
               </p>
@@ -116,10 +116,10 @@ function Slider({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-[12.5px] font-medium text-ink-2">
+        <label htmlFor={id} className="text-[14px] font-medium text-ink-2">
           {label}
         </label>
-        <output htmlFor={id} className="num text-[13px] font-semibold text-ink">
+        <output htmlFor={id} className="num text-[14.5px] font-semibold text-ink">
           {display(value)}
         </output>
       </div>
@@ -131,7 +131,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-amber-mark"
+        className="w-full h-8 accent-accent"
         aria-valuetext={display(value)}
       />
     </div>
@@ -141,14 +141,14 @@ function Slider({
 function Kpi({ label, unit, before, after, digits, money }: { label: string; unit: string; before: number; after: number; digits: number; money?: boolean }) {
   const delta = before ? (after - before) / before : 0;
   return (
-    <div className="min-w-0 rounded-control border border-line bg-surface-2 p-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">{label}</p>
+    <div className="min-w-0">
+      <p className="text-[13px] font-semibold text-ink-3">{label}</p>
       <p className="num mt-1 text-[20px] font-semibold leading-none text-ink" data-testid={`sim-${label.toLowerCase()}`}>
         {money ? "₹" : ""}
         {fmt(after, digits)}
-        <span className="ml-1 text-[11px] font-normal text-ink-3">{unit}</span>
+        <span className="ml-1 text-[13px] font-normal text-ink-3">{unit}</span>
       </p>
-      <p className="num mt-1 truncate text-[11.5px] text-ink-3">
+      <p className="num mt-1 truncate text-[13px] text-ink-3">
         was {money ? "₹" : ""}
         {fmt(before, digits)} · <span className={cn("font-semibold", delta < -0.0005 ? "text-teal" : delta > 0.0005 ? "text-red" : "text-ink-3")}>{pct(delta * 100)}</span>
       </p>
@@ -176,8 +176,8 @@ function MiniGantt({ current, recommended, opts }: { current: ScheduleEvaluation
     <svg viewBox={`0 0 ${W} 104`} className="mt-4 block h-auto w-full" role="img" aria-label="Heat schedule: current practice compared with the optimised plan, over the tariff windows">
       <defs>
         <pattern id={`h-${pid}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(135)">
-          <rect width="5" height="5" fill="var(--amber-soft)" />
-          <line x1="0" y1="0" x2="0" y2="5" stroke="var(--amber-mark)" strokeWidth="2" />
+          <rect width="5" height="5" fill="var(--hold)" />
+          <line x1="0" y1="0" x2="0" y2="5" stroke="var(--hold-light)" strokeWidth="2.5" />
         </pattern>
       </defs>
       {deckPeriods(opts.solarDiscount, opts.peakMultiplier).map((p) => (
@@ -188,14 +188,14 @@ function MiniGantt({ current, recommended, opts }: { current: ScheduleEvaluation
         const y = 14 + i * 34;
         return (
           <g key={row.label}>
-            <text x={0} y={y + 13} className="fill-ink-2 text-[11px] font-medium">
+            <text x={0} y={y + 13} className="fill-ink-2 text-[13px] font-medium">
               {row.label}
             </text>
             {row.e.items.map((h) => (
               <g key={h.key}>
-                <rect x={sx(h.startMin)} y={y} width={Math.max(1, sx(h.meltEndMin) - sx(h.startMin) - 0.8)} height={20} rx={2} fill="var(--ink-2)" />
+                <rect x={sx(h.startMin)} y={y} width={Math.max(1, sx(h.meltEndMin) - sx(h.startMin) - 0.8)} height={20} rx={2} fill="var(--melt)" />
                 {h.tapMin > h.meltEndMin ? (
-                  <rect x={sx(h.meltEndMin)} y={y} width={Math.max(1, sx(h.tapMin) - sx(h.meltEndMin) - 0.8)} height={20} rx={2} fill={`url(#h-${pid})`} stroke="var(--amber-mark)" strokeWidth={0.6} />
+                  <rect x={sx(h.meltEndMin)} y={y} width={Math.max(1, sx(h.tapMin) - sx(h.meltEndMin) - 0.8)} height={20} rx={2} fill={`url(#h-${pid})`} />
                 ) : null}
               </g>
             ))}
@@ -203,7 +203,7 @@ function MiniGantt({ current, recommended, opts }: { current: ScheduleEvaluation
         );
       })}
       {[360, 540, 720, 900, 1080, 1260].map((t) => (
-        <text key={t} x={sx(t)} y={98} textAnchor="middle" className="num fill-ink-3 text-[10.5px]">
+        <text key={t} x={sx(t)} y={98} textAnchor="middle" className="num fill-ink-3 text-[12.5px]">
           {hhmm(t)}
         </text>
       ))}

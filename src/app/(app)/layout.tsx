@@ -32,7 +32,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       .where(and(eq(anomalies.factoryId, actor.factory.id), eq(anomalies.status, "OPEN"), isNotNull(anomalies.severity), inArray(anomalies.severity, ["HIGH"])))
       .orderBy(desc(heats.startAt))
       .limit(5),
-    db.select({ heatId: anomalies.heatId }).from(anomalies).where(and(eq(anomalies.factoryId, actor.factory.id), eq(anomalies.status, "OPEN"))),
+    db
+      .select({ heatId: anomalies.heatId })
+      .from(anomalies)
+      .where(and(eq(anomalies.factoryId, actor.factory.id), eq(anomalies.status, "OPEN"), isNotNull(anomalies.severity))),
   ]);
   const dayHeats = day
     ? await db
@@ -44,51 +47,45 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const flagged = new Set(openAnoms.map((a) => a.heatId));
   const notifications = [
     ...pending.map((p) => ({ id: p.id, kind: "approval" as const, title: `Recommendation v${p.version} awaits a decision`, body: p.summary, href: `/recommendations/${p.id}` })),
-    ...high.map((a) => ({ id: a.id, kind: "anomaly" as const, title: `${a.heatNo} on ${a.dayDate}: high energy variance`, body: a.explanation, href: `/heats/${a.heatId}` })),
+    ...high.map((a) => ({ id: a.id, kind: "anomaly" as const, title: `${a.heatNo} on ${a.dayDate}: used much more than expected`, body: a.explanation, href: `/heats/${a.heatId}` })),
   ];
   return (
-    <div className="min-h-dvh lg:pl-60">
-      <Sidebar
-        factoryName={actor.factory.name}
-        isSimulation={actor.factory.isSimulation}
-        pendingApprovals={pending.length}
-        canSeeAudit={can(actor.role, "audit.view")}
-      />
-      <div className="flex min-h-dvh flex-col">
-        {actor.factory.isSimulation ? (
-          <div role="note" className="sim-banner no-print sticky top-0 z-30 flex items-center justify-center gap-2 px-3 py-1 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_4px_20px_-4px_rgba(124,58,237,0.6)]">
-            <span aria-hidden className="live-dot !size-1.5 text-white" />
-            Simulation — synthetic data — not field validation
-            {isEphemeralDemoDb() ? " · public demo: changes reset" : ""}
-          </div>
-        ) : null}
-        <Topbar
-          actor={{ name: actor.name, email: actor.email, role: actor.role }}
-          factories={actor.memberships}
-          activeFactoryId={actor.factory.id}
-          mode={mode}
-          day={day}
-          days={days}
-          timeZone={actor.factory.timeZone}
-          notifications={notifications}
-          sticky={!actor.factory.isSimulation}
-        />
-        <CommandPalette
-          canSeeAudit={can(actor.role, "audit.view")}
-          isSimulation={actor.factory.isSimulation}
-          heats={dayHeats.map((h) => ({ ...h, flagged: flagged.has(h.id) }))}
-          day={day}
-          days={days}
-          factories={actor.memberships}
-          activeFactoryId={actor.factory.id}
-        />
-        <Suspense fallback={null}>
-          <WelcomeToast />
-        </Suspense>
-        <main id="main" className="print-full mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
-          {children}
-        </main>
+    <>
+      {actor.factory.isSimulation ? (
+        <p role="note" className="no-print bg-ink px-4 py-1.5 text-[14px] text-[#dfe7e5] lg:px-6">
+          Demo with simulated data. It is not a record of a real foundry{isEphemeralDemoDb() ? ", and changes reset" : ""}.
+        </p>
+      ) : null}
+      <div className="mx-auto max-w-[1440px] lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:items-start">
+        <Sidebar isSimulation={actor.factory.isSimulation} pendingApprovals={pending.length} openAnomalies={openAnoms.length} canSeeAudit={can(actor.role, "audit.view")} />
+        <div className="min-w-0 px-4 pb-14 pt-3 lg:pl-5 lg:pr-7 lg:pt-4">
+          <Topbar
+            actor={{ name: actor.name, email: actor.email, role: actor.role }}
+            factories={actor.memberships}
+            activeFactoryId={actor.factory.id}
+            mode={mode}
+            day={day}
+            days={days}
+            timeZone={actor.factory.timeZone}
+            notifications={notifications}
+          />
+          <CommandPalette
+            canSeeAudit={can(actor.role, "audit.view")}
+            isSimulation={actor.factory.isSimulation}
+            heats={dayHeats.map((h) => ({ ...h, flagged: flagged.has(h.id) }))}
+            day={day}
+            days={days}
+            factories={actor.memberships}
+            activeFactoryId={actor.factory.id}
+          />
+          <Suspense fallback={null}>
+            <WelcomeToast />
+          </Suspense>
+          <main id="main" className="print-full pt-4">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

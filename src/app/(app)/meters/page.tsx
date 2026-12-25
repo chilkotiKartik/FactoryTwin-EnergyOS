@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Gauge } from "lucide-react";
+import { Download } from "lucide-react";
 import { getDb } from "@/db/client";
 import { requireActor } from "@/server/auth/session-next";
 import { selectedDay } from "@/server/day";
@@ -17,7 +17,7 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty";
 import { EnergyTimeline } from "@/components/charts/energy-timeline";
 import { CsvImport } from "@/components/meters/csv-import";
-import { dayLabel, fmt, localTime, pct } from "@/lib/format";
+import { dayLabel, fmt, localTime, pct, plain } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Meter data" };
 
@@ -62,16 +62,16 @@ export default async function MetersPage(props: PageProps<"/meters">) {
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         {meters.map((m) => (
           <Panel key={m.id}>
-            <PanelBody className="flex flex-col gap-1 text-[13px]">
+            <PanelBody className="flex flex-col gap-1 text-[14.5px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{m.name}</span>
-                <Badge tone={mode.mode === "LIVE" ? "teal" : mode.mode === "SIMULATION" ? "violet" : "neutral"}>{mode.mode}</Badge>
+                <Badge tone={mode.mode === "LIVE" ? "teal" : "neutral"}>{mode.mode}</Badge>
               </div>
               <span className="text-ink-3">
                 {m.model || "Meter"} · {m.intervalSeconds}s interval · ingest {m.ingestTokenHash ? "token issued" : "not connected"}
               </span>
               <span className="text-ink-3">Last reading: {localTime(mode.lastReadingAt, tz, true)}</span>
-              <span className="text-[12px] text-ink-3">{mode.detail}</span>
+              <span className="text-[13.5px] text-ink-3">{mode.detail}</span>
             </PanelBody>
           </Panel>
         ))}
@@ -79,7 +79,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
 
       {!sum || !trace ? (
         <Panel className="mb-4">
-          <EmptyState icon={Gauge} title="No readings yet">
+          <EmptyState  title="No readings yet">
             Import a CSV below or connect a meter with an ingest token from Factory settings.
           </EmptyState>
         </Panel>
@@ -110,9 +110,9 @@ export default async function MetersPage(props: PageProps<"/meters">) {
               <PanelHeader title="Gaps" subtitle="Missing intervals. Energy during a gap is unknown, not zero." />
               <PanelBody>
                 {sum.gaps.length === 0 ? (
-                  <p className="text-[13px] text-ink-3">No gaps on this day.</p>
+                  <p className="text-[14.5px] text-ink-3">No gaps on this day.</p>
                 ) : (
-                  <ul className="flex flex-col gap-1.5 text-[13px]">
+                  <ul className="flex flex-col gap-1.5 text-[14.5px]">
                     {sum.gaps.map((g, i) => (
                       <li key={i} className="flex justify-between gap-3 rounded-md bg-amber-soft px-3 py-1.5">
                         <span className="num">
@@ -129,9 +129,9 @@ export default async function MetersPage(props: PageProps<"/meters">) {
               <PanelHeader title="Energy not linked to a heat" subtitle="Furnace load outside any logged heat: possible unlogged heat, idling, or a missing heat record." />
               <PanelBody>
                 {sum.unlinkedSpans.length === 0 ? (
-                  <p className="text-[13px] text-ink-3">All load on this day falls inside logged heats.</p>
+                  <p className="text-[14.5px] text-ink-3">All load on this day falls inside logged heats.</p>
                 ) : (
-                  <ul className="flex flex-col gap-1.5 text-[13px]">
+                  <ul className="flex flex-col gap-1.5 text-[14.5px]">
                     {sum.unlinkedSpans.map((u, i) => (
                       <li key={i} className="flex justify-between gap-3 rounded-md bg-surface-2 px-3 py-1.5">
                         <span className="num">
@@ -173,7 +173,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
       <Panel className="mb-4">
         <PanelHeader title="Import history" />
         {imports.length === 0 ? (
-          <PanelBody className="text-[13px] text-ink-3">No files imported yet. Scenario data is written directly by the scenario engine.</PanelBody>
+          <PanelBody className="text-[14.5px] text-ink-3">No files imported yet. Scenario data is written directly by the scenario engine.</PanelBody>
         ) : (
           <Table>
             <thead>
@@ -214,10 +214,10 @@ export default async function MetersPage(props: PageProps<"/meters">) {
             title="Readings"
             subtitle={`${fmt(readings.total)} readings${quality ? ` with quality ${quality}` : ""} on ${day}`}
             actions={
-              <div className="flex gap-1 text-[12px]">
+              <div className="flex gap-1 text-[13.5px]">
                 {["", "OK", "SUSPECT", "INVALID"].map((q) => (
-                  <Link key={q} href={qs({ quality: q || undefined, page: 1 })} className={`rounded-md border px-2 py-1 ${(quality ?? "") === q ? "border-accent/60 bg-gradient-to-r from-accent to-accent-2 font-semibold text-on-accent shadow-[0_0_16px_-4px_rgba(34,197,94,0.6)]" : "border-line hover:bg-surface-3"}`}>
-                    {q || "All"}
+                  <Link key={q} href={qs({ quality: q || undefined, page: 1 })} className={`rounded-md border px-2 py-1 ${(quality ?? "") === q ? "border-accent/60 bg-accent font-semibold text-on-accent" : "border-line hover:bg-surface-3"}`}>
+                    {q === "" ? "All" : q === "OK" ? "OK" : plain(q)}
                   </Link>
                 ))}
               </div>
@@ -253,7 +253,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
               </tbody>
             </Table>
           </div>
-          <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[13px]">
+          <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[14.5px]">
             <span className="text-ink-3">
               Page {page} of {pages}
             </span>

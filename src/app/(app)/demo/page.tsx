@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FlaskConical } from "lucide-react";
 import { requireActor } from "@/server/auth/session-next";
 import { can } from "@/server/permissions";
 import { SCENARIOS } from "@/domain/scenarios";
@@ -27,7 +26,7 @@ export default async function DemoPage() {
       <>
         <PageHeader title="Scenario control" crumbs={[{ label: actor.factory.name }, { label: "Scenario control" }]} />
         <Panel>
-          <EmptyState icon={FlaskConical} title="Not a simulation factory">
+          <EmptyState  title="Not a simulation factory">
             Scenarios can only be loaded into a simulation factory. Switch to “Foundry A — Kolhapur (synthetic)” in the factory menu.
           </EmptyState>
         </Panel>
@@ -47,14 +46,14 @@ export default async function DemoPage() {
           {Object.values(SCENARIOS).map((s) => {
             const active = actor.factory.activeScenario === s.key;
             return (
-              <Panel key={s.key} className={active ? "border-violet/50 ring-1 ring-violet/30" : ""}>
+              <Panel key={s.key} className={active ? "border border-ink" : ""}>
                 <PanelBody className="flex h-full flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-[15px] font-semibold">{s.name}</p>
-                    {active ? <Badge tone="violet">loaded</Badge> : null}
+                    <p className="text-[16px] font-semibold">{s.name}</p>
+                    {active ? <Badge>loaded</Badge> : null}
                   </div>
-                  <p className="text-[13px] text-ink-2">{s.summary}</p>
-                  <p className="flex-1 text-[12px] text-ink-3">{s.purpose}</p>
+                  <p className="text-[14.5px] text-ink-2">{s.summary}</p>
+                  <p className="flex-1 text-[13.5px] text-ink-3">{s.purpose}</p>
                   {canReset ? (
                     <div className="flex justify-end">
                       <ResetScenarioButton scenarioKey={s.key} name={s.name} active={active} />
@@ -71,8 +70,8 @@ export default async function DemoPage() {
             <ol className="flex flex-col gap-3">
               {STEPS.map((s, i) => (
                 <li key={s.href} className="flex gap-3">
-                  <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-[12px] font-semibold text-on-accent">{i + 1}</span>
-                  <div className="text-[13px]">
+                  <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[13.5px] font-semibold text-on-accent">{i + 1}</span>
+                  <div className="text-[14.5px]">
                     <Link href={s.href} className="font-semibold text-blue hover:underline">
                       {s.t}
                     </Link>
@@ -81,7 +80,7 @@ export default async function DemoPage() {
                 </li>
               ))}
             </ol>
-            {!canReset ? <p className="mt-3 text-[12px] text-ink-3">Supervisors and owners can load scenarios.</p> : null}
+            {!canReset ? <p className="mt-3 text-[13.5px] text-ink-3">Supervisors and owners can load scenarios.</p> : null}
           </PanelBody>
         </Panel>
       </div>

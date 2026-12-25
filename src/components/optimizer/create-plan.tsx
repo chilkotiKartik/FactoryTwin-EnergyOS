@@ -28,12 +28,12 @@ export function CreatePlanForm({ defaultDate, capacityKg }: { defaultDate: strin
         });
       }}
     >
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">Plan date<Input type="date" value={v.planDate} onChange={set("planDate")} required /></label>
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">Heats<Input inputMode="numeric" value={v.heatsCount} onChange={set("heatsCount")} required /></label>
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">Charge per heat (kg)<Input inputMode="numeric" value={v.chargeKg} onChange={set("chargeKg")} required /></label>
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">Order code<Input value={v.orderCode} onChange={set("orderCode")} required /></label>
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">Grade<Input value={v.grade} onChange={set("grade")} required /></label>
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">Dispatch deadline<Input type="time" value={v.deadline} onChange={set("deadline")} required /></label>
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">Plan date<Input type="date" value={v.planDate} onChange={set("planDate")} required /></label>
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">Heats<Input inputMode="numeric" value={v.heatsCount} onChange={set("heatsCount")} required /></label>
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">Charge per heat (kg)<Input inputMode="numeric" value={v.chargeKg} onChange={set("chargeKg")} required /></label>
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">Order code<Input value={v.orderCode} onChange={set("orderCode")} required /></label>
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">Grade<Input value={v.grade} onChange={set("grade")} required /></label>
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">Dispatch deadline<Input type="time" value={v.deadline} onChange={set("deadline")} required /></label>
       <div className="sm:col-span-3">
         <Button type="submit" disabled={pending}>{pending ? <Loader2 className="animate-spin" /> : null} Create plan</Button>
       </div>

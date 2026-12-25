@@ -1,51 +1,36 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
 
-/** Building blocks for the public pages: section shell, eyebrow + title, CTA links. */
+/** Building blocks for the public pages: section shell, title, links and screenshots. */
 export function Section({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={cn("mx-auto max-w-6xl scroll-mt-24 px-5 py-20", className)}>
+    <section id={id} className={cn("mx-auto max-w-6xl scroll-mt-6 px-4 py-10 sm:px-6", className)}>
       {children}
     </section>
   );
 }
 
-export function SectionTitle({ eyebrow, title, children, center }: { eyebrow: string; title: React.ReactNode; children?: React.ReactNode; center?: boolean }) {
+export function SectionTitle({ title, children, as: H = "h2" }: { title: React.ReactNode; children?: React.ReactNode; as?: "h1" | "h2" }) {
   return (
-    <div className={cn("mb-10 max-w-3xl", center && "mx-auto text-center")}>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-accent">{eyebrow}</p>
-      <h2 className="mt-3 text-[32px] font-semibold leading-tight tracking-tight text-ink sm:text-[38px]">{title}</h2>
-      {children ? <p className="mt-4 text-[16px] leading-relaxed text-ink-2">{children}</p> : null}
+    <div className="mb-7 max-w-3xl">
+      <H className={cn("font-semibold text-ink", H === "h1" ? "text-[32px] leading-[1.12] sm:text-display" : "text-headline")}>{title}</H>
+      {children ? <p className="mt-3 max-w-[62ch] text-[17px] text-ink-2">{children}</p> : null}
     </div>
   );
 }
 
 export function CtaLink({ href, children, variant = "primary" }: { href: string; children: React.ReactNode; variant?: "primary" | "ghost" }) {
   return (
-    <Link
-      href={href}
-      className={cn(
-        "group inline-flex items-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold transition-all duration-200 active:scale-[0.97]",
-        variant === "primary" ? "btn-energy shine" : "border border-line-strong bg-surface-2 text-ink backdrop-blur hover:border-accent-2/50 hover:bg-surface-3",
-      )}
-    >
-      {children}
-      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-    </Link>
+    <Button asChild size="lg" variant={variant === "primary" ? "primary" : "secondary"}>
+      <Link href={href}>{children}</Link>
+    </Button>
   );
 }
 
 export function Screenshot({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
-    <div className={cn("glass overflow-hidden rounded-2xl border border-line-strong p-1.5", className)}>
-      <div className="flex items-center gap-1.5 px-3 py-2" aria-hidden>
-        <span className="size-2.5 rounded-full bg-red/70" />
-        <span className="size-2.5 rounded-full bg-amber/70" />
-        <span className="size-2.5 rounded-full bg-accent/70" />
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading="lazy" className="aspect-[16/10] w-full rounded-xl object-cover object-left-top" />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} loading="lazy" className={cn("aspect-[16/10] w-full rounded-md border border-line object-cover object-left-top", className)} />
   );
 }

@@ -37,21 +37,21 @@ export default async function ReportsPage() {
         <Panel>
           <PanelHeader title="CSV exports" />
           {!canExport ? (
-            <PanelBody className="text-[13px] text-ink-3">Your role cannot export data.</PanelBody>
+            <PanelBody className="text-[14.5px] text-ink-3">Your role cannot export data.</PanelBody>
           ) : (
             <ul className="divide-y divide-line">
               {KINDS.filter((k) => k.kind !== "audit" || can(actor.role, "audit.view")).map((k) => (
                 <li key={k.kind} className="px-4 py-3">
                   <form method="get" action={`/api/export/${k.kind}`} className="flex flex-wrap items-end gap-3">
                     <div className="min-w-[220px] flex-1">
-                      <p className="text-[14px] font-semibold">{k.title}</p>
-                      <p className="text-[13px] text-ink-3">{k.text}</p>
+                      <p className="text-[15px] font-semibold">{k.title}</p>
+                      <p className="text-[14.5px] text-ink-3">{k.text}</p>
                     </div>
-                    <label className="flex flex-col gap-1 text-[12px] text-ink-3">
+                    <label className="flex flex-col gap-1 text-[13.5px] text-ink-3">
                       From
                       <Input type="date" name="from" defaultValue={from} className="w-40" />
                     </label>
-                    <label className="flex flex-col gap-1 text-[12px] text-ink-3">
+                    <label className="flex flex-col gap-1 text-[13.5px] text-ink-3">
                       To
                       <Input type="date" name="to" defaultValue={to} className="w-40" />
                     </label>
@@ -67,9 +67,9 @@ export default async function ReportsPage() {
         <div className="flex flex-col gap-4">
           <Panel>
             <PanelHeader title="Printable reports" />
-            <PanelBody className="flex flex-col gap-3 text-[13px]">
+            <PanelBody className="flex flex-col gap-3 text-[14.5px]">
               <form method="get" action="/reports/daily" className="flex flex-wrap items-end gap-2">
-                <label className="flex flex-col gap-1 text-[12px] text-ink-3">
+                <label className="flex flex-col gap-1 text-[13.5px] text-ink-3">
                   Daily energy report
                   <Input type="date" name="day" defaultValue={to} className="w-40" />
                 </label>

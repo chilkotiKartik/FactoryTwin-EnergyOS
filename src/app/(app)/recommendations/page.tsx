@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipboardCheck } from "lucide-react";
 import { getDb } from "@/db/client";
 import { requireActor } from "@/server/auth/session-next";
 import { listRecommendations } from "@/server/services/recommendations";
@@ -28,7 +27,7 @@ export default async function RecommendationsPage() {
       />
       <Panel>
         {rows.length === 0 ? (
-          <EmptyState icon={ClipboardCheck} title="No recommendations yet" action={<Button asChild><Link href="/optimizer">Open the optimiser</Link></Button>}>
+          <EmptyState  title="No recommendations yet" action={<Button asChild><Link href="/optimizer">Open the optimiser</Link></Button>}>
             Run the optimiser on a production plan. A recommendation appears here when it finds a cheaper feasible schedule.
           </EmptyState>
         ) : (
@@ -53,7 +52,7 @@ export default async function RecommendationsPage() {
                       <Link href={`/recommendations/${r.id}`} className="font-medium text-blue hover:underline">
                         v{r.version}
                       </Link>
-                      <span className="ml-2 text-[12px] text-ink-3">{r.summary}</span>
+                      <span className="ml-2 text-[13.5px] text-ink-3">{r.summary}</span>
                     </Td>
                     <Td>{r.planDate}</Td>
                     <Td>

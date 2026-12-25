@@ -22,7 +22,7 @@ export default async function AuditPage(props: PageProps<"/audit">) {
       <>
         <PageHeader title="Audit log" crumbs={[{ label: actor.factory.name }, { label: "Audit log" }]} />
         <Panel>
-          <PanelBody className="text-[14px] text-ink-2">Your role cannot view the audit log.</PanelBody>
+          <PanelBody className="text-[15px] text-ink-2">Your role cannot view the audit log.</PanelBody>
         </Panel>
       </>
     );
@@ -43,11 +43,11 @@ export default async function AuditPage(props: PageProps<"/audit">) {
         actions={<VerifyChain />}
       />
       <form method="get" className="mb-3 flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-[12px] text-ink-3">
+        <label className="flex flex-col gap-1 text-[13.5px] text-ink-3">
           Action starts with
           <Input name="action" defaultValue={action} placeholder="e.g. recommendation" className="w-56" />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-ink-3">
+        <label className="flex flex-col gap-1 text-[13.5px] text-ink-3">
           Entity id
           <Input name="entity" defaultValue={entity} className="w-56" />
         </label>
@@ -55,7 +55,7 @@ export default async function AuditPage(props: PageProps<"/audit">) {
           Filter
         </Button>
         {action || entity ? (
-          <Link href="/audit" className="px-2 py-2 text-[13px] text-blue hover:underline">
+          <Link href="/audit" className="px-2 py-2 text-[14.5px] text-blue hover:underline">
             Clear
           </Link>
         ) : null}
@@ -80,12 +80,12 @@ export default async function AuditPage(props: PageProps<"/audit">) {
                 <Td className="text-ink-2">
                   {e.entity}
                   {e.entityId ? (
-                    <Link href={`/audit?entity=${encodeURIComponent(e.entityId)}`} className="ml-1 font-mono text-[11px] text-blue hover:underline">
+                    <Link href={`/audit?entity=${encodeURIComponent(e.entityId)}`} className="ml-1 font-mono text-[13px] text-blue hover:underline">
                       {e.entityId.slice(0, 14)}
                     </Link>
                   ) : null}
                 </Td>
-                <Td className="max-w-[520px] whitespace-normal break-words font-mono text-[11px] text-ink-3">{JSON.stringify(e.details).slice(0, 400)}</Td>
+                <Td className="max-w-[520px] whitespace-normal break-words font-mono text-[13px] text-ink-3">{JSON.stringify(e.details).slice(0, 400)}</Td>
               </tr>
             ))}
             {res.rows.length === 0 ? (
@@ -97,7 +97,7 @@ export default async function AuditPage(props: PageProps<"/audit">) {
             ) : null}
           </tbody>
         </Table>
-        <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[13px]">
+        <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[14.5px]">
           <span className="text-ink-3">
             {res.total} events · page {page} of {pages}
           </span>

@@ -33,7 +33,7 @@ export function VerificationView({ v, tz }: { v: Verification; tz: string }) {
   return (
     <div className="flex flex-col gap-4">
       {v.evidenceLabel !== "MEASURED" ? (
-        <div className={cn("flex items-start gap-3 rounded-lg border px-4 py-3 text-[14px]", v.evidenceLabel === "SIMULATED" ? "border-violet/30 bg-violet/5" : "border-line bg-surface-2")}>
+        <div className={cn("flex items-start gap-3 rounded-md border px-4 py-3 text-[15px]", "border-line bg-surface-2")}>
           <Evidence label={v.evidenceLabel} />
           <p className="text-ink-2">
             {v.evidenceLabel === "SIMULATED"
@@ -47,14 +47,14 @@ export function VerificationView({ v, tz }: { v: Verification; tz: string }) {
       {v.warnings.length ? (
         <ul className="flex flex-col gap-1.5">
           {v.warnings.map((w, i) => (
-            <li key={i} className="flex items-start gap-2 text-[13px] text-amber">
+            <li key={i} className="flex items-start gap-2 text-[14.5px] text-amber">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {w}
             </li>
           ))}
         </ul>
       ) : null}
 
-      <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
         <Big label="SEC change (per tonne)" value={pct(s.secChangePercent, 2)} tone={good(s.secChangePercent)} sub={`${fmt(s.secBaseline, 1)} → ${fmt(s.secComparison, 1)} kWh/t`} evidence={v.evidenceLabel} />
         <Big label="Cost per tonne change" value={pct(s.costPerTonneChangePercent, 2)} tone={good(s.costPerTonneChangePercent)} sub={`${inr(s.costPerTonneBaseline)} → ${inr(s.costPerTonneComparison)} /t`} evidence={v.evidenceLabel} />
         <Big label="Avoided CO₂ (like-for-like)" value={v.avoidedEmissionsKg === null ? "—" : `${fmt(v.avoidedEmissionsKg, 0)} kg`} tone="text-ink" sub={`Avoided kWh × ${v.emissionFactor.value} kg/kWh`} evidence={v.evidenceLabel} />
@@ -125,13 +125,13 @@ export function VerificationView({ v, tz }: { v: Verification; tz: string }) {
                 </tbody>
               </Table>
             ) : (
-              <p className="text-[13px] text-ink-3">No recommendation was executed on the comparison day, so there is no prediction to compare.</p>
+              <p className="text-[14.5px] text-ink-3">No recommendation was executed on the comparison day, so there is no prediction to compare.</p>
             )}
           </PanelBody>
         </Panel>
         <Panel>
           <PanelHeader title="Payback assumptions" subtitle="Business-case inputs, not measurements." />
-          <PanelBody className="flex flex-col gap-1.5 text-[13px]">
+          <PanelBody className="flex flex-col gap-1.5 text-[14.5px]">
             <KV k="Daily saving used" v={`${inrRupees(pb.annualGrossSavingInr / Math.max(1, v.assumptions.operatingDaysPerYear) / Math.max(0.0001, v.assumptions.realisationPct / 100))} (per-tonne saving × baseline tonnes)`} />
             <KV k="Operating days per year" v={fmt(v.assumptions.operatingDaysPerYear)} />
             <KV k="Realisation" v={`${fmt(v.assumptions.realisationPct)}%`} />
@@ -149,7 +149,7 @@ export function VerificationView({ v, tz }: { v: Verification; tz: string }) {
       {v.statistics ? (
         <Panel>
           <PanelHeader title="Is the change real?" subtitle="Daily SEC compared with normal day-to-day variation (90% interval)." />
-          <PanelBody className="grid gap-2 text-[13px] sm:grid-cols-3">
+          <PanelBody className="grid gap-2 text-[14.5px] sm:grid-cols-3">
             <KV k="Baseline days / comparison days" v={`${v.statistics.baselineDays} / ${v.statistics.comparisonDays}`} />
             <KV k="Baseline day-to-day spread (CV)" v={v.statistics.baselineSecCvPct === null ? "—" : `${v.statistics.baselineSecCvPct.toFixed(1)}%`} />
             <KV
@@ -163,7 +163,7 @@ export function VerificationView({ v, tz }: { v: Verification; tz: string }) {
 
       <Panel>
         <PanelHeader title="Methodology" />
-        <PanelBody className="text-[13px] text-ink-2">
+        <PanelBody className="text-[14.5px] text-ink-2">
           <p>{v.methodology}</p>
           <p className="mt-2">
             Tariff in force:{" "}
@@ -178,9 +178,9 @@ export function VerificationView({ v, tz }: { v: Verification; tz: string }) {
 function Big({ label, value, sub, tone, evidence }: { label: string; value: string; sub: string; tone: string; evidence: string }) {
   return (
     <div className="flex flex-col gap-1 bg-surface px-4 py-3">
-      <span className="text-[12px] font-medium text-ink-3">{label}</span>
+      <span className="text-[13.5px] font-medium text-ink-3">{label}</span>
       <span className={cn("num text-[26px] font-semibold leading-tight", tone)}>{value}</span>
-      <span className="num text-[12px] text-ink-3">{sub}</span>
+      <span className="num text-[13.5px] text-ink-3">{sub}</span>
       <span>
         <Evidence label={evidence} />
       </span>

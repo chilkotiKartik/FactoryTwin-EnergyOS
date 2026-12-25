@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { Cpu, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { runOptimizationAction } from "@/app/actions";
@@ -17,7 +16,7 @@ export function RunOptimizerButton({ planId, disabled }: { planId: string; disab
   return (
     <div className="flex flex-col items-end gap-2">
       <Button
-        variant="amber"
+        variant="primary"
         size="lg"
         disabled={disabled || pending}
         onClick={() =>
@@ -34,16 +33,9 @@ export function RunOptimizerButton({ planId, disabled }: { planId: string; disab
         {pending ? <Loader2 className="animate-spin" /> : <Cpu />}
         {pending ? "Solving…" : "Run optimiser"}
       </Button>
-      <AnimatePresence>
-        {pending ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-1 w-48 overflow-hidden rounded bg-surface-3" role="progressbar" aria-label="Optimiser running">
-            <motion.div className="h-full w-1/3 bg-amber-mark" animate={{ x: ["-100%", "300%"] }} transition={{ repeat: Infinity, duration: 0.9, ease: "easeInOut" }} />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
       {last?.recId ? (
-        <Link href={`/recommendations/${last.recId}`} className="text-[13px] font-medium text-blue hover:underline">
-          Review recommendation →
+        <Link href={`/recommendations/${last.recId}`} className="text-[14.5px] underline underline-offset-4">
+          Review recommendation
         </Link>
       ) : null}
     </div>

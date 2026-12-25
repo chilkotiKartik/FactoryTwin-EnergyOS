@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, eq } from "drizzle-orm";
-import { FileCheck2 } from "lucide-react";
 import { getDb } from "@/db/client";
 import { AppError } from "@/server/errors";
 import { heats, recommendations } from "@/db/schema";
@@ -83,7 +82,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
       {outcome ? (
         <Panel className="mb-4">
           <PanelBody className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-[14px]">
+            <div className="text-[15px]">
               <p className="font-semibold">Outcome for plan {detail ? dayLabel(detail.plan.planDate) : ""}</p>
               <p className="text-ink-3">
                 {outcome.state === "recorded"
@@ -97,7 +96,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
             </div>
             {outcome.state === "ready" && can(actor.role, "outcome.record") ? <RecordOutcomeButton planId={detail!.plan.id} label={outcome.label} /> : null}
             {outcome.state === "pending" ? (
-              <Button asChild variant="amber">
+              <Button asChild variant="primary">
                 <Link href="/recommendations">Go to approvals</Link>
               </Button>
             ) : null}
@@ -107,7 +106,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
 
       {!v ? (
         <Panel>
-          <EmptyState icon={FileCheck2} title="Two days of data are needed">
+          <EmptyState  title="Two days of data are needed">
             Verification compares a baseline day with a comparison day. Log heats and import meter data for at least two days.
           </EmptyState>
         </Panel>
@@ -116,7 +115,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
           <Panel className="mb-4">
             <PanelBody>
               <form className="grid items-end gap-3 sm:grid-cols-3 lg:grid-cols-8" method="get">
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2 lg:col-span-1">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2 lg:col-span-1">
                   Baseline day
                   <Select name="baseline" defaultValue={baseline}>
                     {days.map((d) => (
@@ -127,7 +126,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
                     ))}
                   </Select>
                 </label>
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
                   Baseline period
                   <Select name="bdays" defaultValue={String(bdays)}>
                     {BASELINE_PERIODS.map((n) => (
@@ -137,7 +136,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
                     ))}
                   </Select>
                 </label>
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2 lg:col-span-1">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2 lg:col-span-1">
                   Comparison day
                   <Select name="comparison" defaultValue={comparison}>
                     {days.map((d) => (
@@ -148,19 +147,19 @@ export default async function VerificationPage(props: PageProps<"/verification">
                     ))}
                   </Select>
                 </label>
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
                   Days / year
                   <Input name="days" inputMode="numeric" defaultValue={assumptions.operatingDaysPerYear} />
                 </label>
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
                   Realisation %
                   <Input name="real" inputMode="numeric" defaultValue={assumptions.realisationPct} />
                 </label>
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
                   Capex ₹
                   <Input name="capex" inputMode="numeric" defaultValue={assumptions.capexInr} />
                 </label>
-                <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+                <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
                   Opex ₹/yr
                   <Input name="opex" inputMode="numeric" defaultValue={assumptions.opexInrPerYear} />
                 </label>
@@ -168,9 +167,9 @@ export default async function VerificationPage(props: PageProps<"/verification">
                   Recalculate
                 </Button>
               </form>
-              {periodError ? <p className="mt-2 text-[13px] text-amber">{periodError} Showing a single-day baseline.</p> : null}
-              {!parsed.success ? <p className="mt-2 text-[13px] text-red">Some assumptions were out of range; defaults are shown instead.</p> : null}
-              {baseline === comparison ? <p className="mt-2 text-[13px] text-amber">Baseline and comparison are the same day.</p> : null}
+              {periodError ? <p className="mt-2 text-[14.5px] text-amber">{periodError} Showing a single-day baseline.</p> : null}
+              {!parsed.success ? <p className="mt-2 text-[14.5px] text-red">Some assumptions were out of range; defaults are shown instead.</p> : null}
+              {baseline === comparison ? <p className="mt-2 text-[14.5px] text-amber">Baseline and comparison are the same day.</p> : null}
             </PanelBody>
           </Panel>
           <VerificationView v={v} tz={tz} />
@@ -185,7 +184,7 @@ export default async function VerificationPage(props: PageProps<"/verification">
       <Panel className="mt-6">
         <PanelHeader title="Saved verification reports" />
         {reports.length === 0 ? (
-          <PanelBody className="text-[13px] text-ink-3">No reports saved yet.</PanelBody>
+          <PanelBody className="text-[14.5px] text-ink-3">No reports saved yet.</PanelBody>
         ) : (
           <Table>
             <thead>

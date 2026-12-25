@@ -30,7 +30,7 @@ test("unauthenticated users are sent to login", async ({ page }) => {
 test("supervisor loads the holding-anomaly scenario", async ({ page }) => {
   await login(page, "supervisor@foundry-a.test");
   await expect(page.getByTestId("data-mode")).toHaveText(/simulation/i);
-  await expect(page.getByText("SIMULATION — SYNTHETIC DATA — NOT FIELD VALIDATION").first()).toBeVisible();
+  await expect(page.getByRole("note").filter({ hasText: "Demo with simulated data" })).toBeVisible();
   await page.goto("/demo");
   await page.getByTestId("load-holding-anomaly").click();
   await page.getByTestId("confirm-reset").click();
@@ -40,10 +40,10 @@ test("supervisor loads the holding-anomaly scenario", async ({ page }) => {
 test("dashboard and anomaly explain Heat 07", async ({ page }) => {
   await login(page, "analyst@foundry-a.test");
   await page.goto("/dashboard?day=2026-10-20");
-  await expect(page.getByRole("heading", { name: "Operations dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Heat 7 waited 45 minutes for its mould" })).toBeVisible();
   await page.goto("/anomalies");
   const row = page.locator("tr", { hasText: "H07" }).first();
-  await expect(row).toContainText("HIGH");
+  await expect(row).toContainText("High");
   await row.getByRole("link", { name: "H07" }).click();
   await expect(page.getByText(/mould set 7/i).first()).toBeVisible();
 });

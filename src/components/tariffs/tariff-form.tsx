@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Building2, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Building2, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createTariffAction, previewRateAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -96,7 +96,7 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
     >
       {/* 1-Click State DISCOM Presets */}
       <div className="rounded-md border border-line bg-surface-2 p-3">
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+        <div className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
           <Building2 className="size-3.5 text-blue" />
           <span>Foundry cluster tariff presets (illustrative, saved as assumptions):</span>
         </div>
@@ -106,7 +106,7 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
               key={p.label}
               type="button"
               onClick={() => applyPreset(p)}
-              className="rounded border border-line bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:border-ink hover:text-ink"
+              className="rounded border border-line bg-surface px-2.5 py-1 text-[13.5px] font-medium text-ink-2 hover:border-ink hover:text-ink"
             >
               {p.label}
             </button>
@@ -114,22 +114,22 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2 sm:col-span-1">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2 sm:col-span-1">
           Name
           <Input value={name} onChange={(e) => setName(e.target.value)} required />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Effective from (factory time)
           <Input type="datetime-local" value={eff} onChange={(e) => setEff(e.target.value)} required />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Normal rate ₹/kWh
           <Input inputMode="decimal" value={normal} onChange={(e) => setNormal(e.target.value)} required />
         </label>
       </div>
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Time-of-day windows (outside them the normal rate applies)</p>
+          <p className="text-[13.5px] font-semibold text-ink-3">Time-of-day windows (outside them the normal rate applies)</p>
           <Button type="button" size="sm" variant="ghost" onClick={() => setPeriods([...periods, { kind: "OFFPEAK", label: "Night", start: "22:00", end: "06:00", rate: normal }])}>
             <Plus /> Add window
           </Button>
@@ -152,17 +152,17 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
             </li>
           ))}
         </ul>
-        <p className="mt-1 text-[12px] text-ink-3">Windows may cross midnight (e.g. 22:00–06:00) but must not overlap. End is exclusive.</p>
+        <p className="mt-1 text-[13.5px] text-ink-3">Windows may cross midnight (e.g. 22:00–06:00) but must not overlap. End is exclusive.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)]">
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Evidence
           <Select value={evidence} onChange={(e) => setEvidence(e.target.value as typeof evidence)}>
             <option value="ASSUMPTION">Assumption</option>
             <option value="VERIFIED">Verified (source required)</option>
           </Select>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Source (tariff order, clause, URL)
           <Textarea value={source} onChange={(e) => setSource(e.target.value)} className="min-h-9" placeholder="e.g. MERC tariff order Case No. …, HT-I industrial ToD clause" />
         </label>
@@ -182,7 +182,7 @@ export function RatePreview({ defaultValue }: { defaultValue: string }) {
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+      <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
         Date and time (factory zone)
         <Input type="datetime-local" value={v} onChange={(e) => setV(e.target.value)} className="w-56" />
       </label>
@@ -200,7 +200,7 @@ export function RatePreview({ defaultValue }: { defaultValue: string }) {
         Check rate
       </Button>
       {res ? (
-        <p className="num basis-full text-[14px] font-medium text-ink" role="status">
+        <p className="num basis-full text-[15px] font-medium text-ink" role="status">
           {res}
         </p>
       ) : null}

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { fmt, hhmm } from "@/lib/format";
 
@@ -57,7 +56,6 @@ export function ScheduleGantt({
   const pid = useId().replace(/:/g, "");
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
-  const reduce = useReducedMotion();
   const [tip, setTip] = useState<{
     x: number;
     y: number;
@@ -99,18 +97,6 @@ export function ScheduleGantt({
         className="block"
       >
         <defs>
-          <linearGradient id={`rec-${pid}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#2dd4bf" />
-            <stop offset="100%" stopColor="#22c55e" />
-          </linearGradient>
-          <linearGradient id={`sbx-${pid}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#60a5fa" />
-            <stop offset="100%" stopColor="#3b82f6" />
-          </linearGradient>
-          <linearGradient id={`cur-${pid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#64748b" />
-            <stop offset="100%" stopColor="#3b4a61" />
-          </linearGradient>
           <pattern
             id={`h-${pid}`}
             patternUnits="userSpaceOnUse"
@@ -118,14 +104,14 @@ export function ScheduleGantt({
             height="6"
             patternTransform="rotate(135)"
           >
-            <rect width="6" height="6" fill="var(--amber-soft)" />
+            <rect width="6" height="6" fill="var(--hold)" />
             <line
               x1="0"
               y1="0"
               x2="0"
               y2="6"
-              stroke="var(--amber-mark)"
-              strokeWidth="2.2"
+              stroke="var(--hold-light)"
+              strokeWidth="3"
             />
           </pattern>
           <pattern
@@ -172,7 +158,7 @@ export function ScheduleGantt({
                       }
                     : { x: sx(Math.max(b.startMin, fromMin)) + 4 })}
                   y={top - 7}
-                  className="fill-ink-3 text-[10.5px]"
+                  className="fill-ink-3 text-[12.5px]"
                 >
                   {b.label} ₹{(b.ratePaise / 100).toFixed(2)}
                 </text>
@@ -192,7 +178,7 @@ export function ScheduleGantt({
             <text
               x={sx(d.fromMin) + 3}
               y={top + rows.length * rowH - 4}
-              className="fill-ink-2 text-[10px] font-semibold"
+              className="fill-ink-2 text-[12.5px] font-semibold"
             >
               {d.reason}
             </text>
@@ -212,7 +198,7 @@ export function ScheduleGantt({
               x={sx(t)}
               y={height - 6}
               textAnchor="middle"
-              className="num fill-ink-3 text-[10.5px]"
+              className="num fill-ink-3 text-[12.5px]"
             >
               {hhmm(t)}
             </text>
@@ -232,28 +218,22 @@ export function ScheduleGantt({
               <text
                 x={4}
                 y={y + 20}
-                className="fill-ink text-[12px] font-semibold"
+                className="fill-ink text-[13.5px] font-semibold"
               >
                 {r.label}
               </text>
               {r.sublabel ? (
-                <text x={4} y={y + 35} className="num fill-ink-3 text-[10.5px]">
+                <text x={4} y={y + 35} className="num fill-ink-3 text-[12.5px]">
                   {r.sublabel}
                 </text>
               ) : null}
-              {r.items.map((it, i) => {
+              {r.items.map((it) => {
                 const xa = sx(it.startMin);
                 const xm = sx(it.meltEndMin);
                 const xb = sx(it.tapMin);
                 return (
-                  <motion.g
+                  <g
                     key={`${r.key}-${it.label}`}
-                    initial={reduce ? false : { opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.25,
-                      delay: reduce ? 0 : i * 0.025,
-                    }}
                     onPointerEnter={(e) => {
                       const box = ref.current!.getBoundingClientRect();
                       setTip({
@@ -280,12 +260,11 @@ export function ScheduleGantt({
                       rx={2}
                       fill={
                         r.tone === "recommended"
-                          ? `url(#rec-${pid})`
+                          ? "var(--accent)"
                           : r.tone === "sandbox"
-                            ? `url(#sbx-${pid})`
-                            : `url(#cur-${pid})`
+                            ? "var(--blue)"
+                            : "var(--melt)"
                       }
-                      style={r.tone === "recommended" ? { filter: "drop-shadow(0 0 5px rgba(45,212,191,0.55))" } : undefined}
                     />
                     {it.holdMin > 0 ? (
                       <rect
@@ -295,8 +274,6 @@ export function ScheduleGantt({
                         height={rowH - 18}
                         rx={2}
                         fill={`url(#h-${pid})`}
-                        stroke="var(--amber-mark)"
-                        strokeWidth={0.8}
                       />
                     ) : null}
                     {it.mouldReadyMin !== null ? (
@@ -310,7 +287,7 @@ export function ScheduleGantt({
                         strokeDasharray="2 2"
                       />
                     ) : null}
-                  </motion.g>
+                  </g>
                 );
               })}
             </g>
@@ -328,13 +305,12 @@ export function ScheduleGantt({
               stroke="var(--red)"
               strokeWidth={1.5}
               strokeDasharray="4 3"
-              style={{ filter: "drop-shadow(0 0 4px rgba(248,113,113,0.8))" }}
             />
             <text
               x={sx(deadlineMin) - 3}
               y={top + 10}
               textAnchor="end"
-              className="fill-red text-[10.5px] font-semibold"
+              className="fill-red text-[12.5px] font-semibold"
             >
               Deadline {hhmm(deadlineMin)}
             </text>
@@ -343,7 +319,7 @@ export function ScheduleGantt({
       </svg>
       {tip ? (
         <div
-          className="pointer-events-none absolute z-10 w-52 rounded-lg border border-accent-2/30 bg-surface-solid/90 px-3 py-2 text-[12px] shadow-[0_12px_32px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md"
+          className="pointer-events-none absolute z-10 w-52 rounded-md border border-line-strong bg-surface-solid px-3 py-2 text-[13.5px]"
           style={{ left: Math.min(tip.x + 10, width - 215), top: tip.y }}
         >
           <p className="font-semibold">
@@ -371,20 +347,20 @@ export function ScheduleGantt({
         </div>
       ) : null}
       <ul
-        className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-3"
+        className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-3"
         aria-label="Legend"
       >
         <li className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-ink-2" aria-hidden />{" "}
+          <span className="h-2.5 w-4 rounded-sm bg-melt" aria-hidden />{" "}
           Melting, current practice
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="h-2.5 w-4 rounded-sm bg-teal" aria-hidden /> Melting,
+          <span className="h-2.5 w-4 rounded-sm bg-accent" aria-hidden /> Melting,
           recommended
         </li>
         <li className="flex items-center gap-1.5">
           <span
-            className="hatch-amber h-2.5 w-4 rounded-sm border border-amber-mark"
+            className="hatch-amber h-2.5 w-4 rounded-sm"
             aria-hidden
           />{" "}
           Holding

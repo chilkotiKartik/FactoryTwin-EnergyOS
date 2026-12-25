@@ -66,7 +66,7 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
-        <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-2">
+        <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
           Meter
           <Select value={meterId} onChange={(e) => (setMeterId(e.target.value), setPreview(null))}>
             {meters.map((m) => (
@@ -88,7 +88,7 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
           className={`flex flex-wrap items-center gap-3 rounded-md border border-dashed px-4 py-3 ${drag ? "border-blue bg-blue-soft" : "border-line-strong"}`}
         >
           <FileUp className="size-5 text-ink-3" aria-hidden />
-          <div className="min-w-0 flex-1 text-[13px]">
+          <div className="min-w-0 flex-1 text-[14.5px]">
             <p className="font-medium">{file ? file.name : "Drop a CSV here or choose a file"}</p>
             <p className="text-ink-3">
               Columns: <code>timestamp</code>, <code>power_kw</code> and/or <code>energy_kwh</code>. Times without an offset are read as factory time. Max 2 MB.
@@ -103,8 +103,8 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
         </div>
       </div>
       {!isSimulation ? (
-        <fieldset className="flex flex-wrap gap-4 text-[13px]">
-          <legend className="mb-1 text-[12px] font-medium text-ink-2">Source of this file</legend>
+        <fieldset className="flex flex-wrap gap-4 text-[14.5px]">
+          <legend className="mb-1 text-[13.5px] font-medium text-ink-2">Source of this file</legend>
           <label className="flex items-center gap-2">
             <input type="radio" name="declared" checked={declared === "UNVERIFIED"} onChange={() => setDeclared("UNVERIFIED")} /> Unverified / other source
           </label>
@@ -113,17 +113,17 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
           </label>
         </fieldset>
       ) : (
-        <p className="text-[12px] text-ink-3">This is a simulation factory, so imported readings are labelled SIMULATED whatever their source.</p>
+        <p className="text-[13.5px] text-ink-3">This is a simulation factory, so imported readings are labelled SIMULATED whatever their source.</p>
       )}
       {pending && !preview ? (
-        <p className="flex items-center gap-2 text-[13px] text-ink-3">
+        <p className="flex items-center gap-2 text-[14.5px] text-ink-3">
           <Loader2 className="size-4 animate-spin" /> Checking every row on the server…
         </p>
       ) : null}
-      {preview?.fatal ? <p className="rounded-md bg-red-soft px-3 py-2 text-[13px] text-red">{preview.fatal}</p> : null}
+      {preview?.fatal ? <p className="rounded-md bg-red-soft px-3 py-2 text-[14.5px] text-red">{preview.fatal}</p> : null}
       {preview && !preview.fatal ? (
         <div className="flex flex-col gap-3" data-testid="csv-preview">
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 text-[14.5px]">
             <span className="font-medium">{fmt(preview.totalRows)} rows</span>
             <span className="text-ink-3">
               {fmtTs(preview.firstTs)} → {fmtTs(preview.lastTs)}
@@ -158,13 +158,13 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
                     <Td>
                       <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].text}</Badge>
                     </Td>
-                    <Td className="whitespace-normal text-[12px] text-ink-3">{r.message}</Td>
+                    <Td className="whitespace-normal text-[13.5px] text-ink-3">{r.message}</Td>
                   </tr>
                 ))}
               </tbody>
             </Table>
           </div>
-          <p className="text-[12px] text-ink-3">Showing problem rows first and a sample of accepted rows. Rejected and duplicate rows are never stored.</p>
+          <p className="text-[13.5px] text-ink-3">Showing problem rows first and a sample of accepted rows. Rejected and duplicate rows are never stored.</p>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => (setPreview(null), setFile(null))} disabled={pending}>
               Discard
