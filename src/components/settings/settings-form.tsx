@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Copy, KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -43,7 +42,6 @@ const FIELDS: { k: keyof SettingsValues; label: string; unit: string }[] = [
 ];
 
 export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; canEdit: boolean }) {
-  const router = useRouter();
   const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(initial).map(([k, x]) => [k, String(x)])));
   const [from, setFrom] = useState(hhmm(initial.availableFromMin));
   const [to, setTo] = useState(initial.availableToMin === 1440 ? "24:00" : hhmm(initial.availableToMin));
@@ -62,7 +60,6 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
           const r = await updateSettingsAction(payload);
           if (!r.ok) return void toast.error(r.message);
           toast.success("Settings saved. Re-run analysis and the optimiser to use them.");
-          router.refresh();
         });
       }}
     >
@@ -110,7 +107,6 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
 }
 
 export function IngestToken({ meterId, hasToken }: { meterId: string; hasToken: boolean }) {
-  const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
@@ -142,7 +138,6 @@ export function IngestToken({ meterId, hasToken }: { meterId: string; hasToken: 
               if (!r.ok) return void toast.error(r.message ?? "Could not revoke.");
               setToken(null);
               toast.success("Token revoked.");
-              router.refresh();
             })
           }
         >

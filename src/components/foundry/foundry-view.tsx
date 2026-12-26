@@ -225,7 +225,7 @@ export function FoundryView({ trace, heats, focusId, words, boardLabel, board, f
         </p>
       )}
 
-      <div className="f-list" hidden={!list}>
+      <div className="f-list" data-off={!list || undefined}>
         {children}
       </div>
     </div>

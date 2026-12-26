@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Building2, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -63,7 +62,6 @@ const DISCOM_PRESETS = [
 ];
 
 export function TariffForm({ initial, defaultEffective }: { initial: { name: string; normalRate: number; periods: P[] }; defaultEffective: string }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [name, setName] = useState(initial.name);
   const [eff, setEff] = useState(defaultEffective);
@@ -91,7 +89,6 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
           const r = await createTariffAction({ name, effectiveFrom: eff, normalRate: Number(normal), evidence, sourceNote: source, periods: periods.map((p) => ({ ...p, rate: Number(p.rate) })) });
           if (!r.ok) return void toast.error(r.message);
           toast.success("New tariff version saved. Pending recommendations were marked stale.");
-          router.refresh();
         });
       }}
     >

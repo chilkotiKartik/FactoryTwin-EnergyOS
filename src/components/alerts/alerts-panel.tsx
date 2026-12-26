@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { sendTestAlertAction, setWebhookAction } from "@/app/actions";
@@ -9,7 +8,6 @@ import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/field";
 
 export function WebhookForm({ current, canEdit }: { current: string | null; canEdit: boolean }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [secret, setSecret] = useState<string | null>(null);
   if (!canEdit) return <p className="text-ink-3">{current ? `Alerts are sent to ${new URL(current).host}.` : "No alert webhook is configured."}</p>;
@@ -24,7 +22,6 @@ export function WebhookForm({ current, canEdit }: { current: string | null; canE
           if (!r.ok || !r.data) return void toast.error(r.message ?? "Could not save.");
           setSecret(r.data.secret);
           toast.success(url ? "Webhook saved." : "Webhook removed.");
-          router.refresh();
         });
       }}
     >
@@ -45,7 +42,6 @@ export function WebhookForm({ current, canEdit }: { current: string | null; canE
                 if (!r.ok || !r.data) return void toast.error(r.message ?? "Could not send.");
                 if (r.data.delivered) toast.success("Test alert delivered.");
                 else toast.error(`Not delivered: ${r.data.error ?? "unknown error"}`);
-                router.refresh();
               })
             }
           >

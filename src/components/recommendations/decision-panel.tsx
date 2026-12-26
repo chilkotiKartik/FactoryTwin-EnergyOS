@@ -39,7 +39,6 @@ export function DecisionPanel({ recommendationId, version, summary }: { recommen
       setMode(null);
       setDone(decision);
       toast.success(decision === "APPROVED" ? "Approved. The recommended schedule is now the active plan record." : "Rejected. Current practice stays in place.");
-      setTimeout(() => router.refresh(), reduce ? 0 : 900);
     });
   }
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { FileUp, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -25,7 +24,6 @@ const MAX = 2 * 1024 * 1024;
 
 /** Upload → server-side preview → explicit commit. The server re-validates the file on commit. */
 export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; name: string; intervalSeconds: number }[]; isSimulation: boolean; tz: string }) {
-  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [meterId, setMeterId] = useState(meters[0]?.id ?? "");
   const [file, setFile] = useState<{ name: string; text: string } | null>(null);
@@ -56,7 +54,6 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
       setPreview(null);
       setFile(null);
       if (input.current) input.current.value = "";
-      router.refresh();
     });
   }
 

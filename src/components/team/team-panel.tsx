@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
@@ -38,7 +37,6 @@ function OneTime({ label, value }: { label: string; value: string }) {
 }
 
 export function TeamPanel({ members, selfId, canManage }: { members: Member[]; selfId: string; canManage: boolean }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [secret, setSecret] = useState<{ label: string; value: string } | null>(null);
   const run = (fn: () => Promise<{ ok: boolean; message?: string; data?: unknown }>, done?: string) =>
@@ -46,7 +44,6 @@ export function TeamPanel({ members, selfId, canManage }: { members: Member[]; s
       const r = await fn();
       if (!r.ok) return void toast.error(r.message ?? "Could not save.");
       if (done) toast.success(done);
-      router.refresh();
     });
 
   return (
@@ -84,7 +81,6 @@ export function TeamPanel({ members, selfId, canManage }: { members: Member[]; s
                       const r = await resetPasswordAction(m.userId);
                       if (!r.ok || !r.data) return void toast.error(r.message ?? "Could not reset.");
                       setSecret({ label: `New password for ${m.email}:`, value: r.data.tempPassword });
-                      router.refresh();
                     })
                   }
                 >
@@ -122,7 +118,6 @@ export function TeamPanel({ members, selfId, canManage }: { members: Member[]; s
               form.reset();
               if (r.data.tempPassword) setSecret({ label: `Password for ${String(fd.get("email"))}:`, value: r.data.tempPassword });
               else toast.success("Existing account added to this factory.");
-              router.refresh();
             });
           }}
         >

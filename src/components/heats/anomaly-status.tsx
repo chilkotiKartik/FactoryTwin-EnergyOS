@@ -1,12 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { setAnomalyStatusAction } from "@/app/actions";
 
 export function AnomalyStatus({ id, status }: { id: string; status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED" }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <label className="flex items-center gap-2 text-[13.5px] text-ink-3">
@@ -20,7 +18,6 @@ export function AnomalyStatus({ id, status }: { id: string; status: "OPEN" | "AC
             if (!r.ok) toast.error(r.message);
             else {
               toast.success("Anomaly status updated.");
-              router.refresh();
             }
           })
         }

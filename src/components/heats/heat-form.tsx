@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,7 +34,6 @@ export interface HeatFormDefaults {
  * charge, start), large targets, the rest optional. The meter supplies energy.
  */
 export function HeatForm({ defaults, capacityKg, heatId, revision, onDone }: { defaults: HeatFormDefaults; capacityKg: number; heatId?: string; revision?: number; onDone?: () => void }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [more, setMore] = useState(Boolean(heatId));
   const {
@@ -64,7 +62,6 @@ export function HeatForm({ defaults, capacityKg, heatId, revision, onDone }: { d
       }
       toast.success(heatId ? "Heat updated. Energy and anomalies recalculated." : "Heat logged. The meter supplies its energy.");
       onDone?.();
-      router.refresh();
     });
 
   const num = { setValueAs: (v: string) => (v === "" || v === null ? undefined : Number(v)) };

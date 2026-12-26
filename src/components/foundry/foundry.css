@@ -249,6 +249,10 @@
     right: 1rem;
   }
 }
+/* Not the hidden attribute: its rule would also win when printing. */
+.f-list[data-off] {
+  display: none;
+}
 @media print {
   .f-stage,
   .f-tools,

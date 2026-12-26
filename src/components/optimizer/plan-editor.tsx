@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,7 +28,6 @@ export interface PlanEditorProps {
 
 /** Edit the optimiser's inputs. Saving bumps the plan revision and makes pending recommendations stale. */
 export function PlanEditor(p: PlanEditorProps) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [deadline, setDeadline] = useState(hhmm(p.deadlineMin));
   const [startT, setStartT] = useState(hhmm(p.startMin));
@@ -55,7 +53,6 @@ export function PlanEditor(p: PlanEditorProps) {
       if (!r.ok) return void toast.error(r.message);
       toast.success("Plan saved. Earlier recommendations for this plan are now stale; re-run the optimiser.");
       setDirty(false);
-      router.refresh();
     });
   }
 

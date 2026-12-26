@@ -264,3 +264,12 @@ test("the machine across a page turns into 3D, and the furnace drawing answers t
   await expect(page).toHaveURL(/\/meters\?day=2026-10-/);
   expect(errors).toEqual([]);
 });
+
+test("the home page prints its figures even when the 3D view is showing", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/dashboard");
+  const figures = page.getByRole("heading", { name: "The day in figures" });
+  await page.emulateMedia({ media: "print" });
+  await expect(figures).toBeVisible();
+  await expect(page.locator(".f-stage")).toBeHidden();
+});

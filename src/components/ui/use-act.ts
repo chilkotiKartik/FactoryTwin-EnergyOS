@@ -1,12 +1,14 @@
 "use client";
 
-import { unstable_isUnrecognizedActionError as isOldPage, unstable_rethrow, useRouter } from "next/navigation";
+import { unstable_isUnrecognizedActionError as isOldPage, unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-/** Run a server action, say what happened, and refresh the page's figures. */
+/**
+ * Run a server action and say what happened. The answer already carries the page's new figures. Asking
+ * again would only be slower, and on the public demo another server copy could answer with old ones.
+ */
 export function useAct() {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const act = <T,>(fn: () => Promise<{ ok: boolean; message?: string; data?: T }>, done: string, after?: (data: T | undefined) => void) =>
     start(async () => {
@@ -22,7 +24,6 @@ export function useAct() {
       if (!r.ok) return void toast.error(r.message ?? "That did not work. Try again.");
       toast.success(done);
       after?.(r.data);
-      router.refresh();
     });
   return { pending, act };
 }
