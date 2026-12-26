@@ -56,7 +56,7 @@ test("lining: a check updates the estimate, and thicker than last time is refuse
   await page.getByLabel("Where").fill("Slag line");
   await page.getByRole("button", { name: "Record check" }).click();
   await expect(page.getByText(/does not grow back/)).toBeVisible();
-  await page.getByLabel("Thinnest reading (mm)").fill("54");
+  await page.getByLabel("Thinnest reading (mm)").fill("50");
   await page.getByRole("button", { name: "Record check" }).click();
   await expect(page.getByTestId("heats-left")).not.toHaveText(left);
   await expect(page.getByRole("button", { name: "Record removal" })).toHaveCount(0);
@@ -64,8 +64,9 @@ test("lining: a check updates the estimate, and thicker than last time is refuse
 
 test("shift log: explain a wait, sign the handover, and someone else accepts it", async ({ page }) => {
   await login(page, "operator");
-  await page.goto("/shift");
+  await page.goto("/shift?day=2026-10-20&shift=A");
   const items = page.getByTestId("unexplained").locator("[data-open]");
+  await expect(items.first()).toBeVisible();
   const n = await items.count();
   expect(n).toBeGreaterThan(1);
   await items.first().getByRole("combobox").selectOption("MOULD_NOT_READY");

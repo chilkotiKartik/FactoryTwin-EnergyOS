@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "react";
 import { FileUp, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { commitCsvAction, previewCsvAction } from "@/app/actions";
@@ -32,6 +32,17 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
   const [pending, start] = useTransition();
   const [drag, setDrag] = useState(false);
 
+  // A file chosen before the page was ready is still in the input. Read it now.
+  useEffect(() => {
+    if (input.current?.files?.length) input.current.dispatchEvent(new Event("change", { bubbles: true }));
+  }, []);
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    // Emptied, so choosing the same file again after correcting it counts as a change.
+    e.target.value = "";
+    if (f) void load(f);
+  }
+
   async function load(f: File) {
     setPreview(null);
     if (f.size > MAX) return void toast.error("File is larger than 2 MB. Split it by day.");
@@ -53,7 +64,6 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
       toast.success(`Imported ${fmt(d?.accepted ?? 0)} readings (${d?.provenance.replace("_", " ").toLowerCase()}).`);
       setPreview(null);
       setFile(null);
-      if (input.current) input.current.value = "";
     });
   }
 
@@ -91,7 +101,7 @@ export function CsvImport({ meters, isSimulation, tz }: { meters: { id: string; 
               Columns: <code>timestamp</code>, <code>power_kw</code> and/or <code>energy_kwh</code>. Times without an offset are read as factory time. Max 2 MB.
             </p>
           </div>
-          <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" id="csv-file" onChange={(e) => e.target.files?.[0] && void load(e.target.files[0])} />
+          <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" id="csv-file" onChange={pick} />
           <Button asChild variant="secondary" size="sm">
             <label htmlFor="csv-file" className="cursor-pointer">
               Choose file

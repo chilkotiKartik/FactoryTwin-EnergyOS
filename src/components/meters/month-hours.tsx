@@ -31,7 +31,7 @@ export function MonthHoursSheet({ m, day }: { m: MonthHours; day: string }) {
           );
           const cls = "flex h-[19px] items-center gap-2 max-sm:h-6";
           return has ? (
-            <Link key={d.day} href={`/meters?day=${d.day}`} scroll={false} aria-current={d.day === day ? "date" : undefined} aria-label={`${dayLong(d.day)}, ${fmt(total)} kWh`} className={cn(cls, d.day === day ? "font-bold outline-[3px] outline-pen" : "hover:bg-hover")} style={d.day === day ? { outlineStyle: "solid", outlineOffset: -1 } : undefined}>
+            <Link key={d.day} href={`/meters?day=${d.day}`} scroll={false} prefetch={false} aria-current={d.day === day ? "date" : undefined} aria-label={`${dayLong(d.day)}, ${fmt(total)} kWh`} className={cn(cls, d.day === day ? "font-bold outline-[3px] outline-pen" : "hover:bg-hover")} style={d.day === day ? { outlineStyle: "solid", outlineOffset: -1 } : undefined}>
               {row}
             </Link>
           ) : (

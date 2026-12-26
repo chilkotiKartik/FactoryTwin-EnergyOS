@@ -57,7 +57,7 @@ Sign in with any demo account (password `energyos-demo`, set by `DEMO_PASSWORD`)
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | TypeScript, no emit |
 | `pnpm test` | Unit and integration tests (Vitest); each integration file uses its own temporary database |
-| `pnpm test:e2e` | Playwright demo flow against a production build on port 3100 with `data/e2e.db`. Run `pnpm build` first. If Playwright's own Chromium is not installed, set `PLAYWRIGHT_CHROMIUM_PATH` to a Chromium binary. |
+| `pnpm test:e2e` | Playwright demo flow against a production build on port 3100 with `data/e2e.db`. Run `pnpm build` first. Each suite starts on a freshly seeded database; add a name to run one, such as `pnpm test:e2e live`. If Playwright's own Chromium is not installed, set `PLAYWRIGHT_CHROMIUM_PATH` to a Chromium binary. |
 | `pnpm db:setup` | Apply migrations and seed if empty |
 | `pnpm db:reset` | Recreate the database |
 | `pnpm db:generate` | Generate a migration after editing `src/db/schema.ts` |

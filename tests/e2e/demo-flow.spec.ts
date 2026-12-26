@@ -107,11 +107,15 @@ test("CSV import previews errors and stores only valid rows", async ({ page }) =
   await login(page, "analyst@foundry-a.test");
   await page.goto("/meters");
   const preview = page.getByTestId("csv-preview");
-  // The file input only reacts once the page has hydrated, so retry the pick until the preview shows.
-  await expect(async () => {
-    await page.setInputFiles("#csv-file", path.resolve("public/samples/meter-sample-with-errors.csv"));
-    await expect(preview).toBeVisible({ timeout: 3000 });
-  }).toPass({ timeout: 30000 });
+  const sample = path.resolve("public/samples/meter-sample-with-errors.csv");
+  // Picked once, straight away: a file chosen before the page is ready must not be lost.
+  await page.setInputFiles("#csv-file", sample);
+  await expect(preview).toBeVisible();
+  // The same file again, as after correcting it, is read again.
+  const again = page.waitForRequest((r) => r.method() === "POST" && r.url().includes("/meters"));
+  await page.setInputFiles("#csv-file", sample);
+  await again;
+  await expect(preview).toBeVisible();
   await expect(preview).toContainText("Reject: 5");
   await expect(preview).toContainText("Duplicate in file: 1");
   await page.getByTestId("csv-commit").click();

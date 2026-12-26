@@ -138,10 +138,14 @@ test("the sample day on the front page can be read, re-planned and played", asyn
   await expect(day.getByText("Heat 7, holding, 60 kW")).toBeVisible();
 
   // The arrow keys move the pen a minute at a time.
-  const before = Number(await pen.inputValue());
+  // The first press also stops the day, which starts playing by itself once the 3D is ready.
   await pen.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(pen).toHaveValue(String(before + 1));
+  await expect(async () => {
+    await page.keyboard.press("ArrowRight");
+    const before = Number(await pen.inputValue());
+    await page.keyboard.press("ArrowRight");
+    await expect(pen).toHaveValue(String(before + 1), { timeout: 1000 });
+  }).toPass();
 
   // The plan removes the waiting, and going back restores it.
   await day.getByRole("button", { name: "Planned" }).click();
