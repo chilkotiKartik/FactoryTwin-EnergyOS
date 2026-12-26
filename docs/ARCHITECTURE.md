@@ -20,6 +20,8 @@ src/
     simulator.ts   deterministic furnace/day simulator (seeded PRNG)
     scenarios.ts   the five demo scenarios and deck reference figures
     evidence.ts    evidence labels, provenance rules, sources
+    live-shift.ts  new start times, waiting and the move-or-keep choice, from the taps alone
+    missed-taps.ts taps the crew may have forgotten, judged from the meter
   db/          Drizzle schema, client, migrations runner
   server/      Everything that touches the database
     context.ts     Actor (user + role + active factory) — the tenant boundary
@@ -35,7 +37,7 @@ tests/         unit, integration (temp DB per file), e2e (Playwright)
 
 ## Data model (main tables)
 
-`organizations → factories → furnaces, meters` · `users ↔ memberships(role)` · `sessions` · `heats` (times, kg, mould set, metered/manual/expected kWh, holding, completeness, provenance, revision) · `meter_readings` (unique meter+timestamp, quality, provenance, import batch) · `import_batches` · `tariff_versions → tariff_periods` · `model_fits` · `anomalies` (unique heat+rule, findings JSON, status) · `production_plans → production_orders, planned_heats` · `mould_events` · `optimization_runs` (input snapshot + hash, result) · `schedule_versions → schedule_items` · `recommendations` (version, status, input hash, predicted) · `approvals` (unique per recommendation) · `execution_records` · `verification_reports` · `energy_baselines` · `audit_events` · `simulation_scenarios`.
+`organizations → factories → furnaces, meters` · `users ↔ memberships(role)` · `sessions` · `heats` (times, kg, mould set, metered/manual/expected kWh, holding, completeness, provenance, revision) · `meter_readings` (unique meter+timestamp, quality, provenance, import batch) · `import_batches` · `tariff_versions → tariff_periods` · `model_fits` · `anomalies` (unique heat+rule, findings JSON, status) · `production_plans → production_orders, planned_heats` · `mould_events` · `optimization_runs` (input snapshot + hash, result) · `schedule_versions → schedule_items` · `recommendations` (version, status, input hash, predicted) · `approvals` (unique per recommendation) · `execution_records` · `verification_reports` · `energy_baselines` · `audit_events` · `simulation_scenarios` · `live_events`, `live_screens`, `live_closures`.
 
 Timestamps are UTC epoch ms; money is integer paise; the factory time zone (Asia/Kolkata) is applied at the edges.
 
@@ -83,6 +85,17 @@ Every run stores a snapshot and SHA-256 fingerprint of its inputs (plan revision
 - **SIMULATION** — always for a simulation factory, with a persistent banner.
 - **LIVE** — only when MEASURED readings (ingest API, real factory) arrived within the last five meter intervals.
 - **OFFLINE** — otherwise. The app never shows LIVE for imported, manual or synthetic data.
+
+## Live shift
+
+- `/live` sends the furnace and moulding crews to their own screen; others choose. `/live/practice` runs a sample day in the browser and saves nothing.
+- Phones send taps. Each is stored once in `live_events` and never edited; an undo is another tap. `domain/live-shift.ts` works out the day from the plan and the taps, on the phone and on the server alike, so a phone without signal shows the same rules.
+- Rules: a late mould asks the supervisor only when the metal would wait 5 min or more and moving saves energy. The suggested start brings metal and mould together. Moving or keeping is always a person's choice, and "Start now anyway" stays available. One question is shown at a time, but every late mould that needs a decision raises its own alert. A start cannot be taken back while a pour stands on it.
+- Phones ask for news every few seconds (`src/lib/live-client.ts`). Unsent taps wait in the phone's own storage, with the time they were made, and go out only for the person and the factory they were made for. `public/live-sw.js` lets an opened live page open again without signal; it stores no plant data.
+- A poured heat is copied into `heats` with `planned_heat_id`. A row a person typed or corrected is never changed. A heat that starts after midnight stays on its plan's date; if another heat already has its number on that date, it is logged as `H01-2`. Closing (`live_closures`) compares planned with actual and writes an `execution_records` row when the plan has a schedule.
+- Results are `MEASURED` only when every poured heat has complete readings from a connected meter. Otherwise waiting time is an estimate and says so.
+- Marathi and Hindi wording is a draft (`src/components/live/words.ts`, `CHECKED_LANGUAGES`), shown only in the practice shift.
+- Inside one server, writes to a SQLite file wait their turn (`src/db/client.ts`), so two phones saving at once do not fail.
 
 ## Public site, dashboard pages and REST API (v2)
 

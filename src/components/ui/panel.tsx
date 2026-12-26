@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 
 export function Panel({ className, children, id }: { className?: string; children: React.ReactNode; id?: string }) {
   return (
-    <section id={id} className={cn("min-w-0 rounded-md bg-surface", className)}>
+    <section id={id} className={cn("panel min-w-0 rounded-md bg-surface", className)}>
       {children}
     </section>
   );
@@ -21,5 +21,5 @@ export function PanelHeader({ title, subtitle, actions, className }: { title: Re
 }
 
 export function PanelBody({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("px-5 pb-5 pt-4", className)}>{children}</div>;
+  return <div className={cn("panel-body px-5 pb-5 pt-4", className)}>{children}</div>;
 }

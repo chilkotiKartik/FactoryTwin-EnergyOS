@@ -76,7 +76,12 @@ export default async function VerificationPage(props: PageProps<"/verification">
       <PageHeader
         title="Savings verification"
         crumbs={[{ label: actor.factory.name }, { label: "Verification" }]}
-        description="Compares a baseline day with a comparison day using metered energy, per tonne. Only recorded outcomes are called savings; predictions stay labelled as modelled."
+        description="Two days side by side, from the meter, for each tonne poured. A prediction is never counted as a saving."
+        actions={
+          <Button asChild variant="secondary">
+            <Link href="/verification/proof">Compare many days</Link>
+          </Button>
+        }
       />
 
       {outcome ? (
@@ -147,25 +152,30 @@ export default async function VerificationPage(props: PageProps<"/verification">
                     ))}
                   </Select>
                 </label>
+                <Button type="submit" variant="secondary">
+                  Compare
+                </Button>
+                <details className="sm:col-span-2 lg:col-span-4" open={!parsed.success || undefined}>
+                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold underline underline-offset-4">Assumptions for a full year</summary>
+                  <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
-                  Days / year
+                  Working days a year
                   <Input name="days" inputMode="numeric" defaultValue={assumptions.operatingDaysPerYear} />
                 </label>
                 <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
-                  Realisation %
+                  Share of the saving you expect to keep, %
                   <Input name="real" inputMode="numeric" defaultValue={assumptions.realisationPct} />
                 </label>
                 <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
-                  Capex ₹
+                  One-time cost, ₹
                   <Input name="capex" inputMode="numeric" defaultValue={assumptions.capexInr} />
                 </label>
                 <label className="flex flex-col gap-1 text-[13.5px] font-medium text-ink-2">
-                  Opex ₹/yr
+                  Yearly cost, ₹
                   <Input name="opex" inputMode="numeric" defaultValue={assumptions.opexInrPerYear} />
                 </label>
-                <Button type="submit" variant="secondary">
-                  Recalculate
-                </Button>
+                  </div>
+                </details>
               </form>
               {periodError ? <p className="mt-2 text-[14.5px] text-amber">{periodError} Showing a single-day baseline.</p> : null}
               {!parsed.success ? <p className="mt-2 text-[14.5px] text-red">Some assumptions were out of range; defaults are shown instead.</p> : null}

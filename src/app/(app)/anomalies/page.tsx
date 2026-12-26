@@ -13,15 +13,17 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Panel, PanelBody } from "@/components/ui/panel";
 import { Badge, Evidence } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
-import { Table, Td, Th } from "@/components/ui/table";
 import { RunAnalysisButton } from "@/components/anomalies/run-analysis";
 import { AnomalyStatus } from "@/components/heats/anomaly-status";
-import { fmt, pct } from "@/lib/format";
+import { Curve } from "@/components/heats/curve";
+import { heatCurves } from "@/server/services/curves";
+import { dayLong, fmt, heatName, pct, plain } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Anomalies" };
 
 const STATUSES = ["OPEN", "ACKNOWLEDGED", "RESOLVED"] as const;
-const LEVEL_TONE = { CONFIRMED: "red", STRONG: "amber", HYPOTHESIS: "blue", INSUFFICIENT: "neutral" } as const;
+const STEP = 10;
+const EVIDENCE = { CONFIRMED: "Seen directly in the records", STRONG: "The meter and the heat log agree", HYPOTHESIS: "Possible, but not proved by the records", INSUFFICIENT: "Not enough records to say why" } as const;
 
 export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
   const sp = await props.searchParams;
@@ -38,6 +40,9 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
     .limit(200);
   const furnace = await requireFurnace(db, actor.factory.id);
   const [{ model }, drift] = await Promise.all([latestModel(db, actor.factory.id, furnace, actor.factory), secDrift(db, actor)]);
+  const shown = rows.slice(0, Math.min(100, Math.max(STEP, Number(sp.show) || STEP)));
+  const curves = await heatCurves(db, actor, shown.map((r) => r.h));
+  const longest = Math.max(60, ...[...curves.values()].map((c) => c.kw.length));
   const canEdit = can(actor.role, "analysis.run");
 
   return (
@@ -45,10 +50,64 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
       <PageHeader
         title="Anomalies"
         crumbs={[{ label: actor.factory.name }, { label: "Anomalies" }]}
-        description="Heats that used more energy than the expected-energy model predicts, with the evidence behind each flag. A flag starts an investigation; it is not a verdict."
+        description="Heats that used more energy than they should have. A flag is a reason to look, not a verdict."
         actions={can(actor.role, "analysis.run") ? <RunAnalysisButton /> : null}
       />
-      <Panel className="mb-4">
+      <div className="mb-3 flex flex-wrap gap-1 text-[13.5px]">
+        {[null, ...STATUSES].map((s) => (
+          <Link key={s ?? "all"} href={s ? `/anomalies?status=${s}` : "/anomalies"} className={`rounded-md border px-2.5 py-1 ${status === s ? "border-accent/60 bg-accent font-semibold text-on-accent" : "border-line bg-surface hover:bg-surface-3"}`}>
+            {s ? s.charAt(0) + s.slice(1).toLowerCase() : "All"}
+          </Link>
+        ))}
+      </div>
+      <Panel>
+        {rows.length === 0 ? (
+          <EmptyState  title="No flagged heats">
+            No heat exceeds its expected energy by more than the threshold{status ? ` with status ${status.toLowerCase()}` : ""}.
+          </EmptyState>
+        ) : (
+          <ol className="border-t-2 border-ink">
+            {shown.map(({ a, h }) => (
+              <li key={a.id} data-testid={`case-${h.heatNo}`} className="grid gap-x-8 gap-y-3 border-b border-line-strong py-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+                <div>
+                  <p className="text-[15px] text-ink-2">
+                    {dayLong(h.dayDate)}. {a.severity === "HIGH" ? "High" : plain(a.severity!)}: {pct(a.variancePct)} over.
+                  </p>
+                  <h2 className="condensed mt-1 text-[27px] font-bold leading-tight">
+                    <Link href={`/heats/${h.id}`} className="underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                      {heatName(h.heatNo)}
+                    </Link>{" "}
+                    used {fmt(a.varianceKwh, 0)} kWh more than expected
+                  </h2>
+                  <p className="mt-1.5 max-w-[66ch]">{a.explanation}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    {canEdit ? <AnomalyStatus id={a.id} status={a.status} /> : <Badge>{plain(a.status)}</Badge>}
+                    <span className="text-[15px] text-ink-2">{EVIDENCE[a.evidenceLevel]}</span>
+                    <Evidence label={a.provenance} />
+                  </div>
+                </div>
+                <div>
+                  <Curve curve={curves.get(h.id)} minutes={longest} name={heatName(h.heatNo)} className="block h-24 w-full" />
+                  <p className="mt-1 text-[15px] text-ink-2">
+                    {fmt(a.actualKwh, 0)} kWh used, {fmt(a.expectedKwh, 0)} expected
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Panel>
+      {rows.length > shown.length ? (
+        <p className="mt-4">
+          Showing the latest {shown.length} of {rows.length}.{" "}
+          <Link href={`/anomalies?${new URLSearchParams({ ...(status ? { status } : {}), show: String(shown.length + STEP) })}`} className="font-semibold underline underline-offset-4">
+            Show more
+          </Link>
+        </p>
+      ) : null}
+      <details className="mt-10 border-t-2 border-ink">
+        <summary className="min-h-11 cursor-pointer py-3 text-[18px] font-bold">How this is worked out</summary>
+      <div>
         <PanelBody className="grid gap-3 text-[14.5px] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div>
             <p className="font-semibold">Detection rule</p>
@@ -70,62 +129,8 @@ export default async function AnomaliesPage(props: PageProps<"/anomalies">) {
             <p className="text-ink-2">{drift.message}</p>
           </div>
         </PanelBody>
-      </Panel>
-      <div className="mb-3 flex flex-wrap gap-1 text-[13.5px]">
-        {[null, ...STATUSES].map((s) => (
-          <Link key={s ?? "all"} href={s ? `/anomalies?status=${s}` : "/anomalies"} className={`rounded-md border px-2.5 py-1 ${status === s ? "border-accent/60 bg-accent font-semibold text-on-accent" : "border-line bg-surface hover:bg-surface-3"}`}>
-            {s ? s.charAt(0) + s.slice(1).toLowerCase() : "All"}
-          </Link>
-        ))}
       </div>
-      <Panel>
-        {rows.length === 0 ? (
-          <EmptyState  title="No flagged heats">
-            No heat exceeds its expected energy by more than the threshold{status ? ` with status ${status.toLowerCase()}` : ""}.
-          </EmptyState>
-        ) : (
-          <Table>
-            <thead>
-              <tr>
-                <Th>Heat</Th>
-                <Th>Severity</Th>
-                <Th>Evidence</Th>
-                <Th align="right">Actual</Th>
-                <Th align="right">Expected</Th>
-                <Th align="right">Excess</Th>
-                <Th>Explanation</Th>
-                <Th>Status</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ a, h }) => (
-                <tr key={a.id} className="align-top">
-                  <Td>
-                    <Link href={`/heats/${h.id}`} className="font-medium text-blue hover:underline">
-                      {h.heatNo}
-                    </Link>
-                    <div className="text-[13.5px] text-ink-3">{h.dayDate}</div>
-                    <Evidence label={a.provenance} className="mt-1" />
-                  </Td>
-                  <Td>
-                    <Badge tone={a.severity === "HIGH" ? "red" : "amber"}>{a.severity}</Badge>
-                  </Td>
-                  <Td>
-                    <Badge tone={LEVEL_TONE[a.evidenceLevel]}>{a.evidenceLevel}</Badge>
-                  </Td>
-                  <Td align="right">{fmt(a.actualKwh, 1)} kWh</Td>
-                  <Td align="right">{fmt(a.expectedKwh, 1)} kWh</Td>
-                  <Td align="right" className="font-medium text-amber">
-                    +{fmt(a.varianceKwh, 1)} ({pct(a.variancePct)})
-                  </Td>
-                  <Td className="min-w-[280px] max-w-[440px] whitespace-normal text-[14.5px] text-ink-2">{a.explanation}</Td>
-                  <Td>{canEdit ? <AnomalyStatus id={a.id} status={a.status} /> : <Badge>{a.status}</Badge>}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        )}
-      </Panel>
+      </details>
     </>
   );
 }

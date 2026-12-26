@@ -18,7 +18,10 @@ A derived figure is MEASURED only if every input is MEASURED.
 - Furnace: 500 kg, 550 kW, ~35 min to melt a warm charge, +5 min after a cold start (idle > 60 min), 10 min turnaround. Source: GEF–UNIDO–BEE foundry BOP guide (deck).
 - Holding power 60 kW (the deck gives total holding, not power).
 - Tariff: ₹8.00/kWh normal; 09:00–17:00 solar at −20% (₹6.40); 18:00–22:00 peak at 1.20× (₹9.60). Consistent with the Electricity (Rights of Consumers) Amendment Rules 2023; **not** a specific state tariff order. Replace with your DISCOM's order and mark it VERIFIED.
-- Grid factor 0.727 kg CO₂/kWh (CEA CO₂ Baseline Database v20.0, FY 2023-24, as cited in the deck). A newer CEA version exists; update before relying on it.
+- Grid factor 0.727 kg CO₂/kWh (CEA CO₂ Baseline Database v20.0, FY 2023-24, as cited in the deck). The melting carbon report uses each financial year's own factor: 0.710 for FY 2024-25 and 0.675 for FY 2025-26 (CEA v22.0). Later days use the latest published year and are marked.
+- Electricity bill: MSEDCL HT-I(A) 11–33 kV rates for FY 2026-27, checked against two published bills in `tests/unit/plant-modules.test.ts`. Contract demand 700 kVA, power factor 0.96 and 80 kVA of other plant load are assumptions. The schedule and dashboard do not use these rates; they use the Tariffs page.
+- Charge mix: typical compositions and recoveries (carbon 85%, FeSi75 90%, FeMn75 92%). Demo prices are made up.
+- Lining: planned life defaults to 150 heats. The minimum thickness must come from the furnace or refractory maker; without it no estimate is shown.
 - Business case: ₹0.9 lakh capex, ₹5,000/month opex, 300 operating days, 100% realisation (editable on Verification).
 - Optimiser grid 5 minutes; fixed heat sequence; holding cap 60 minutes.
 
@@ -40,10 +43,16 @@ The app recomputes the deck's illustrative figures from its own synthetic data (
 
 - No field validation. All Foundry A data is synthetic.
 - Predictions are not savings. Savings appear only after an outcome is recorded and verified, and they inherit the label of the data (SIMULATED in the demo).
-- The optimiser is exact for its stated model, not for the real plant. It does not reorder heats, model cranes, ladles, labour, power factor or demand charges.
+- The optimiser is exact for its stated model, not for the real plant. It does not reorder heats or model cranes, ladles or labour, and its cost leaves out demand charges and power factor. The stress test shows what a schedule does to the demand charge, but the optimiser does not minimise it.
 - The expected-energy model is linear in tonnes, cold start and holding minutes. It ignores charge mix, superheat, lining wear and lid practice.
+- The savings proof follows the idea of IPMVP Option B. It is not a certified measurement and does not include the meter's own error.
+- The lining estimate cannot see cracks or metal penetration. It never replaces an inspection.
+- The carbon report covers melting electricity only, not a product carbon footprint.
 - Holding detection depends on meter resolution; 1-minute data is assumed.
 - No integration with a real meter, MES or ERP has been tested. The ingest API has been tested only with synthetic requests in automated tests.
+- The live shift has not been used in a real foundry. Its rules, wording and button sizes were tested only with sample days and automated browsers. Start with one shift beside the paper log.
+- The live shift's waiting time is the time between the tap and the usual melting time, unless complete meter readings exist. The holding limit is the factory's own setting, not metallurgical advice.
+- The Marathi and Hindi wording is a draft. No native speaker has checked it.
 - No machine control. The app has no write path to any equipment.
 - SQLite suits one site; multi-site use should move to PostgreSQL.
 

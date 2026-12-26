@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createPlanAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/field";
 
 /** Minimal plan creation for a real factory: one order, N heats of equal charge. */
@@ -15,7 +16,7 @@ export function CreatePlanForm({ defaultDate, capacityKg }: { defaultDate: strin
   const [v, setV] = useState({ planDate: defaultDate, heatsCount: "12", chargeKg: String(capacityKg), orderCode: "", grade: "", deadline: "22:00" });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
   return (
-    <form
+    <Form
       className="grid gap-3 sm:grid-cols-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -24,7 +25,8 @@ export function CreatePlanForm({ defaultDate, capacityKg }: { defaultDate: strin
           const r = await createPlanAction({ planDate: v.planDate, heatsCount: Number(v.heatsCount), chargeKg: Number(v.chargeKg), orderCode: v.orderCode, grade: v.grade, deadlineMin: h * 60 + m });
           if (!r.ok) return void toast.error(r.message);
           toast.success("Plan created. Add mould-ready times, then run the optimiser.");
-          router.refresh();
+          if (r.data) router.push(`/optimizer?plan=${r.data}`);
+          else router.refresh();
         });
       }}
     >
@@ -37,6 +39,6 @@ export function CreatePlanForm({ defaultDate, capacityKg }: { defaultDate: strin
       <div className="sm:col-span-3">
         <Button type="submit" disabled={pending}>{pending ? <Loader2 className="animate-spin" /> : null} Create plan</Button>
       </div>
-    </form>
+    </Form>
   );
 }

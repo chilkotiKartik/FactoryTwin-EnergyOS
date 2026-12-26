@@ -11,9 +11,10 @@ import { buildInput, latestRun, listRuns } from "@/server/services/optimization"
 import { tariffBands } from "@/server/services/analytics";
 import { primaryFurnace } from "@/server/services/common";
 import { requestNow } from "@/lib/clock";
-import { currentPracticeStarts, type OptimizerInput, type OptimizerResult } from "@/domain/optimizer";
-import { addDays } from "@/domain/time";
+import { currentPracticeStarts, evaluateSchedule, type OptimizerInput, type OptimizerResult } from "@/domain/optimizer";
+import { addDays, localDate } from "@/domain/time";
 import { PageHeader } from "@/components/ui/page-header";
+import { LiveResultPanel } from "@/components/live/live-result-panel";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { Badge, Evidence } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
@@ -24,7 +25,7 @@ import { RunOptimizerButton } from "@/components/optimizer/run-button";
 import { CreatePlanForm } from "@/components/optimizer/create-plan";
 import { ChecksList, PredictedTable, ScheduleCompare, ScheduleTable, type Predicted } from "@/components/optimizer/schedule-views";
 import { ScheduleSandbox } from "@/components/optimizer/schedule-sandbox";
-import { dayLabel, fmt, hhmm, localTime } from "@/lib/format";
+import { dayLabel, fmt, hhmm, inr, localTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Schedule optimiser" };
 
@@ -38,6 +39,11 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
   const canPlan = can(actor.role, "plan.write");
   const canRun = can(actor.role, "optimizer.run");
 
+  // A real factory plans every day. Sample factories get their plans from the scenario.
+  const mayAdd = canPlan && !actor.factory.isSimulation;
+  const today = localDate(requestNow(), tz);
+  const nextFree = plans.some((p) => p.planDate === today) ? addDays(plans.reduce((a, p) => (p.planDate > a ? p.planDate : a), today), 1) : today;
+
   if (!detail) {
     const furnace = await primaryFurnace(db, actor.factory.id);
     return (
@@ -47,9 +53,9 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
           <EmptyState  title="No production plan yet">
             The optimiser needs a plan: the heats to melt, their mould-ready times, orders and the dispatch deadline.
           </EmptyState>
-          {canPlan && !actor.factory.isSimulation ? (
+          {mayAdd ? (
             <PanelBody className="border-t border-line">
-              <CreatePlanForm defaultDate={addDays(new Date(requestNow()).toISOString().slice(0, 10), 1)} capacityKg={furnace?.capacityKg ?? 500} />
+              <CreatePlanForm defaultDate={nextFree} capacityKg={furnace?.capacityKg ?? 500} />
             </PanelBody>
           ) : null}
         </Panel>
@@ -58,6 +64,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
   }
 
   const { plan, orders, heats } = detail;
+  const adding = mayAdd && sp.new !== undefined ? await primaryFurnace(db, actor.factory.id) : null;
   const [run, runs, bandsRes, pendingRec, heatCounts] = await Promise.all([
     latestRun(db, actor, plan.id),
     listRuns(db, actor, plan.id),
@@ -84,24 +91,45 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
   const latestRecForRun = run ? await db.query.recommendations.findFirst({ where: eq(recommendations.optimizationRunId, run.id) }) : null;
   const snapshot = run?.inputSnapshot as { tariff?: { name: string; version: number }; model?: { version: string; n: number } } | undefined;
 
+  // Before anyone asks for a better schedule, show what today's way of working would do.
+  let asPlanned: ReturnType<typeof evaluateSchedule> | null = null;
+  if (builtInput && !result) {
+    const e = evaluateSchedule(builtInput, currentPracticeStarts(builtInput));
+    if (e.items.length) asPlanned = e;
+  }
+
   return (
     <>
       <PageHeader
         title="Schedule optimiser"
         crumbs={[{ label: actor.factory.name }, { label: "Optimiser" }]}
-        description="Finds the lowest-cost start times for the planned heats without changing production, the heat sequence, or any safety and mould constraint. It proposes; a supervisor decides."
+        description="Finds when to start each heat so the day costs least. The heats, their order and every limit stay as they are, and a supervisor decides."
         actions={
-          plans.length > 1 ? (
-            <div className="flex flex-wrap gap-1">
-              {plans.slice(0, 6).map((p) => (
+          plans.length > 1 || mayAdd ? (
+            <div className="flex flex-wrap items-center gap-1">
+              {plans.length > 1 ? plans.slice(0, 6).map((p) => (
                 <Link key={p.id} href={`/optimizer?plan=${p.id}`} className={`rounded-md border px-2.5 py-1 text-[13.5px] ${p.id === plan.id ? "border-accent/60 bg-accent font-semibold text-on-accent" : "border-line bg-surface text-ink-2 hover:bg-surface-3"}`}>
                   {p.planDate}
                 </Link>
-              ))}
+              )) : null}
+              {mayAdd && !adding ? (
+                <Button asChild size="sm" variant="secondary">
+                  <Link href="/optimizer?new=1">New plan</Link>
+                </Button>
+              ) : null}
             </div>
           ) : null
         }
       />
+
+      {adding ? (
+        <Panel className="mb-4">
+          <PanelHeader title="New plan" subtitle="One day of heats. Each date can have one plan." />
+          <PanelBody>
+            <CreatePlanForm defaultDate={nextFree} capacityKg={adding.capacityKg} />
+          </PanelBody>
+        </Panel>
+      ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -123,7 +151,13 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                   {heats.length} heats · {fmt(heats.reduce((s, h) => s + h.pouredKg, 0) / 1000, 2)} t · deadline {hhmm(plan.deadlineMin)} · current practice starts {hhmm(plan.currentPracticeStartMin)}
                   {run ? <> · last run {localTime(run.createdAt, tz, true)}</> : null}
                 </p>
-                {inputError ? <p className="text-[14.5px] text-red">{inputError}</p> : null}
+                {inputError ? (
+                  <p className="text-[14.5px] text-red">{inputError}</p>
+                ) : (
+                  <Link href={`/optimizer/stress?plan=${plan.id}`} className="text-[15px] underline underline-offset-4">
+                    What if moulds are late?
+                  </Link>
+                )}
               </div>
               {canRun ? (
                 <RunOptimizerButton planId={plan.id} disabled={!!inputError} />
@@ -144,6 +178,15 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
                     Open meter data quality →
                   </Link>
                 </div>
+              </PanelBody>
+            </Panel>
+          ) : null}
+
+          {asPlanned ? (
+            <Panel>
+              <PanelHeader title={`Run the usual way, metal would wait ${fmt(asPlanned.items.reduce((s, i) => s + i.holdMin, 0))} minutes`} subtitle={`${fmt(asPlanned.items.reduce((s, i) => s + i.meltKwh + i.holdKwh, 0))} kWh and ${inr(asPlanned.items.reduce((s, i) => s + i.costPaise, 0))} for the day, worked out from the plan.`} actions={<Evidence label="MODELLED" />} />
+              <PanelBody>
+                <ScheduleCompare current={asPlanned.items} recommended={null} bands={bandsRes.bands} deadlineMin={plan.deadlineMin} downtime={plan.downtime} />
               </PanelBody>
             </Panel>
           ) : null}
@@ -259,6 +302,7 @@ export default async function OptimizerPage(props: PageProps<"/optimizer">) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
+          <LiveResultPanel actor={actor} plan={plan} />
           <Panel>
             <PanelHeader title="Plan inputs" subtitle="Hard constraints the optimiser must respect." />
             <PanelBody>

@@ -6,6 +6,7 @@ import { Copy, KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { issueIngestTokenAction, revokeIngestTokenAction, updateSettingsAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Input, Select } from "@/components/ui/field";
 import { hhmm } from "@/lib/format";
 
@@ -52,7 +53,7 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
     return h * 60 + mi;
   };
   return (
-    <form
+    <Form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -104,7 +105,7 @@ export function SettingsForm({ initial, canEdit }: { initial: SettingsValues; ca
       ) : (
         <p className="text-[13.5px] text-ink-3">Only an owner can change factory settings.</p>
       )}
-    </form>
+    </Form>
   );
 }
 

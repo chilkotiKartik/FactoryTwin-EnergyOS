@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /**
  * Schema notes
@@ -75,7 +75,7 @@ export const factories = sqliteTable("factories", {
   createdAt: createdAt(),
 });
 
-export const ROLES = ["OWNER", "SUPERVISOR", "OPERATOR", "ANALYST"] as const;
+export const ROLES = ["OWNER", "SUPERVISOR", "OPERATOR", "ANALYST", "MOULDER"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const memberships = sqliteTable(
@@ -330,6 +330,8 @@ export const heats = sqliteTable(
     operatorNotes: text("operator_notes").notNull().default(""),
     provenance: text("provenance", { enum: PROVENANCE }).notNull(),
     executionId: text("execution_id"),
+    /** The planned heat this one carried out, when it was run from the live shift. */
+    plannedHeatId: text("planned_heat_id").references(() => plannedHeats.id, { onDelete: "set null" }),
     createdBy: text("created_by"),
     updatedBy: text("updated_by"),
     revision: integer("revision").notNull().default(1),
@@ -339,6 +341,7 @@ export const heats = sqliteTable(
   (t) => [
     uniqueIndex("heats_factory_day_no_uq").on(t.factoryId, t.dayDate, t.heatNo),
     index("heats_factory_start_idx").on(t.factoryId, t.startAt),
+    index("heats_planned_heat_idx").on(t.plannedHeatId),
   ],
 );
 
@@ -588,7 +591,7 @@ export const energyBaselines = sqliteTable("energy_baselines", {
   createdAt: createdAt(),
 });
 
-export const ALERT_KINDS = ["ANOMALY_HIGH", "APPROVAL_PENDING", "ADVICE_PAUSED", "METER_OFFLINE", "SEC_DRIFT", "TEST"] as const;
+export const ALERT_KINDS = ["ANOMALY_HIGH", "APPROVAL_PENDING", "ADVICE_PAUSED", "METER_OFFLINE", "SEC_DRIFT", "MOULD_LATE", "TEST"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 /** Alerts raised by the system. `dedupeKey` makes raising the same alert twice a no-op. */
@@ -610,3 +613,264 @@ export const alerts = sqliteTable(
   },
   (t) => [uniqueIndex("alerts_factory_key_uq").on(t.factoryId, t.dedupeKey), index("alerts_factory_time_idx").on(t.factoryId, t.createdAt)],
 );
+
+// --- Plant modules: bill, charge, lining, delays, handover, savings proof ------
+
+/** One settings document per factory and kind. The shape is checked by the service that owns the kind. */
+export const PLANT_SETTING_KINDS = ["BILL", "CHARGE", "CARBON"] as const;
+export const plantSettings = sqliteTable(
+  "plant_settings",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: PLANT_SETTING_KINDS }).notNull(),
+    value: text("value", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    revision: integer("revision").notNull().default(1),
+    updatedBy: text("updated_by"),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [uniqueIndex("plant_settings_factory_kind_uq").on(t.factoryId, t.kind)],
+);
+
+/** Figures copied from the electricity bill the plant actually received. */
+export const utilityBills = sqliteTable(
+  "utility_bills",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    totalPaise: integer("total_paise").notNull(),
+    kwh: real("kwh"),
+    maxDemandKva: real("max_demand_kva"),
+    note: text("note").notNull().default(""),
+    provenance: text("provenance", { enum: PROVENANCE }).notNull(),
+    createdBy: text("created_by"),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [uniqueIndex("utility_bills_factory_month_uq").on(t.factoryId, t.month)],
+);
+
+export const chargeMixes = sqliteTable(
+  "charge_mixes",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    gradeId: text("grade_id").notNull(),
+    lines: text("lines", { mode: "json" }).$type<{ materialId: string; kg: number }[]>().notNull(),
+    /** Result and the settings used, frozen when saved so later price or scrap changes do not rewrite it. */
+    result: text("result", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    settings: text("settings", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("charge_mixes_factory_name_uq").on(t.factoryId, t.name)],
+);
+
+export const linings = sqliteTable(
+  "linings",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    furnaceId: text("furnace_id")
+      .notNull()
+      .references(() => furnaces.id),
+    name: text("name").notNull(),
+    material: text("material").notNull().default(""),
+    installedOn: text("installed_on").notNull(),
+    installedMm: real("installed_mm").notNull(),
+    limitMm: real("limit_mm"),
+    limitSource: text("limit_source").notNull().default(""),
+    plannedHeats: integer("planned_heats").notNull(),
+    /** Heats melted on this lining before the heat log begins. */
+    heatsBefore: integer("heats_before").notNull().default(0),
+    retiredOn: text("retired_on"),
+    retireReason: text("retire_reason"),
+    provenance: text("provenance", { enum: PROVENANCE }).notNull(),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("linings_factory_idx").on(t.factoryId, t.installedOn)],
+);
+
+export const liningMeasurements = sqliteTable(
+  "lining_measurements",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    liningId: text("lining_id")
+      .notNull()
+      .references(() => linings.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    heats: integer("heats").notNull(),
+    minMm: real("min_mm").notNull(),
+    position: text("position").notNull(),
+    note: text("note").notNull().default(""),
+    provenance: text("provenance", { enum: PROVENANCE }).notNull(),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("lining_measurements_lining_day_uq").on(t.liningId, t.day)],
+);
+
+export const delays = sqliteTable(
+  "delays",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    heatId: text("heat_id").references(() => heats.id, { onDelete: "cascade" }),
+    dayDate: text("day_date").notNull(),
+    shift: text("shift", { enum: ["A", "B", "C"] }).notNull(),
+    code: text("code").notNull(),
+    phase: text("phase", { enum: ["BEFORE_CHARGE", "MELTING", "LIQUID_WAITING", "AFTER_TAP"] }).notNull(),
+    startAt: integer("start_at").notNull(),
+    minutes: integer("minutes").notNull(),
+    kwh: real("kwh").notNull(),
+    costPaise: integer("cost_paise").notNull(),
+    note: text("note").notNull().default(""),
+    provenance: text("provenance", { enum: PROVENANCE }).notNull(),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+  },
+  // The same wait on the same heat is recorded once.
+  (t) => [uniqueIndex("delays_factory_start_phase_uq").on(t.factoryId, t.startAt, t.phase), index("delays_factory_day_idx").on(t.factoryId, t.dayDate)],
+);
+
+export const shiftHandovers = sqliteTable(
+  "shift_handovers",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    dayDate: text("day_date").notNull(),
+    shift: text("shift", { enum: ["A", "B", "C"] }).notNull(),
+    items: text("items", { mode: "json" }).$type<Record<string, { state: "OK" | "ATTENTION"; note: string }>>().notNull(),
+    message: text("message").notNull().default(""),
+    /** Figures from the app at the moment of signing. */
+    snapshot: text("snapshot", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    outgoingId: text("outgoing_id").notNull(),
+    outgoingName: text("outgoing_name").notNull(),
+    signedAt: integer("signed_at").notNull(),
+    incomingId: text("incoming_id"),
+    incomingName: text("incoming_name"),
+    acceptedAt: integer("accepted_at"),
+    question: text("question").notNull().default(""),
+  },
+  (t) => [uniqueIndex("shift_handovers_factory_day_shift_uq").on(t.factoryId, t.dayDate, t.shift)],
+);
+
+export const savingsStudies = sqliteTable(
+  "savings_studies",
+  {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    measure: text("measure").notNull(),
+    baselineFrom: text("baseline_from").notNull(),
+    baselineTo: text("baseline_to").notNull(),
+    reportingFrom: text("reporting_from").notNull(),
+    reportingTo: text("reporting_to").notNull(),
+    drivers: text("drivers", { mode: "json" }).$type<string[]>().notNull(),
+    /** Set when a second person signs the result. The result is frozen from then on. */
+    issuedResult: text("issued_result", { mode: "json" }).$type<Record<string, unknown>>(),
+    issuedBy: text("issued_by"),
+    issuedByName: text("issued_by_name"),
+    issuedAt: integer("issued_at"),
+    createdBy: text("created_by").notNull(),
+    createdByName: text("created_by_name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("savings_studies_factory_idx").on(t.factoryId)],
+);
+
+export const studyAdjustments = sqliteTable("study_adjustments", {
+    id: id(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    studyId: text("study_id")
+      .notNull()
+      .references(() => savingsStudies.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    kwh: real("kwh").notNull(),
+    reason: text("reason").notNull(),
+    createdByName: text("created_by_name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("study_adjustments_study_idx").on(t.studyId)],
+);
+
+// --- Live shift: what people tapped while the day ran --------------------------
+
+export const LIVE_KINDS = ["START", "POUR", "READY", "LATE", "MOVE", "KEEP", "SKIP", "UNDO"] as const;
+export const LIVE_SOURCES = ["TAP", "LATER", "METER"] as const;
+export const LIVE_SCREENS = ["FURNACE", "MOULDING", "SUPERVISOR"] as const;
+
+/** One row per tap, added and never edited. `id` is made on the phone, so sending twice stores once. */
+export const liveEvents = sqliteTable(
+  "live_events",
+  {
+    seq: integer("seq").primaryKey({ autoIncrement: true }),
+    id: text("id").notNull(),
+    factoryId: text("factory_id")
+      .notNull()
+      .references(() => factories.id, { onDelete: "cascade" }),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => productionPlans.id, { onDelete: "cascade" }),
+    plannedHeatId: text("planned_heat_id")
+      .notNull()
+      .references(() => plannedHeats.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: LIVE_KINDS }).notNull(),
+    /** When it happened, and when the server heard. They differ after a lost signal. */
+    at: integer("at").notNull(),
+    receivedAt: integer("received_at").notNull(),
+    /** LATE: ready time. MOVE: new start. UTC ms. */
+    value: integer("value"),
+    undoes: text("undoes"),
+    source: text("source", { enum: LIVE_SOURCES }).notNull(),
+    userId: text("user_id").notNull(),
+    userName: text("user_name").notNull(),
+  },
+  (t) => [uniqueIndex("live_events_id_uq").on(t.id), index("live_events_plan_idx").on(t.planId, t.seq)],
+);
+
+/** When each screen last asked for news, so the others can say that a phone has no signal. */
+export const liveScreens = sqliteTable(
+  "live_screens",
+  {
+    planId: text("plan_id")
+      .notNull()
+      .references(() => productionPlans.id, { onDelete: "cascade" }),
+    screen: text("screen", { enum: LIVE_SCREENS }).notNull(),
+    lastSeenAt: integer("last_seen_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.planId, t.screen] })],
+);
+
+export const liveClosures = sqliteTable("live_closures", {
+  planId: text("plan_id")
+    .primaryKey()
+    .references(() => productionPlans.id, { onDelete: "cascade" }),
+  factoryId: text("factory_id")
+    .notNull()
+    .references(() => factories.id, { onDelete: "cascade" }),
+  closedAt: integer("closed_at").notNull(),
+  closedBy: text("closed_by").notNull(),
+  closedByName: text("closed_by_name").notNull(),
+});

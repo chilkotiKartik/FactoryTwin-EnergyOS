@@ -15,15 +15,23 @@ type Command = { id: string; group: string; label: string; hint?: string; keywor
 
 const SECTIONS: { href: string; label: string; keywords: string; audit?: true; sim?: true }[] = [
   { href: "/dashboard", label: "Dashboard", keywords: "home overview kpi" },
+  { href: "/live", label: "Live shift", keywords: "start pour mould late now furnace phone" },
   { href: "/heats", label: "Heat log", keywords: "heats melt log" },
   { href: "/meters", label: "Meter data", keywords: "energy kw readings import" },
   { href: "/anomalies", label: "Anomalies", keywords: "variance flags alerts" },
   { href: "/optimizer", label: "Schedule optimiser", keywords: "plan schedule optimise run" },
+  { href: "/optimizer/stress", label: "Schedule stress test", keywords: "late mould buffer slack demand robust" },
+  { href: "/charge", label: "Charge mix", keywords: "scrap alloy carburiser silicon grade cost chemistry" },
+  { href: "/shift", label: "Shift log", keywords: "delay reasons handover downtime pareto" },
+  { href: "/lining", label: "Furnace lining", keywords: "reline refractory wear thickness heats" },
   { href: "/recommendations", label: "Approvals", keywords: "recommendations decide approve" },
   { href: "/verification", label: "Verification", keywords: "savings baseline outcome" },
+  { href: "/verification/proof", label: "Savings proof", keywords: "regression uncertainty study m&v ipmvp" },
+  { href: "/bill", label: "Electricity bill", keywords: "demand kva power factor contract penalty msedcl" },
   { href: "/tariffs", label: "Tariffs", keywords: "tod price solar peak" },
   { href: "/reports", label: "Reports & exports", keywords: "csv export download" },
   { href: "/reports/daily", label: "Daily report (print)", keywords: "print pdf shift report" },
+  { href: "/reports/carbon", label: "Melting carbon report", keywords: "co2 emissions brsr customer grid factor" },
   { href: "/audit", label: "Audit log", keywords: "history who changed", audit: true },
   { href: "/evidence", label: "Evidence & assumptions", keywords: "sources deck assumptions" },
   { href: "/settings", label: "Factory settings", keywords: "furnace configure" },
@@ -275,7 +283,7 @@ export function PaletteButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("energyos:palette"))}
-      className={cn("inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control px-2 text-ink-2 hover:bg-hover hover:text-ink lg:h-10", className)}
+      className={cn("inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control px-2 text-steel-ink hover:bg-steel-2 lg:h-10", className)}
       aria-label="Open command palette"
       aria-keyshortcuts="Control+K Meta+K"
     >

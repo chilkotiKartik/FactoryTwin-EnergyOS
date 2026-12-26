@@ -8,7 +8,7 @@ import { rateAtMinute, versionAt } from "@/domain/tariff";
 import { addDays, localDayStart, zoneOffsetMs } from "@/domain/time";
 import type { Actor } from "../context";
 import { requirePerm } from "../context";
-import { loadTariffVersions, primaryMeter, readingsBetween } from "./common";
+import { loadTariffVersions, primaryMeter, readingsBetween, readyTimes } from "./common";
 
 export type DataMode = "SIMULATION" | "LIVE" | "OFFLINE";
 
@@ -51,7 +51,8 @@ export interface HeatRow {
   dayDate: string;
   grade: string;
   startAt: number;
-  meltEndAt: number | null;
+  /** When the metal was ready, from the meter. Null when nobody can tell. */
+  readyAt: number | null;
   tapAt: number | null;
   mouldReadyAt: number | null;
   chargeKg: number;
@@ -152,6 +153,7 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
   for (const r of readings) provs.add(r.provenance as Provenance);
   for (const h of heatRows) provs.add(h.provenance as Provenance);
 
+  const readyAt = await readyTimes(db, f, heatRows, readings, to);
   const heatOut: HeatRow[] = heatRows.map((h) => {
     const a = anomalyByHeat.get(h.id);
     const kwh = h.meterKwh ?? h.manualKwh;
@@ -162,7 +164,7 @@ export async function rangeSummary(db: DB, actor: Actor, fromDay: string, toDay:
       dayDate: h.dayDate,
       grade: h.grade,
       startAt: h.startAt,
-      meltEndAt: h.meltEndAt,
+      readyAt: readyAt.get(h.id) ?? null,
       tapAt: h.tapAt,
       mouldReadyAt: h.mouldReadyAt,
       chargeKg: h.chargeKg,
@@ -268,7 +270,7 @@ export interface TraceData {
   day: string;
   dayStart: number;
   points: { m: number; kw: number | null }[];
-  heats: { id: string; heatNo: string; startMin: number; meltEndMin: number | null; tapMin: number | null; holdingMinutes: number | null; flagged: boolean; mouldSet: number | null; mouldReadyMin: number | null }[];
+  heats: { id: string; heatNo: string; startMin: number; meltEndMin: number | null; tapMin: number | null; holdingMinutes: number | null; chargeKg: number; grade: string; flagged: boolean; mouldSet: number | null; mouldReadyMin: number | null }[];
   tariffBands: { startMin: number; endMin: number; kind: string; label: string; ratePaise: number }[];
   normalRatePaise: number | null;
 }
@@ -291,6 +293,7 @@ export async function dayTrace(db: DB, actor: Actor, day: string): Promise<Trace
         .where(inArray(anomalies.heatId, heatRows.map((h) => h.id)))
     : [];
   const flaggedSet = new Set(flagged.filter((a) => a.severity).map((a) => a.heatId));
+  const readyAt = await readyTimes(db, f, heatRows, readings, end);
   const toMin = (ts: number | null) => (ts === null ? null : Math.round((ts - start) / 60000));
   const byMinute = new Array<number | null>(1440).fill(null);
   for (const r of readings) {
@@ -306,9 +309,11 @@ export async function dayTrace(db: DB, actor: Actor, day: string): Promise<Trace
       id: h.id,
       heatNo: h.heatNo,
       startMin: toMin(h.startAt)!,
-      meltEndMin: toMin(h.meltEndAt),
+      meltEndMin: toMin(readyAt.get(h.id) ?? null),
       tapMin: toMin(h.tapAt),
       holdingMinutes: h.holdingMinutes,
+      chargeKg: h.chargeKg,
+      grade: h.grade,
       flagged: flaggedSet.has(h.id),
       mouldSet: h.mouldSet,
       mouldReadyMin: toMin(h.mouldReadyAt),

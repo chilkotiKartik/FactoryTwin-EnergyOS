@@ -6,6 +6,7 @@ import { Building2, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createTariffAction, previewRateAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Input, Select, Textarea } from "@/components/ui/field";
 
 type P = { kind: "PEAK" | "SOLAR" | "OFFPEAK"; label: string; start: string; end: string; rate: string };
@@ -82,7 +83,7 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
   };
 
   return (
-    <form
+    <Form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -172,7 +173,7 @@ export function TariffForm({ initial, defaultEffective }: { initial: { name: str
           {pending ? <Loader2 className="animate-spin" /> : null} Save as new version
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
 

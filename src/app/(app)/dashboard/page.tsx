@@ -1,30 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DashboardNav } from "@/components/dashboard/dashboard-header";
+import { cookies } from "next/headers";
+import { PeriodNav } from "@/components/dashboard/dashboard-header";
 import { Figures } from "@/components/dashboard/figures";
-import { FurnaceStrip } from "@/components/dashboard/furnace-strip";
 import { HeatTable } from "@/components/dashboard/heat-table";
-import { NoData } from "@/components/dashboard/no-data";
+import { FoundryView } from "@/components/foundry/foundry-view";
+import { VIEW_COOKIE } from "@/components/foundry/views";
 import { Button } from "@/components/ui/button";
 import { summarise } from "@/domain/day-summary";
 import { planStatus } from "@/domain/plan-status";
 import { dayLong, dayShort, heatName, localTime } from "@/lib/format";
 import { dashboardContext, RANGES } from "@/server/dashboard";
+import { foundryHeats, placeFacts } from "@/server/foundry";
 import { dayTrace } from "@/server/services/analytics";
 import { latestPlanRecords } from "@/server/services/plan-records";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "The foundry" };
 
 const LIST_LIMIT = 20;
 
 export default async function DashboardPage(props: PageProps<"/dashboard">) {
   const ctx = await dashboardContext(await props.searchParams);
   const { actor, range } = ctx;
-  if (!ctx.day) return <NoData factoryName={actor.factory.name} title="Dashboard" />;
+  if (!ctx.day) return <Idle factoryName={actor.factory.name} />;
   const { sum, day, fromDay, db } = ctx;
   const f = actor.factory;
   const oneDay = range === "day";
-  const [trace, { planDate, records }] = await Promise.all([dayTrace(db, actor, day), latestPlanRecords(db, actor)]);
+  const [trace, { planDate, records }, jar] = await Promise.all([oneDay ? dayTrace(db, actor, day) : null, latestPlanRecords(db, actor), cookies()]);
+  const saved = jar.get(VIEW_COOKIE)?.value;
   const story = summarise({
     days: RANGES[range].days,
     completeness: sum.completenessOperating,
@@ -39,7 +42,7 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
       usedKwh: h.meterKwh,
       expectedKwh: h.expectedKwh,
       heldMin: h.holdingMinutes,
-      readyAt: h.meltEndAt,
+      readyAt: h.readyAt,
       tapAt: h.tapAt,
       mouldReadyAt: h.mouldReadyAt,
       mouldSet: h.mouldSet,
@@ -48,49 +51,55 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
   const plan = planStatus(records);
   const listed = oneDay ? sum.heats : sum.heats.filter((h) => h.anomalySeverity).sort((a, b) => (b.varianceKwh ?? 0) - (a.varianceKwh ?? 0));
 
-  return (
+  const words = (
     <>
-      <DashboardNav tab="overview" range={range} />
-
-      <section className="mb-7 max-w-[960px]">
-        <p className="mb-1 text-ink-2">{oneDay ? dayLong(day) : `${dayShort(fromDay)} to ${dayShort(day)}`}</p>
-        <h1 className="wide text-[29px] font-semibold leading-[1.12] sm:text-[40px]" data-testid="day-headline">
-          {story.headline}
-        </h1>
-        {story.explanation.length || story.focus ? (
-          <p className="mt-3 max-w-[62ch] text-[17px] text-ink-2 sm:text-[18px]">
-            {story.explanation.join(" ")}{" "}
-            {story.focus ? (
-              <Link href={`/heats/${story.focus.id}`} className="font-semibold text-amber underline underline-offset-4">
-                Look at {story.focus.name.replace(/^Heat/, "heat")}
-              </Link>
-            ) : null}
-          </p>
-        ) : null}
-      </section>
-
-      <FurnaceStrip key={day} trace={trace} title={oneDay ? "The furnace" : `The furnace on ${dayShort(day)}`} />
-
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <span>{oneDay ? dayLong(day) : `${dayShort(fromDay)} to ${dayShort(day)}`}</span>
+        <PeriodNav href="/dashboard" range={range} />
+      </div>
+      <h1 className="mt-1.5 text-balance text-[29px] font-bold leading-[1.08] sm:text-[33px]" data-testid="day-headline">
+        {story.headline}
+      </h1>
+      {story.explanation.length || story.focus ? (
+        <p className="mt-2.5 max-w-[62ch]">
+          {story.explanation.join(" ")}{" "}
+          {story.focus ? (
+            <Link href={`/heats/${story.focus.id}`} className="font-semibold text-amber underline underline-offset-4">
+              Look at {story.focus.name.replace(/^Heat/, "heat")}
+            </Link>
+          ) : null}
+        </p>
+      ) : null}
+    </>
+  );
+  const planTitle = planDate ? `Plan for ${dayLong(planDate)}` : "Next plan";
+  const planBody = (
+    <>
+      <p className="text-[18px] leading-snug">{plan.text}</p>
+      <Button asChild variant={plan.action.primary ? "primary" : "secondary"} size="lg" className="mb-5 mt-4">
+        <Link href={plan.action.href}>{plan.action.label}</Link>
+      </Button>
+      <dl className="border-t-2 border-ink">
+        <PlanRow term="Supervisor's decision" {...plan.decision} />
+        <PlanRow term="Result after the shift" {...plan.result} />
+      </dl>
+    </>
+  );
+  const rest = (
+    <>
       <div className="grid gap-9 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Figures sum={sum} title={oneDay ? "The day in figures" : `The ${RANGES[range].days} days in figures`} minCompleteness={f.minCompleteness} emissionFactor={f.emissionFactor} emissionFactorSource={f.emissionFactorSource} />
-        <section aria-labelledby="plan-h">
-          <h2 id="plan-h" className="mb-1.5 text-[18px] font-semibold">
-            {planDate ? `Plan for ${dayLong(planDate)}` : "Next plan"}
+        <section aria-labelledby="plan-h" className="border-t-2 border-ink pt-2.5">
+          <h2 id="plan-h" className="mb-2 text-[18px] font-bold">
+            {planTitle}
           </h2>
-          <p className="text-ink-2">{plan.text}</p>
-          <Button asChild variant={plan.action.primary ? "primary" : "secondary"} size="lg" className="mb-5 mt-3.5">
-            <Link href={plan.action.href}>{plan.action.label}</Link>
-          </Button>
-          <dl className="border-t border-line">
-            <PlanRow term="Supervisor's decision" {...plan.decision} />
-            <PlanRow term="Result after the shift" {...plan.result} />
-          </dl>
+          {planBody}
         </section>
       </div>
 
       {listed.length ? (
-        <section aria-labelledby="heats-h" className="mt-10">
-          <h2 id="heats-h" className="mb-1.5 text-[18px] font-semibold">
+        <section aria-labelledby="heats-h" className="mt-10 border-t-2 border-ink pt-2.5">
+          <h2 id="heats-h" className="mb-1.5 text-[18px] font-bold">
             {oneDay ? "Every heat" : "Heats that used more than expected"}
           </h2>
           <HeatTable heats={oneDay ? listed : listed.slice(0, LIST_LIMIT)} timeZone={f.timeZone} showDay={!oneDay} label={oneDay ? `Every heat on ${dayLong(day)}` : "Heats that used more than expected"} />
@@ -105,6 +114,55 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
         </section>
       ) : null}
     </>
+  );
+  // A week has no single moment to show, so longer periods stay flat.
+  if (!trace)
+    return (
+      <>
+        <div className="mb-9 max-w-[60rem]">{words}</div>
+        {rest}
+      </>
+    );
+  return (
+    <FoundryView
+      key={day}
+      trace={trace}
+      heats={foundryHeats(trace)}
+      focusId={story.focus?.id ?? null}
+      words={words}
+      facts={placeFacts(actor, day)}
+      simulated={f.isSimulation}
+      saved={saved === "list" || saved === "3d" ? saved : null}
+      boardLabel={{ text: planDate ? `${dayShort(planDate)}: ${records.plan!.heats} heats planned` : "No plan yet", alert: false }}
+      board={
+        <>
+          <h3 className="mb-1.5 font-bold">{planTitle}</h3>
+          {planBody}
+        </>
+      }
+    >
+      {rest}
+    </FoundryView>
+  );
+}
+
+function Idle({ factoryName }: { factoryName: string }) {
+  return (
+    <div className="max-w-[40rem]">
+      <h1 className="condensed text-[34px] font-bold leading-[1.06] sm:text-[44px]">Nothing has been melted yet</h1>
+      <p className="mt-2 text-[17px] text-ink-2">{factoryName} has no heats yet. Bring in a meter file, then log the heats. Factory settings explain how to connect a meter directly.</p>
+      <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Button asChild size="lg">
+          <Link href="/meters">Import meter data</Link>
+        </Button>
+        <Link href="/heats" className="underline underline-offset-4">
+          Log a heat
+        </Link>
+        <Link href="/settings" className="underline underline-offset-4">
+          Factory settings
+        </Link>
+      </p>
+    </div>
   );
 }
 

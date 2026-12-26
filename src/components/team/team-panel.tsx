@@ -6,15 +6,17 @@ import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
 import { addMemberAction, changeRoleAction, removeMemberAction, resetPasswordAction, setDisabledAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Input, Select } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 
-type Role = "OWNER" | "SUPERVISOR" | "OPERATOR" | "ANALYST";
+type Role = "OWNER" | "SUPERVISOR" | "OPERATOR" | "ANALYST" | "MOULDER";
 const ROLES: { v: Role; l: string }[] = [
   { v: "OWNER", l: "Owner" },
   { v: "SUPERVISOR", l: "Supervisor" },
   { v: "ANALYST", l: "Analyst" },
   { v: "OPERATOR", l: "Operator" },
+  { v: "MOULDER", l: "Moulding" },
 ];
 
 export interface Member {
@@ -108,7 +110,7 @@ export function TeamPanel({ members, selfId, canManage }: { members: Member[]; s
       </ul>
       {secret ? <OneTime label={secret.label} value={secret.value} /> : null}
       {canManage ? (
-        <form
+        <Form
           className="flex flex-col gap-2 border-t border-line pt-3"
           onSubmit={(e) => {
             e.preventDefault();
@@ -139,7 +141,7 @@ export function TeamPanel({ members, selfId, canManage }: { members: Member[]; s
               <UserPlus /> Add
             </Button>
           </div>
-        </form>
+        </Form>
       ) : null}
     </div>
   );

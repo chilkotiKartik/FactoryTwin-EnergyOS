@@ -26,6 +26,7 @@ export async function recordSimulatedOutcome(db: DB, actor: Actor, planId: strin
   if (!f.isSimulation) throw forbidden("Simulated outcomes can only be recorded in a simulation factory. Real outcomes come from meter data.");
   const detail = await getPlan(db, actor, planId);
   if (!detail) throw notFound("Plan");
+  if (await db.query.liveEvents.findFirst({ where: eq(s.liveEvents.planId, planId) })) throw conflict("This plan was run live. Close the day instead.");
   const active = await activeSchedule(db, actor, planId);
   if (!active) throw validation("This plan has no schedule yet. Run the optimiser first.");
   const pending = await db.query.recommendations.findFirst({

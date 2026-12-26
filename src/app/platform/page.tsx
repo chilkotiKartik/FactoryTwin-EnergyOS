@@ -15,7 +15,7 @@ const MODULES = [
     title: "What the furnace did, in plain words.",
     body: "The summary says what happened, shows the day's heats in time and lists the totals. Energy & heats has the minute-by-minute power trace, kWh per tonne for each heat and the 30-day SEC trend. Cost & savings splits cost by tariff window and compares current practice with the optimiser's plan.",
     points: ["Day, 7-day and 30-day views", "How each figure is worked out, one click away", "Tariff windows drawn behind the power trace"],
-    shot: "/screens/dashboard.png",
+    shot: "/screens/dashboard.webp",
   },
   {
     id: "heats",
@@ -33,7 +33,7 @@ const MODULES = [
     title: "Overruns explained from the trace and the heat log.",
     body: "A heat is flagged when actual energy exceeds the model by more than max(5%, 3 × RMSE). Findings come with an evidence level, confirmed, strong or hypothesis, and a suggested investigation. Things an energy trace cannot see are never claimed.",
     points: ["Holding plateaus, cold starts, mould waits", "Open, acknowledged and resolved workflow", "Rule and model version stored with every flag"],
-    shot: "/screens/heat-07-anomaly.png",
+    shot: "/screens/heat-07-anomaly.webp",
   },
   {
     id: "optimizer",
@@ -42,7 +42,7 @@ const MODULES = [
     title: "Lowest-cost start times, under every hard constraint.",
     body: "An exact dynamic programme searches start times on a 5-minute grid, keeping the heat sequence, charges, mould readiness, availability, downtime and order due times. The final schedule is re-checked by an independent constraint checker.",
     points: ["≈ 30 ms for a 12-heat day", "Infeasible plans explained, not hidden", "Plan inputs editable in the same page"],
-    shot: "/screens/optimizer.png",
+    shot: "/screens/optimizer.webp",
   },
   {
     id: "approvals",
@@ -51,7 +51,7 @@ const MODULES = [
     title: "A person decides. The server enforces who.",
     body: "Recommendations are versioned and tied to an input fingerprint. Analysts can run the optimiser but cannot approve. If the plan or tariff changes, the recommendation goes stale and can't be approved.",
     points: ["Approve or reject with a reason", "Who, when, version and fingerprint recorded", "No command is ever sent to the furnace"],
-    shot: "/screens/approval.png",
+    shot: "/screens/approval.webp",
   },
   {
     id: "verification",
@@ -60,7 +60,7 @@ const MODULES = [
     title: "Saving measured per tonne against a stated baseline.",
     body: "Compare a baseline day with the outcome day: SEC, cost per tonne, holding and avoided CO₂, then payback on stated capex and opex with a break-even realisation. Reports are saved and printable.",
     points: ["Per-tonne, so output changes can't fake a saving", "Prediction shown next to the outcome", "Print or save as PDF"],
-    shot: "/screens/verification.png",
+    shot: "/screens/verification.webp",
   },
   {
     id: "data",

@@ -22,6 +22,20 @@
       "when": 1793200110454,
       "tag": "0002_hardening_phase2",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798203432505,
+      "tag": "0003_plant_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798213640354,
+      "tag": "0004_live_shift",
+      "breakpoints": true
     }
   ]
 }

@@ -24,7 +24,7 @@ export default async function CostPage(props: PageProps<"/dashboard/cost">) {
 
   return (
     <>
-      <DashboardHeader tab="cost" range={range} description={<>What energy cost on <span className="font-medium text-ink">{period}</span>, which tariff windows it fell in, and what the latest optimiser run predicts.</>} />
+      <DashboardHeader href="/dashboard/cost" title="Cost & savings" range={range} description={<>What energy cost on <span className="font-medium text-ink">{period}</span>, which tariff windows it fell in, and what the latest optimiser run predicts.</>} />
 
       <Panel className="mb-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 [&>*]:border-line max-lg:[&>*]:border-b">

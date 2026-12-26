@@ -15,13 +15,16 @@ export default function AppError({
 
       title="This page could not be loaded"
       action={
-        <Button variant="secondary" onClick={reset}>
-          Try again
-        </Button>
+        <span className="flex flex-wrap gap-2">
+          <Button onClick={() => window.location.reload()}>Reload the page</Button>
+          <Button variant="secondary" onClick={reset}>
+            Try again
+          </Button>
+        </span>
       }
     >
-      Nothing was changed. If it keeps happening, give your administrator this
-      reference: {error.digest ?? "n/a"}.
+      The app may have been updated while this page was open. Reloading usually fixes it.
+      {error.digest ? ` If it keeps happening, give your administrator this reference: ${error.digest}.` : ""}
     </EmptyState>
   );
 }

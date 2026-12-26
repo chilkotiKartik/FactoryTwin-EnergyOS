@@ -5,18 +5,20 @@ import { Search } from "lucide-react";
 import { getDb } from "@/db/client";
 import { requireActor } from "@/server/auth/session-next";
 import { listHeats } from "@/server/services/heats";
+import { heatCurves } from "@/server/services/curves";
 import { requireFurnace } from "@/server/services/common";
 import { selectedDay } from "@/server/day";
 import { can } from "@/server/permissions";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
-import { Table, Td, Th } from "@/components/ui/table";
+import { Curve, Gauge } from "@/components/heats/curve";
 import { Badge, Evidence } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
 import { Input, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { NewHeatButton } from "@/components/heats/new-heat-button";
-import { fmt, localTime, pct, plain } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { dayShort, fmt, localTime, plain, signed } from "@/lib/format";
 import { localDate, formatLocalTime } from "@/domain/time";
 
 export const metadata: Metadata = { title: "Heat log" };
@@ -35,6 +37,8 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
   const [res, furnace] = await Promise.all([listHeats(db, actor, { day: filterDay || undefined, q, quality, flagged, page, pageSize: 25 }), requireFurnace(db, actor.factory.id)]);
   const tz = actor.factory.timeZone;
+  const curves = await heatCurves(db, actor, res.rows);
+  const longest = Math.max(60, ...[...curves.values()].map((c) => c.kw.length));
   const pages = Math.max(1, Math.ceil(res.total / res.pageSize));
   const qs = (over: Record<string, string | number>) => {
     const p = new URLSearchParams({ day: filterDay, q, quality, ...(flagged ? { flagged: "1" } : {}), page: String(page) });
@@ -49,7 +53,7 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
       <PageHeader
         title="Heat log"
         crumbs={[{ label: actor.factory.name }, { label: "Heat log" }]}
-        description="Each heat links production to the energy the meter recorded while it ran. Expected energy comes from the fitted model with holding set to zero."
+        description="Every heat with the power it drew. Shaded is metal waiting in the furnace."
         actions={
           <>
             {can(actor.role, "export") ? (
@@ -114,70 +118,62 @@ export default async function HeatsPage(props: PageProps<"/heats">) {
             Change the filters, or log a heat. Heats need a heat number, charge and start time.
           </EmptyState>
         ) : (
-          <Table className="[&_td]:px-2 [&_th]:px-2">
-            <thead>
-              <tr>
-                <Th>Heat</Th>
-                <Th>Day</Th>
-                <Th align="right">Start</Th>
-                <Th align="right">Tap</Th>
-                <Th align="right">Charge kg</Th>
-                <Th align="right">Poured kg</Th>
-                <Th align="right">Actual kWh</Th>
-                <Th align="right">Expected kWh</Th>
-                <Th align="right">Variance</Th>
-                <Th align="right">kWh/t</Th>
-                <Th align="right">Holding min</Th>
-                <Th>Quality</Th>
-                <Th>Source</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {res.rows.map((h) => {
-                const kwh = h.meterKwh ?? h.manualKwh;
-                const v = kwh !== null && h.expectedKwh ? kwh - h.expectedKwh : null;
-                return (
-                  <tr key={h.id} className="hover:bg-surface-2">
-                    <Td>
-                      <Link href={`/heats/${h.id}`} className="font-semibold text-blue hover:underline">
-                        {h.heatNo}
-                      </Link>
-                      {h.anomaly ? (
-                        <Badge tone={h.anomaly.severity === "HIGH" ? "amber" : "neutral"} className="ml-2">
-                          {h.anomaly.severity}
-                        </Badge>
-                      ) : null}
-                    </Td>
-                    <Td className="num text-ink-2">{h.dayDate}</Td>
-                    <Td align="right">{localTime(h.startAt, tz)}</Td>
-                    <Td align="right">{localTime(h.tapAt, tz)}</Td>
-                    <Td align="right">{fmt(h.chargeKg)}</Td>
-                    <Td align="right">{fmt(h.pouredKg)}</Td>
-                    <Td align="right">
-                      {fmt(kwh, 1)}
-                      {h.meterKwh === null && h.manualKwh !== null ? <span className="ml-1 text-[13px] text-ink-3">manual</span> : null}
-                    </Td>
-                    <Td align="right" className="text-ink-2">
-                      {fmt(h.expectedKwh, 1)}
-                    </Td>
-                    <Td align="right" className={v !== null && h.anomaly ? "font-semibold text-amber" : ""}>
-                      {v === null ? "—" : `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`} <span className="text-[13px] text-ink-3">{pct(v !== null && h.expectedKwh ? (100 * v) / h.expectedKwh : null)}</span>
-                    </Td>
-                    <Td align="right">{kwh !== null && h.pouredKg ? fmt(kwh / (h.pouredKg / 1000), 1) : "—"}</Td>
-                    <Td align="right" className={h.holdingMinutes ? "text-amber" : ""}>
-                      {fmt(h.holdingMinutes)}
-                    </Td>
-                    <Td>
-                      <Badge tone={QUALITY_TONE[h.dataQuality]}>{plain(h.dataQuality)}</Badge>
-                    </Td>
-                    <Td>
-                      <Evidence label={h.provenance} />
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+          <div className="overflow-x-auto" role="region" aria-label="Heats" tabIndex={0}>
+            <table className="register w-full border-collapse">
+              <thead>
+                <tr>
+                  <th scope="col">Heat</th>
+                  <th scope="col">In and out</th>
+                  <th scope="col">Furnace power</th>
+                  <th scope="col" className="r">Held</th>
+                  <th scope="col">Energy against expected</th>
+                  <th scope="col" className="r max-md:hidden">kWh per tonne</th>
+                  <th scope="col" className="r max-md:hidden">Charged, poured</th>
+                  <th scope="col" className="max-lg:hidden">Record</th>
+                </tr>
+              </thead>
+              <tbody>
+                {res.rows.map((h) => {
+                  const kwh = h.meterKwh ?? h.manualKwh;
+                  const v = kwh !== null && h.expectedKwh ? kwh - h.expectedKwh : null;
+                  const over = Boolean(h.anomaly);
+                  return (
+                    <tr key={h.id} data-over={over || undefined}>
+                      <th scope="row">
+                        <Link href={`/heats/${h.id}`} className="condensed inline-flex min-h-11 items-center text-[24px] font-bold leading-none underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                          {h.heatNo}
+                        </Link>
+                        <span className="block text-[14px] font-normal text-ink-2">{h.grade || "Grade not recorded"}</span>
+                      </th>
+                      <td className="whitespace-nowrap">
+                        {localTime(h.startAt, tz)} to {h.tapAt === null ? "not tapped" : localTime(h.tapAt, tz)}
+                        <span className="block text-[14px] text-ink-2">{dayShort(h.dayDate)}</span>
+                      </td>
+                      <td>
+                        <Curve curve={curves.get(h.id)} minutes={longest} name={h.heatNo} className="block h-11 w-[150px] lg:w-[250px]" />
+                      </td>
+                      <td className={cn("r whitespace-nowrap", over && "font-bold text-amber")}>{h.holdingMinutes === null ? "—" : `${fmt(h.holdingMinutes)} min`}</td>
+                      <td className="whitespace-nowrap">
+                        {v === null ? null : <Gauge pct={(100 * v) / h.expectedKwh!} alert={over} />}
+                        <span className={cn("ml-3", over && "font-bold text-amber")}>{v === null ? "Not worked out" : `${signed(v, 0)} kWh`}</span>
+                        <span className="block text-[14px] text-ink-2">
+                          {fmt(kwh, 0)} used{h.meterKwh === null && h.manualKwh !== null ? ", typed in" : ""}, {fmt(h.expectedKwh, 0)} expected
+                        </span>
+                      </td>
+                      <td className="r max-md:hidden">{kwh !== null && h.pouredKg ? fmt(kwh / (h.pouredKg / 1000), 0) : "—"}</td>
+                      <td className="r whitespace-nowrap max-md:hidden">
+                        {fmt(h.chargeKg)}, {fmt(h.pouredKg)} kg
+                      </td>
+                      <td className="max-lg:hidden">
+                        {h.dataQuality === "COMPLETE" ? <span className="text-[14px] text-ink-2">Complete</span> : <Badge tone={QUALITY_TONE[h.dataQuality]}>{plain(h.dataQuality)}</Badge>}{" "}
+                        <Evidence label={h.provenance} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
         <div className="flex items-center justify-between gap-2 p-3 text-[14.5px]">
           <span className="num text-ink-3">

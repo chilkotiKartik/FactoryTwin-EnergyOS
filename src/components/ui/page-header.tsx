@@ -1,28 +1,23 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
+/**
+ * The page's own heading. The places above already say where you are, so only a page that sits
+ * under another one shows a way back: the last crumb that has an address.
+ */
 export function PageHeader({ title, description, crumbs, actions }: { title: string; description?: React.ReactNode; crumbs?: { label: string; href?: string }[]; actions?: React.ReactNode }) {
+  const back = crumbs?.findLast((c) => c.href);
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="min-w-0">
-        {crumbs?.length ? (
-          <nav aria-label="Breadcrumb" className="mb-1 flex flex-wrap items-center gap-1 text-[15px] text-ink-3">
-            {crumbs.map((c, i) => (
-              <span key={i} className="flex items-center gap-1">
-                {i > 0 ? <ChevronRight className="size-3" aria-hidden /> : null}
-                {c.href ? (
-                  <Link href={c.href} className="underline-offset-4 hover:text-ink hover:underline">
-                    {c.label}
-                  </Link>
-                ) : (
-                  <span aria-current="page">{c.label}</span>
-                )}
-              </span>
-            ))}
-          </nav>
+        {back ? (
+          <Link href={back.href!} className="no-print mb-1.5 inline-flex min-h-8 items-center gap-0.5 text-[15px] underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+            <ChevronLeft className="-ml-1 size-4" aria-hidden />
+            {back.label}
+          </Link>
         ) : null}
-        <h1 className="wide text-[30px] font-semibold leading-tight">{title}</h1>
-        {description ? <p className="mt-1 max-w-[68ch] text-[17px] text-ink-2">{description}</p> : null}
+        <h1 className="condensed text-[34px] font-bold leading-[1.06] sm:text-[44px]">{title}</h1>
+        {description ? <p className="mt-2 max-w-[64ch] text-[17px] text-ink-2">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

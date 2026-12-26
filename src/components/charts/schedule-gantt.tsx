@@ -158,7 +158,7 @@ export function ScheduleGantt({
                       }
                     : { x: sx(Math.max(b.startMin, fromMin)) + 4 })}
                   y={top - 7}
-                  className="fill-ink-3 text-[12.5px]"
+                  className="fill-ink-3 text-[13.5px]"
                 >
                   {b.label} ₹{(b.ratePaise / 100).toFixed(2)}
                 </text>
@@ -178,7 +178,7 @@ export function ScheduleGantt({
             <text
               x={sx(d.fromMin) + 3}
               y={top + rows.length * rowH - 4}
-              className="fill-ink-2 text-[12.5px] font-semibold"
+              className="fill-ink-2 text-[13.5px] font-semibold"
             >
               {d.reason}
             </text>
@@ -198,7 +198,7 @@ export function ScheduleGantt({
               x={sx(t)}
               y={height - 6}
               textAnchor="middle"
-              className="num fill-ink-3 text-[12.5px]"
+              className="num fill-ink-3 text-[13.5px]"
             >
               {hhmm(t)}
             </text>
@@ -223,7 +223,7 @@ export function ScheduleGantt({
                 {r.label}
               </text>
               {r.sublabel ? (
-                <text x={4} y={y + 35} className="num fill-ink-3 text-[12.5px]">
+                <text x={4} y={y + 35} className="num fill-ink-3 text-[13.5px]">
                   {r.sublabel}
                 </text>
               ) : null}
@@ -310,7 +310,7 @@ export function ScheduleGantt({
               x={sx(deadlineMin) - 3}
               y={top + 10}
               textAnchor="end"
-              className="fill-red text-[12.5px] font-semibold"
+              className="fill-red text-[13.5px] font-semibold"
             >
               Deadline {hhmm(deadlineMin)}
             </text>

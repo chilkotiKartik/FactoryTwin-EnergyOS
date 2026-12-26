@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { sendTestAlertAction, setWebhookAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/field";
 
 export function WebhookForm({ current, canEdit }: { current: string | null; canEdit: boolean }) {
@@ -13,7 +14,7 @@ export function WebhookForm({ current, canEdit }: { current: string | null; canE
   const [secret, setSecret] = useState<string | null>(null);
   if (!canEdit) return <p className="text-ink-3">{current ? `Alerts are sent to ${new URL(current).host}.` : "No alert webhook is configured."}</p>;
   return (
-    <form
+    <Form
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
@@ -58,6 +59,6 @@ export function WebhookForm({ current, canEdit }: { current: string | null; canE
           <code className="break-all font-mono">{secret}</code>
         </div>
       ) : null}
-    </form>
+    </Form>
   );
 }

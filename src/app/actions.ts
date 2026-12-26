@@ -6,9 +6,9 @@ import { redirect } from "next/navigation";
 import { eq, lt } from "drizzle-orm";
 import { getDb, type DB } from "@/db/client";
 import { anomalies, meters, sessions, users } from "@/db/schema";
-import { isIsoDate } from "@/domain/time";
+import { isIsoDate, localToUtc } from "@/domain/time";
 import { AppError, toActionError, type ActionResult } from "@/server/errors";
-import { requirePerm, type Actor } from "@/server/context";
+import { requirePerm, resolveActor, type Actor } from "@/server/context";
 import { currentActor, currentSessionId, endSession, setActiveFactory, startSession } from "@/server/auth/session-next";
 import { addMember, changeOwnPassword, changeRole, removeMember, resetPassword, setDisabled, signOutEverywhere } from "@/server/services/team";
 import { sendTestAlert, setAlertWebhook } from "@/server/services/alerts";
@@ -25,9 +25,16 @@ import { recordSimulatedOutcome } from "@/server/services/execution";
 import { createVerificationReport } from "@/server/services/verification";
 import { resetScenario } from "@/server/services/demo";
 import { updateSettings } from "@/server/services/settings";
+import { saveActualBill, saveBillConfig } from "@/server/services/bills";
+import { applyGridFactor, saveCarbonSettings } from "@/server/services/carbon";
+import { deleteChargeMix, saveChargeMix, saveChargeSettings } from "@/server/services/charges";
+import { recordLiningCheck, retireLining, startLining } from "@/server/services/linings";
+import { acceptHandover, deleteDelay, recordDelay, signHandover } from "@/server/services/shifts";
+import { addAdjustment, createStudy, issueStudy, removeAdjustment, simulateTrial } from "@/server/services/studies";
 import { registerSandbox, registrationEnabled } from "@/server/services/registration";
 
 import { DAY_COOKIE } from "@/lib/constants";
+import { livePath } from "@/lib/live-path";
 
 async function withActor<T>(fn: (db: DB, actor: Actor) => Promise<T>, opts: { allowPendingPassword?: boolean } = {}): Promise<ActionResult<T>> {
   try {
@@ -83,7 +90,13 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   await db.delete(sessions).where(lt(sessions.expiresAt, Date.now()));
   await startSession(user.id);
   await audit(db, null, "auth.login", "user", user.id, { email }, null);
-  redirect(user.mustChangePassword ? "/account?first=1" : "/dashboard");
+  redirect(user.mustChangePassword ? "/account?first=1" : livePath(form.get("next")) ?? (await landing(db, user.id)));
+}
+
+/** People on the shop floor start at the running shift. */
+async function landing(db: DB, userId: string) {
+  const role = await resolveActor(db, userId).then((a) => a.role, () => null);
+  return role === "OPERATOR" || role === "MOULDER" ? "/live" : "/dashboard";
 }
 
 export async function logoutAction() {
@@ -295,6 +308,72 @@ export async function sendTestAlertAction() {
     const r = await sendTestAlert(db, a);
     return { delivered: Boolean(r?.deliveredAt), error: r?.deliveryError ?? null };
   });
+}
+
+// --- Plant modules --------------------------------------------------------------
+
+export async function saveBillConfigAction(input: unknown, revision: number) {
+  return withActor((db, a) => saveBillConfig(db, a, input, revision));
+}
+export async function saveActualBillAction(input: unknown) {
+  return withActor((db, a) => saveActualBill(db, a, input));
+}
+export async function saveChargeSettingsAction(input: unknown, revision: number) {
+  return withActor((db, a) => saveChargeSettings(db, a, input, revision));
+}
+export async function saveChargeMixAction(input: unknown) {
+  return withActor((db, a) => saveChargeMix(db, a, input));
+}
+export async function deleteChargeMixAction(id: string) {
+  return withActor((db, a) => deleteChargeMix(db, a, id));
+}
+export async function startLiningAction(input: unknown) {
+  return withActor((db, a) => startLining(db, a, input));
+}
+export async function recordLiningCheckAction(input: unknown) {
+  return withActor((db, a) => recordLiningCheck(db, a, input));
+}
+export async function retireLiningAction(input: unknown) {
+  return withActor((db, a) => retireLining(db, a, input));
+}
+export async function recordDelayAction(input: { heatId: string | null; code: string; phase: string; startAt: number | string; minutes: number; note: string }) {
+  // A time typed by a person is factory-local; one taken from the log is already an instant.
+  return withActor((db, a) => {
+    const t = input.startAt;
+    const local = typeof t === "string" ? /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(t) : null;
+    const startAt = typeof t === "number" ? t : local && isIsoDate(local[1]) ? localToUtc(local[1], Number(local[2]) * 60 + Number(local[3]), a.factory.timeZone) : 0;
+    return recordDelay(db, a, { ...input, startAt });
+  });
+}
+export async function deleteDelayAction(id: string) {
+  return withActor((db, a) => deleteDelay(db, a, id));
+}
+export async function signHandoverAction(input: unknown) {
+  return withActor((db, a) => signHandover(db, a, input));
+}
+export async function acceptHandoverAction(id: string, question: string) {
+  return withActor((db, a) => acceptHandover(db, a, id, question));
+}
+export async function createStudyAction(input: unknown) {
+  return withActor((db, a) => createStudy(db, a, input));
+}
+export async function addAdjustmentAction(input: unknown) {
+  return withActor((db, a) => addAdjustment(db, a, input));
+}
+export async function removeAdjustmentAction(id: string) {
+  return withActor((db, a) => removeAdjustment(db, a, id));
+}
+export async function issueStudyAction(id: string) {
+  return withActor((db, a) => issueStudy(db, a, id));
+}
+export async function simulateTrialAction() {
+  return withActor((db, a) => simulateTrial(db, a));
+}
+export async function saveCarbonSettingsAction(input: unknown, revision: number) {
+  return withActor((db, a) => saveCarbonSettings(db, a, input, revision));
+}
+export async function applyGridFactorAction(fy: string) {
+  return withActor((db, a) => applyGridFactor(db, a, fy));
 }
 
 // --- Audit --------------------------------------------------------------------

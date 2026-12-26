@@ -13,6 +13,7 @@ export const IDS = {
   supervisorA: "usr_supervisor_a",
   operatorA: "usr_operator_a",
   analystA: "usr_analyst_a",
+  moulderA: "usr_moulder_a",
   ownerB: "usr_owner_b",
 };
 

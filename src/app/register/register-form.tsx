@@ -1,12 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { registerAction } from "@/app/actions";
+import { phoneBox } from "@/components/live/use-live";
 import { Field, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit";
+import { forgetDay } from "@/lib/live-store";
 
 export function RegisterForm() {
   const [state, action] = useActionState(registerAction, null);
+  useEffect(() => forgetDay(phoneBox), []);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   return (
     <form action={action} className="mt-5 flex flex-col gap-4" noValidate>

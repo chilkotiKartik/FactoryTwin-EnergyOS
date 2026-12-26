@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changePasswordAction, signOutEverywhereAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Field, Input } from "@/components/ui/field";
 
 export function PasswordForm({ first }: { first: boolean }) {
@@ -12,7 +13,7 @@ export function PasswordForm({ first }: { first: boolean }) {
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   return (
-    <form
+    <Form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -42,7 +43,7 @@ export function PasswordForm({ first }: { first: boolean }) {
       <Button type="submit" disabled={pending}>
         {pending ? "Saving…" : "Change password"}
       </Button>
-    </form>
+    </Form>
   );
 }
 

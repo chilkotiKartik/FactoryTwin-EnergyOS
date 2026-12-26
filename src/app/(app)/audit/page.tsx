@@ -6,7 +6,7 @@ import { can } from "@/server/permissions";
 import { listAudit } from "@/server/services/audit-log";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel, PanelBody } from "@/components/ui/panel";
-import { Table, Td, Th } from "@/components/ui/table";
+import { auditSentence } from "@/lib/audit-words";
 import { Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { localTime } from "@/lib/format";
@@ -39,7 +39,7 @@ export default async function AuditPage(props: PageProps<"/audit">) {
       <PageHeader
         title="Audit log"
         crumbs={[{ label: actor.factory.name }, { label: "Audit log" }]}
-        description="Append-only record of sign-ins, data changes, imports, analyses, optimiser runs, decisions, outcomes and exports for this factory. Each event is sealed into a hash chain, so a changed or deleted entry is detected."
+        description="Who did what, and when. Nothing here can be changed or deleted without it showing."
         actions={<VerifyChain />}
       />
       <form method="get" className="mb-3 flex flex-wrap items-end gap-2">
@@ -61,42 +61,35 @@ export default async function AuditPage(props: PageProps<"/audit">) {
         ) : null}
       </form>
       <Panel>
-        <Table>
-          <thead>
-            <tr>
-              <Th>Time</Th>
-              <Th>Actor</Th>
-              <Th>Action</Th>
-              <Th>Entity</Th>
-              <Th>Details</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {res.rows.map((e) => (
-              <tr key={e.id} className="align-top">
-                <Td className="num text-ink-2">{localTime(e.createdAt, tz, true)}</Td>
-                <Td>{e.actorName ?? "system"}</Td>
-                <Td className="font-medium">{e.action}</Td>
-                <Td className="text-ink-2">
-                  {e.entity}
-                  {e.entityId ? (
-                    <Link href={`/audit?entity=${encodeURIComponent(e.entityId)}`} className="ml-1 font-mono text-[13px] text-blue hover:underline">
-                      {e.entityId.slice(0, 14)}
-                    </Link>
-                  ) : null}
-                </Td>
-                <Td className="max-w-[520px] whitespace-normal break-words font-mono text-[13px] text-ink-3">{JSON.stringify(e.details).slice(0, 400)}</Td>
-              </tr>
-            ))}
-            {res.rows.length === 0 ? (
-              <tr>
-                <Td colSpan={5} className="text-ink-3">
-                  No events match.
-                </Td>
-              </tr>
-            ) : null}
-          </tbody>
-        </Table>
+        <ol>
+          {res.rows.map((e) => (
+            <li key={e.id} className="grid gap-x-6 border-b border-line py-2 sm:grid-cols-[190px_minmax(0,1fr)]">
+              <span className="pt-1.5 text-ink-2">{localTime(e.createdAt, tz, true)}</span>
+              <details className="min-w-0">
+                <summary className="flex min-h-9 cursor-pointer flex-wrap items-baseline justify-between gap-x-4 pt-1.5">
+                  <span className="font-semibold">{auditSentence(e.actorName, e.action)}</span>
+                  <span className="text-[15px] underline underline-offset-4">Show record</span>
+                </summary>
+                <dl className="mb-2 mt-2 grid gap-x-4 gap-y-1 text-[15px] sm:grid-cols-[90px_minmax(0,1fr)]">
+                  <dt className="text-ink-2">Action</dt>
+                  <dd>{e.action}</dd>
+                  <dt className="text-ink-2">About</dt>
+                  <dd className="break-words">
+                    {e.entity}{" "}
+                    {e.entityId ? (
+                      <Link href={`/audit?entity=${encodeURIComponent(e.entityId)}`} className="break-all underline underline-offset-4">
+                        {e.entityId}
+                      </Link>
+                    ) : null}
+                  </dd>
+                  <dt className="text-ink-2">Details</dt>
+                  <dd className="break-words font-mono text-[14px]">{JSON.stringify(e.details).slice(0, 400)}</dd>
+                </dl>
+              </details>
+            </li>
+          ))}
+          {res.rows.length === 0 ? <li className="py-4 text-ink-2">No events match.</li> : null}
+        </ol>
         <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[14.5px]">
           <span className="text-ink-3">
             {res.total} events · page {page} of {pages}

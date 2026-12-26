@@ -5,11 +5,13 @@ import { registrationEnabled } from "@/server/services/registration";
 import { AuthLayout } from "@/components/public/auth-layout";
 import { LoginForm } from "./login-form";
 import { logoutAction } from "@/app/actions";
+import { livePath } from "@/lib/live-path";
 import { ROLE_LABEL } from "@/server/permissions";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const next = livePath((await searchParams).next) ?? undefined;
   const actor = await currentActor();
   if (actor) {
     // Say who is signed in instead of silently bouncing to the dashboard, so switching roles is obvious.
@@ -38,6 +40,7 @@ export default async function LoginPage() {
     <AuthLayout>
       <h1 className="wide text-[30px] font-semibold leading-tight">Sign in</h1>
       <LoginForm
+        next={next}
         demo={
           showDemo
             ? {
@@ -47,6 +50,7 @@ export default async function LoginPage() {
                   { email: "owner@foundry-a.test", name: "Owner", role: "Owner", can: "Everything, two factories" },
                   { email: "analyst@foundry-a.test", name: "Analyst", role: "Analyst", can: "Analyses, can't approve" },
                   { email: "operator@foundry-a.test", name: "Operator", role: "Operator", can: "Logs heats" },
+                  { email: "moulding@foundry-a.test", name: "Moulding", role: "Moulding", can: "Marks moulds ready or late" },
                   { email: "owner@foundry-b.test", name: "Foundry B owner", role: "Other tenant", can: "Foundry B only: proves tenant isolation" },
                 ],
               }

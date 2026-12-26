@@ -74,7 +74,36 @@
   --poster-sky: #bfe0ea;
 }
 
+/*
+ * Inside the portal: painted-machine green, crane yellow and white sheets.
+ * Sections are ruled off like a drawing or a log sheet, not boxed.
+ * Pen blue marks what is selected. Orange-red is only for waiting metal and problems.
+ */
+.portal {
+  --canvas: #fbfcfa;
+  --surface: #fbfcfa;
+  --surface-solid: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #edf2ef;
+  --hover: #e0e9e4;
+  --line: #ccd6d2;
+  --line-strong: #7b8b88;
+  --ink: #18242a;
+  --ink-2: #3f5057;
+  --ink-3: #56676d;
+  --accent: #1f544b;
+  --accent-strong: #153c36;
+  --focus: #1c62a8;
+  --steel: #1c463f;
+  --steel-2: #2a5a52;
+  --steel-line: #4c766e;
+  --steel-ink-2: #c3d6d0;
+  --hole: #fbfcfa;
+}
+
 @theme inline {
+  --color-crane: #e9bd3a;
+  --color-pen: #1c62a8;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-solid: var(--surface-solid);
@@ -156,6 +185,34 @@ h3 {
 }
 
 /* Wide letters, like the plates on plant equipment. For page headings and lead figures only. */
+.condensed {
+  font-stretch: 78%;
+}
+
+/* A section of a portal page: a rule and a heading. No box. */
+.portal .panel {
+  background: none;
+  border-radius: 0;
+  border-top: 2px solid var(--ink);
+}
+.portal .panel > header,
+.portal .panel > .panel-body {
+  padding-inline: 0;
+}
+.portal .panel > header {
+  padding-top: 0.625rem;
+}
+.portal .panel :is(th, td):first-child {
+  padding-left: 0;
+}
+.portal .panel :is(th, td):last-child {
+  padding-right: 0;
+}
+.portal .panel thead th {
+  color: var(--ink-2);
+  border-bottom-color: var(--ink);
+}
+
 .wide {
   font-stretch: 118%;
 }
@@ -284,4 +341,28 @@ h3 {
     padding: 0 !important;
     max-width: none !important;
   }
+}
+
+/* The heat register: one ruled line per heat. */
+.register :is(th, td) {
+  padding: 0.35rem 1.1rem 0.35rem 0;
+  text-align: left;
+  vertical-align: middle;
+}
+.register thead th {
+  padding-block: 0.5rem 0.3rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+.register tbody tr {
+  border-bottom: 1px solid var(--line-strong);
+}
+.register tbody tr:hover {
+  background: var(--hover);
+}
+.register .r {
+  text-align: right;
 }

@@ -40,7 +40,7 @@ export function HeatTable({ heats, timeZone, showDay, label }: { heats: HeatRow[
                 {showDay ? <td className={cn(td, "text-left")}>{dayShort(h.dayDate)}</td> : null}
                 {metal ? <td className={cn(td, "text-left", wide)}>{h.grade || "—"}</td> : null}
                 <td className={cn(td, showDay && wide)}>{localTime(h.startAt, timeZone)}</td>
-                <td className={cn(td, wide)}>{localTime(h.meltEndAt, timeZone)}</td>
+                <td className={cn(td, wide)}>{localTime(h.readyAt, timeZone)}</td>
                 <td className={cn(td, wide)}>{h.tapAt === null ? "Not yet" : localTime(h.tapAt, timeZone)}</td>
                 <td className={cn(td, over && "text-amber")}>{h.holdingMinutes === null ? "—" : `${fmt(h.holdingMinutes, 0)} min`}</td>
                 <td className={cn(td, wide)}>{h.meterKwh === null ? "—" : `${fmt(h.meterKwh, 0)} kWh`}</td>

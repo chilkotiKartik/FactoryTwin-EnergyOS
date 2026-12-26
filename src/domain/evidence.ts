@@ -71,7 +71,13 @@ export const SOURCES: SourceRef[] = [
     id: "cea-co2",
     title: "Central Electricity Authority, CO2 Baseline Database for the Indian Power Sector, User Guide v20.0",
     url: "https://cea.nic.in/wp-content/uploads/2021/03/User_Guide_Version_20.0.pdf",
-    note: "Weighted average grid emission factor 0.727 kgCO2/kWh for FY 2023-24 as cited in the deck. A newer version (v22.0) exists; check and update the factor in Settings before relying on it.",
+    note: "Weighted average grid emission factor 0.727 kgCO2/kWh for FY 2023-24 as cited in the deck. v22.0 is newer and is used in the melting carbon report.",
+  },
+  {
+    id: "cea-co2-v22",
+    title: "Central Electricity Authority, CO2 Baseline Database, User Guide v22.0 (August 2026)",
+    url: "https://cea.nic.in/wp-content/uploads/baseline/2026/09/User_Guide__Version_22.0.pdf",
+    note: "Weighted average grid factor 0.710 kgCO2/kWh for FY 2024-25 and 0.675 for FY 2025-26.",
   },
   {
     id: "pme",

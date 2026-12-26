@@ -14,6 +14,8 @@ Self-service sign-up (`/register`) is on unless `ALLOW_REGISTRATION="false"`. On
 
 For persistence, create a hosted libSQL database (for example Turso), run `pnpm db:setup` against it once, and set `DATABASE_URL="libsql://…"` and `DATABASE_AUTH_TOKEN` in the Vercel project. No code change is needed.
 
+`vercel.json` runs the server in Mumbai (`bom1`), near the foundries. Every page asks the database several times, so create the hosted database in the same region, or change `regions` to match it.
+
 ## Single server
 
 ```bash
@@ -40,6 +42,13 @@ docker run -d -p 3000:3000 -v energyos:/data energyos
 ```
 
 Background analysis after meter ingest runs inside the server process, so run a single instance (or move the job to a shared queue first).
+
+## Phones on the shop floor (live shift)
+
+- Serve the app over HTTPS. Browsers only let a page open again without signal on HTTPS (or `localhost`). Without it, a phone still keeps unsent taps while the page stays open.
+- Use one permanent database for all phones: the SQLite file on a single server, or a hosted libSQL database. The public Vercel demo has no shared database, so `/live` offers only the practice shift there.
+- Give each person their own sign-in: Operator for the furnace, Moulding for the mould line, Supervisor for decisions. Open the page once with signal before relying on it without.
+- Set each phone's clock to automatic. Taps keep the time they were made.
 
 ## Operations
 

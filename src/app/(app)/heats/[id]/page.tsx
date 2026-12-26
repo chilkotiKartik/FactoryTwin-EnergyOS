@@ -39,6 +39,9 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
   const [detail, trace, furnace] = await Promise.all([heatAnalysisDetail(db, actor, id), dayTrace(db, actor, h.dayDate), requireFurnace(db, actor.factory.id)]);
   const a = detail?.analysis ?? null;
   const dayStart = localDayStart(h.dayDate, tz);
+  const readyMin = trace.heats.find((x) => x.id === h.id)?.meltEndMin ?? null;
+  const readyAt = readyMin === null ? null : dayStart + readyMin * 60000;
+  const waited = readyAt !== null && h.tapAt !== null ? Math.round((h.tapAt - readyAt) / 60000) : null;
   const toMin = (ts: number) => Math.round((ts - dayStart) / 60000);
   const fromMin = Math.max(0, toMin(h.startAt) - 25);
   const toMinV = Math.min(1440, toMin(h.tapAt ?? h.startAt) + 25);
@@ -49,7 +52,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
 
   const events = [
     { t: h.startAt, label: "Melt started (heat log)", tone: "ink" },
-    { t: a?.metalReadyAt ?? h.meltEndAt, label: a?.metalReadyAt ? "Metal ready: full power ended (meter)" : "Metal ready (heat log)", tone: "ink" },
+    { t: readyAt, label: a?.metalReadyAt || readyAt !== h.meltEndAt ? "Metal ready: full power ended (meter)" : "Metal ready (heat log)", tone: "ink" },
     { t: h.mouldReadyAt, label: h.mouldSet ? `Mould set ${h.mouldSet} ready (heat log)` : "Mould ready (heat log)", tone: "teal" },
     { t: h.tapAt, label: "Tapped (heat log)", tone: "ink" },
   ]
@@ -59,7 +62,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
   return (
     <>
       <PageHeader
-        title={heatName(h.heatNo)}
+        title={waited !== null && waited >= 10 ? `${heatName(h.heatNo)} waited ${waited} minutes in the furnace` : heatName(h.heatNo)}
         crumbs={[{ label: "Heat log", href: "/heats" }, { label: h.dayDate, href: `/heats?day=${h.dayDate}` }, { label: h.heatNo }]}
         description={
           <span className="flex flex-wrap items-center gap-2">
@@ -94,16 +97,16 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
       <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_340px]">
         <Panel>
           <PanelHeader title="Expected vs actual" subtitle="Expected = model prediction for this charge and start condition, with holding set to zero." />
-          <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
             {[
               ["Actual", fmt(kwh, 1), "kWh", h.meterKwh !== null ? "Σ meter readings, start → tap" : "Manual entry"],
               ["Expected", fmt(a?.expectedKwh ?? h.expectedKwh, 1), "kWh", model ? `${model.kind === "OLS" ? "Robust least-squares fit" : "Physics prior"} · ${model.version}` : "—"],
               ["Variance", a?.varianceKwh != null ? `${a.varianceKwh >= 0 ? "+" : "−"}${fmt(Math.abs(a.varianceKwh), 1)}` : "—", "kWh", pct(a?.variancePct)],
               ["kWh per tonne", kwh !== null && h.pouredKg ? fmt(kwh / (h.pouredKg / 1000), 1) : "—", "kWh/t", `${fmt(h.pouredKg)} kg poured`],
             ].map(([k, v, u, s]) => (
-              <div key={k} className="bg-surface px-4 py-3">
+              <div key={k}>
                 <p className="text-[13.5px] text-ink-3">{k}</p>
-                <p className={cn("num mt-1 text-[24px] font-semibold leading-none", k === "Variance" && anomaly?.severity ? "text-amber" : "")}>
+                <p className={cn("condensed mt-1 text-[36px] font-bold leading-none", k === "Variance" && anomaly?.severity ? "text-amber" : "")}>
                   {v} <span className="text-[13.5px] font-normal text-ink-3">{u}</span>
                 </p>
                 <p className="mt-1 text-[13.5px] text-ink-3">{s}</p>
@@ -163,7 +166,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
           <PanelBody className="flex flex-col gap-3">
             {a?.findings.length ? (
               a.findings.map((f, i) => (
-                <div key={i} className="rounded-md border border-line p-3">
+                <div key={i} className="border-b border-line pb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={LEVEL[f.level].tone} title={LEVEL[f.level].help}>
                       {LEVEL[f.level].text}
@@ -178,7 +181,7 @@ export default async function HeatPage(props: PageProps<"/heats/[id]">) {
               <p className="text-[14.5px] text-ink-3">No findings: the heat used what the model expected, within tolerance.</p>
             )}
             {a?.suggestedInvestigation.length ? (
-              <div className="rounded-md bg-amber-soft/60 p-3">
+              <div className="border-l-[3px] border-amber pl-4">
                 <p className="text-[13.5px] font-semibold text-amber">Suggested investigation</p>
                 <ul className="mt-1 list-disc pl-5 text-[14.5px] text-ink">
                   {a.suggestedInvestigation.map((s) => (

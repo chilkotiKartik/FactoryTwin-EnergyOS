@@ -10,6 +10,7 @@ import type { z } from "zod";
 import { createHeatAction, updateHeatAction } from "@/app/actions";
 import { heatInputSchema } from "@/lib/schemas/heat";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Field, Input, Textarea } from "@/components/ui/field";
 
 type FormIn = z.input<typeof heatInputSchema>;
@@ -70,7 +71,7 @@ export function HeatForm({ defaults, capacityKg, heatId, revision, onDone }: { d
   const err = (k: keyof FormIn) => errors[k]?.message as string | undefined;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+    <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Heat number *" htmlFor="heatNo" error={err("heatNo")}>
           <Input id="heatNo" className="h-11 text-base" autoFocus={!heatId} aria-invalid={Boolean(errors.heatNo)} {...register("heatNo")} />
@@ -120,6 +121,6 @@ export function HeatForm({ defaults, capacityKg, heatId, revision, onDone }: { d
           {heatId ? "Save changes" : "Log heat"}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

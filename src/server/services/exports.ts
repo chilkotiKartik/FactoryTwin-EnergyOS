@@ -8,9 +8,11 @@ import { audit } from "../audit";
 import { validation } from "../errors";
 import { loadTariffVersions } from "./common";
 import { rateAt } from "@/domain/tariff";
+import { DELAY_CODES, DELAY_GROUPS, DELAY_PHASES, type DelayCode } from "@/domain/delays";
 import { toCsv } from "@/lib/csv";
+import { listDelays } from "./shifts";
 
-export const EXPORT_KINDS = ["heats", "readings", "anomalies", "recommendations", "audit"] as const;
+export const EXPORT_KINDS = ["heats", "readings", "anomalies", "recommendations", "delays", "audit"] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 const MAX_EXPORT_DAYS = 31;
 const MAX_EXPORT_ROWS = 60_000;
@@ -97,6 +99,14 @@ export async function buildExport(db: DB, actor: Actor, kind: string, fromDay: s
       const a = ap.find((x) => x.a.recommendationId === r.id);
       const d = (r.predicted as { delta?: { kwh?: number; costPaise?: number } }).delta;
       return [plan.planDate, r.version, r.status, r.summary, d?.kwh, d?.costPaise !== undefined ? d.costPaise / 100 : null, r.inputHash, t(r.createdAt), a?.a.decision, a?.name, a?.a.actorRole, a ? t(a.a.decidedAt) : "", a?.a.reason];
+    });
+  } else if (kind === "delays") {
+    const rs = await listDelays(db, actor, fromDay, toDay);
+    meta.Calculation = `Holding energy = ${f.holdingKw} kW × minutes, only while liquid metal waited. Cost uses the tariff in force.`;
+    header = ["day", "shift", "start", "minutes", "reason", "group", "furnace_was", "heat_no", "holding_kwh", "holding_cost_inr", "note", "recorded_by", "provenance"];
+    rows = rs.map(({ d, heatNo, by }) => {
+      const c = DELAY_CODES[d.code as DelayCode];
+      return [d.dayDate, d.shift, t(d.startAt), d.minutes, c.label, DELAY_GROUPS[c.group], DELAY_PHASES[d.phase], heatNo, d.kwh, d.costPaise / 100, d.note, by, d.provenance];
     });
   } else {
     requirePerm(actor, "audit.view");

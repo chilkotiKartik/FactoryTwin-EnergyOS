@@ -210,7 +210,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
                 <text
                   {...(padL + innerW - sx(Math.max(b.startMin, x0)) < 170 ? { x: sx(Math.min(b.endMin, x1)) - 4, textAnchor: "end" as const } : { x: sx(Math.max(b.startMin, x0)) + 4 })}
                   y={plotTop - 6}
-                  className="fill-ink-3 text-[12.5px]"
+                  className="fill-ink-3 text-[13.5px]"
                 >
                   {b.label} · ₹{(b.ratePaise / 100).toFixed(2)}
                 </text>
@@ -227,7 +227,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
           {heatGaps.map((g) => (
             <g key={`gap-${g.a}`}>
               <rect x={sx(g.a)} y={plotTop} width={sx(g.b) - sx(g.a)} height={plotH} fill={`url(#gap-${pid})`} opacity={0.5} />
-              <text x={sx(g.a) + 3} y={plotTop + 12} className="fill-ink-2 text-[12.5px] font-semibold">
+              <text x={sx(g.a) + 3} y={plotTop + 12} className="fill-ink-2 text-[13.5px] font-semibold">
                 No data
               </text>
             </g>
@@ -237,12 +237,12 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
         {kwTicks.map((k) => (
           <g key={k}>
             <line x1={padL} x2={width - padR} y1={sy(k)} y2={sy(k)} stroke="var(--line)" strokeDasharray={k === 0 ? undefined : "2 3"} />
-            <text x={padL - 6} y={sy(k) + 3.5} textAnchor="end" className="num fill-ink-3 text-[12.5px]">
+            <text x={padL - 6} y={sy(k) + 3.5} textAnchor="end" className="num fill-ink-3 text-[13.5px]">
               {k}
             </text>
           </g>
         ))}
-        <text x={4} y={plotTop - 6} className="fill-ink-3 text-[12.5px]">
+        <text x={4} y={plotTop - 6} className="fill-ink-3 text-[13.5px]">
           kW
         </text>
 
@@ -273,7 +273,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
                   {xb > xm ? <rect x={xm} y={laneY} width={Math.max(1, xb - xm - 1)} height={laneH - 8} rx={2} fill={`url(#hold-${pid})`} /> : null}
                   {h.flagged ? <rect x={xa - 1.5} y={laneY - 1.5} width={xb - xa + 2} height={laneH - 5} rx={3} fill="none" stroke="var(--amber-mark)" strokeWidth={1.5} /> : null}
                   {label ? (
-                    <text x={xa + 3} y={laneY + laneH + 4} className={`num text-[12.5px] ${h.flagged ? "fill-amber font-semibold" : "fill-ink-3"}`}>
+                    <text x={xa + 3} y={laneY + laneH + 4} className={`num text-[13.5px] ${h.flagged ? "fill-amber font-semibold" : "fill-ink-3"}`}>
                       {h.heatNo}
                     </text>
                   ) : null}
@@ -303,7 +303,7 @@ export function EnergyTimeline({ points, heats, tariffBands, fromMin, toMin, hig
         </g>
 
         {ticks.map((t) => (
-          <text key={t} x={Math.min(sx(t), width - 18)} y={height - 4} textAnchor="middle" className="num fill-ink-3 text-[12.5px]">
+          <text key={t} x={Math.min(sx(t), width - 18)} y={height - 4} textAnchor="middle" className="num fill-ink-3 text-[13.5px]">
             {hhmm(t)}
           </text>
         ))}

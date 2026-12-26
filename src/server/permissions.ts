@@ -4,6 +4,7 @@ import { forbidden } from "./errors";
 export const PERMISSIONS = [
   "view",
   "heat.write",
+  "mould.write",
   "meter.import",
   "analysis.run",
   "tariff.write",
@@ -17,13 +18,15 @@ export const PERMISSIONS = [
   "factory.configure",
   "demo.reset",
   "team.manage",
+  "lining.manage",
+  "savings.issue",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 const ALL = new Set<Permission>(PERMISSIONS);
 
 /**
- * Role matrix. Operators log heats. Analysts prepare analysis, tariffs, plans and
+ * Role matrix. Operators log heats. The moulding team marks moulds ready or late. Analysts prepare analysis, tariffs, plans and
  * runs but cannot approve. Supervisors decide. Owners can do everything.
  */
 export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
@@ -31,6 +34,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   SUPERVISOR: new Set<Permission>([
     "view",
     "heat.write",
+    "mould.write",
     "meter.import",
     "analysis.run",
     "plan.write",
@@ -41,6 +45,8 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "export",
     "audit.view",
     "demo.reset",
+    "lining.manage",
+    "savings.issue",
   ]),
   ANALYST: new Set<Permission>([
     "view",
@@ -54,6 +60,7 @@ export const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "audit.view",
   ]),
   OPERATOR: new Set<Permission>(["view", "heat.write"]),
+  MOULDER: new Set<Permission>(["view", "mould.write"]),
 };
 
 export function can(role: Role, perm: Permission): boolean {
@@ -69,4 +76,5 @@ export const ROLE_LABEL: Record<Role, string> = {
   SUPERVISOR: "Supervisor",
   OPERATOR: "Operator",
   ANALYST: "Analyst",
+  MOULDER: "Moulding",
 };

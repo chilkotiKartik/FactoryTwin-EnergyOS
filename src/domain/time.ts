@@ -6,6 +6,7 @@
 
 export const MINUTE_MS = 60_000;
 export const DAY_MINUTES = 1440;
+const DAY_MS = DAY_MINUTES * MINUTE_MS;
 
 const partsFormatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -49,10 +50,24 @@ export function localParts(ts: number, timeZone: string): LocalParts {
   };
 }
 
+/**
+ * The zone's offset, remembered for the quarter hour it was asked about. Clocks only change on a
+ * quarter hour, and the calendar lookup is slow when a month of readings asks one by one.
+ */
+const lastOffset = new Map<string, { quarter: number; offset: number }>();
+function offsetNear(ts: number, timeZone: string): number {
+  const quarter = Math.floor(ts / (15 * MINUTE_MS));
+  const last = lastOffset.get(timeZone);
+  if (last?.quarter === quarter) return last.offset;
+  const offset = zoneOffsetMs(ts, timeZone);
+  lastOffset.set(timeZone, { quarter, offset });
+  return offset;
+}
+
 /** Local minute of day (0..1439) for a UTC timestamp. */
 export function localMinuteOfDay(ts: number, timeZone: string): number {
-  const p = localParts(ts, timeZone);
-  return p.hour * 60 + p.minute;
+  const local = ts + offsetNear(ts, timeZone);
+  return Math.floor((((local % DAY_MS) + DAY_MS) % DAY_MS) / MINUTE_MS);
 }
 
 /** Local calendar date (YYYY-MM-DD) for a UTC timestamp. */

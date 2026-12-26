@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   // migrations are read at runtime by the optional demo bootstrap (instrumentation.ts).
   outputFileTracingIncludes: { "/**": ["./data/seed.db", "./data/session.key", "./drizzle/**/*"] },
   experimental: {
+    // Clicking a link while it is still being fetched ahead can leave part of the page blank
+    // (vercel/next.js issue 102906). Remove once a release fixes it.
+    optimisticRouting: false,
     serverActions: { bodySizeLimit: "3mb" },
     // The build cache does not see Tailwind's source scan, so a warm cache can ship
     // stale CSS (new utility classes missing). Build cold; it costs a few seconds.

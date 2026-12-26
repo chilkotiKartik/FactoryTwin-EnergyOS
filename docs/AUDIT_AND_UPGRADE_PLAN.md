@@ -135,6 +135,8 @@ Fix: move both checks inside the transaction (SQLite serialises writers, so `BEG
 
 ## 5. Product and domain upgrades (the big wins)
 
+> Built since this plan was written: the electricity bill with demand and power factor, late-mould stress test, multi-day savings proof with uncertainty and signed results, charge mix, lining campaigns, delay reasons and shift handover. Still open: minimising demand inside the optimiser, re-planning during a shift, tap temperature, notifications.
+
 ### 5.1 Real-plant connectivity — the first step to a pilot
 
 - **Meter gateway adapters:** Modbus TCP/RTU poller (Schneider PM5xxx / EM6400, Secure Elite), MQTT subscriber, and an OPC UA client. Ship as a small edge service that buffers offline and pushes to `/api/ingest`.

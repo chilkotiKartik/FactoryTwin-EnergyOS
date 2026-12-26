@@ -35,11 +35,12 @@ function segments(v: TariffVersion) {
 
 function DayStrip({ v }: { v: TariffVersion }) {
   const segs = segments(v);
+  const top = Math.max(1, ...segs.map((x) => x.rate));
   return (
     <div>
-      <div className="flex h-9 overflow-hidden rounded-md border border-line" role="img" aria-label={`Rates over the day: ${segs.map((x) => `${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}`).join(", ")}`}>
+      <div className="flex h-36 items-end border-b-2 border-ink" role="img" aria-label={`Rates over the day: ${segs.map((x) => `${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}`).join(", ")}`}>
         {segs.map((x, i) => (
-          <div key={i} className="num flex items-center justify-center border-r border-surface text-[13px] font-medium text-ink-2 last:border-r-0" style={{ width: `${((x.e - x.s) / 1440) * 100}%`, background: FILL[x.kind] }} title={`${x.label} ${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}/kWh`}>
+          <div key={i} className="condensed border-t-[3px] border-ink pt-1.5 text-center text-[22px] font-bold leading-none" style={{ width: `${((x.e - x.s) / 1440) * 100}%`, height: `${(100 * x.rate) / top}%`, background: FILL[x.kind] }} title={`${x.label} ${hhmm(x.s)}–${hhmm(x.e)} ₹${(x.rate / 100).toFixed(2)}/kWh`}>
             {x.e - x.s >= 120 ? `₹${(x.rate / 100).toFixed(2)}` : ""}
           </div>
         ))}
@@ -67,9 +68,9 @@ export default async function TariffsPage() {
       <PageHeader
         title="Tariffs"
         crumbs={[{ label: actor.factory.name }, { label: "Tariffs" }]}
-        description="Time-of-day electricity rates. Every change creates a new version; costs for past readings always use the version that was in force at the time."
+        description="What a unit of electricity costs at each hour. A change adds a new version, so past costs stay as they were."
       />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid gap-x-10 gap-y-4 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex min-w-0 flex-col gap-4">
           {versions.map((v) => (
             <Panel key={v.id}>
@@ -111,6 +112,8 @@ export default async function TariffsPage() {
               <RatePreview defaultValue={`${tomorrow}T18:00`} />
             </PanelBody>
           </Panel>
+        </div>
+        <div className="mt-4 xl:col-span-2">
           <Panel>
             <PanelHeader title="New tariff version" subtitle={can(actor.role, "tariff.write") ? "Starts from the latest version." : "Owners and analysts can add tariff versions."} />
             {can(actor.role, "tariff.write") ? (

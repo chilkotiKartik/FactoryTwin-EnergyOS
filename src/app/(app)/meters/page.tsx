@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Table, Td, Th } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty";
 import { EnergyTimeline } from "@/components/charts/energy-timeline";
+import { MonthHoursSheet } from "@/components/meters/month-hours";
+import { monthHours } from "@/server/services/meter-hours";
 import { CsvImport } from "@/components/meters/csv-import";
 import { dayLabel, fmt, localTime, pct, plain } from "@/lib/format";
 
@@ -30,9 +32,9 @@ export default async function MetersPage(props: PageProps<"/meters">) {
   const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : 1) || 1);
   const quality = typeof sp.quality === "string" ? sp.quality : undefined;
   const [meters, imports, mode] = await Promise.all([listMeters(db, actor), listImports(db, actor), dataMode(db, actor)]);
-  const [sum, trace, readings] = day
-    ? await Promise.all([rangeSummary(db, actor, day, day), dayTrace(db, actor, day), readingsPage(db, actor, { ...dayBounds(day, tz), page, pageSize: 60, quality })])
-    : [null, null, null];
+  const [sum, trace, readings, hours] = day
+    ? await Promise.all([rangeSummary(db, actor, day, day), dayTrace(db, actor, day), readingsPage(db, actor, { ...dayBounds(day, tz), page, pageSize: 60, quality }), monthHours(db, actor, day.slice(0, 7))])
+    : [null, null, null, null];
   const canImport = can(actor.role, "meter.import");
   const pages = readings ? Math.max(1, Math.ceil(readings.total / 60)) : 1;
   const qs = (o: Record<string, string | number | undefined>) => {
@@ -47,7 +49,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
       <PageHeader
         title="Meter data"
         crumbs={[{ label: actor.factory.name }, { label: "Meter data" }]}
-        description="Furnace energy readings: quality, gaps, energy not linked to a heat, and imports. Rejected or duplicate rows are never stored."
+        description="What the furnace meter recorded, hour by hour, and what is missing."
         actions={
           day && can(actor.role, "export") ? (
             <Button asChild variant="secondary" size="sm">
@@ -85,6 +87,12 @@ export default async function MetersPage(props: PageProps<"/meters">) {
         </Panel>
       ) : (
         <>
+          <Panel className="mb-9">
+            <PanelHeader title={new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${day!.slice(0, 7)}-01T00:00:00Z`))} subtitle="A line for each day, a square for each hour. Darker is more energy." />
+            <PanelBody>
+              <MonthHoursSheet m={hours!} day={day!} />
+            </PanelBody>
+          </Panel>
           <Panel className="mb-4">
             <PanelHeader title={`Data quality · ${dayLabel(day!)}`} actions={<Evidence label={sum.evidence} />} />
             <div className="grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-6 lg:divide-x">
@@ -114,7 +122,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
                 ) : (
                   <ul className="flex flex-col gap-1.5 text-[14.5px]">
                     {sum.gaps.map((g, i) => (
-                      <li key={i} className="flex justify-between gap-3 rounded-md bg-amber-soft px-3 py-1.5">
+                      <li key={i} className="flex justify-between gap-3 border-b border-line py-1.5">
                         <span className="num">
                           {localTime(g.from, tz)}–{localTime(g.to, tz)}
                         </span>
@@ -133,7 +141,7 @@ export default async function MetersPage(props: PageProps<"/meters">) {
                 ) : (
                   <ul className="flex flex-col gap-1.5 text-[14.5px]">
                     {sum.unlinkedSpans.map((u, i) => (
-                      <li key={i} className="flex justify-between gap-3 rounded-md bg-surface-2 px-3 py-1.5">
+                      <li key={i} className="flex justify-between gap-3 border-b border-line py-1.5">
                         <span className="num">
                           {localTime(u.from, tz)}–{localTime(u.to, tz)}
                         </span>

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, like, lte, ne, or, sql, inArray, isNotNull, ty
 import { z } from "zod";
 import type { DB } from "@/db/client";
 import { anomalies, heats, users } from "@/db/schema";
-import { isIsoDate, localDate, localToUtc } from "@/domain/time";
+import { addDays, isIsoDate, localDate, localToUtc } from "@/domain/time";
 import type { Actor } from "../context";
 import { requirePerm } from "../context";
 import { audit } from "../audit";
@@ -84,7 +84,8 @@ function toUtc(v: string, tz: string): number {
 
 const num = (v: number | null | undefined) => (v === null || v === undefined || Number.isNaN(v) ? null : v);
 
-async function validateHeat(db: DB, actor: Actor, input: HeatInput, excludeId: string | null) {
+async function validateHeat(db: DB, actor: Actor, input: HeatInput, existing: { id: string; dayDate: string; plannedHeatId: string | null } | null) {
+  const excludeId = existing?.id ?? null;
   const f = actor.factory;
   const furnace = await requireFurnace(db, f.id);
   const errors: Record<string, string> = {};
@@ -102,7 +103,9 @@ async function validateHeat(db: DB, actor: Actor, input: HeatInput, excludeId: s
   if (manualKwh !== null && (manualKwh < 0 || manualKwh > 20000)) errors.manualKwh = "Energy must be between 0 and 20,000 kWh.";
   if (mouldSet !== null && (!Number.isInteger(mouldSet) || mouldSet < 1 || mouldSet > 999)) errors.mouldSet = "Mould set must be a whole number.";
   if (startAt > Date.now() + 24 * 3600_000) errors.startAt = "Start cannot be more than a day in the future.";
-  const dayDate = localDate(startAt, f.timeZone);
+  let dayDate = localDate(startAt, f.timeZone);
+  // A night heat belongs to the plan it was poured for, also after midnight.
+  if (existing?.plannedHeatId && dayDate === addDays(existing.dayDate, 1)) dayDate = existing.dayDate;
   if (Object.keys(errors).length) throw validation("Fix the highlighted fields.", errors);
 
   // One heat at a time on the furnace.
@@ -176,7 +179,7 @@ export async function updateHeat(db: DB, actor: Actor, id: string, expectedRevis
   if (!parsed.success) throw zodToValidation(parsed.error);
   const input = parsed.data;
   await db.transaction(async (tx) => {
-    const v = await validateHeat(tx as unknown as DB, actor, input, id);
+    const v = await validateHeat(tx as unknown as DB, actor, input, existing);
     const changes = {
       heatNo: input.heatNo,
       grade: input.grade,

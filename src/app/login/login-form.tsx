@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAction } from "@/app/actions";
+import { phoneBox } from "@/components/live/use-live";
 import { SubmitButton } from "@/components/ui/submit";
 import { cn } from "@/lib/cn";
+import { forgetDay } from "@/lib/live-store";
 
 export interface DemoAccount {
   email: string;
@@ -15,12 +17,14 @@ export interface DemoAccount {
 
 const field = "h-11 w-full rounded-control border border-line-strong bg-surface-2 px-3 text-[16px] text-ink focus:border-ink aria-[invalid=true]:border-red";
 
-export function LoginForm({ demo }: { demo?: { password: string; accounts: DemoAccount[] } }) {
+export function LoginForm({ next, demo }: { next?: string; demo?: { password: string; accounts: DemoAccount[] } }) {
   const [state, action] = useActionState(loginAction, null);
   const [show, setShow] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
+  // Whoever signs in next must not tap on the day of the person before. Their unsent taps stay.
+  useEffect(() => forgetDay(phoneBox), []);
   const failed = Boolean(state && !state.ok);
 
   function signInAs(email: string) {
@@ -33,6 +37,7 @@ export function LoginForm({ demo }: { demo?: { password: string; accounts: DemoA
   return (
     <>
       <form ref={formRef} action={action} className="mt-7 flex flex-col gap-4" noValidate>
+        {next ? <input type="hidden" name="next" value={next} /> : null}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="font-medium">
             Email

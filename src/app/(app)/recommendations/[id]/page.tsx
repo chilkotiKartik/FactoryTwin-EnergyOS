@@ -11,6 +11,7 @@ import { getRecommendation } from "@/server/services/recommendations";
 import { tariffBands } from "@/server/services/analytics";
 import type { OptimizerResult } from "@/domain/optimizer";
 import { PageHeader } from "@/components/ui/page-header";
+import { LiveResultPanel } from "@/components/live/live-result-panel";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { Appear } from "@/components/ui/appear";
@@ -92,6 +93,7 @@ export default async function RecommendationPage(props: PageProps<"/recommendati
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
+          <LiveResultPanel actor={actor} plan={plan} />
           <Panel>
             <PanelHeader title="Decision" />
             <PanelBody>

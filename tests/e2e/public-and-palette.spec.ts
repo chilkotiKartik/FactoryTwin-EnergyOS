@@ -98,7 +98,8 @@ test("animations stop under reduced motion and figures settle on real values", a
 test("one-click demo role signs in", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/login");
-  await Promise.all([page.waitForURL("**/dashboard"), page.getByRole("button", { name: /Sign in as .*Operator/ }).click()]);
+  await Promise.all([page.waitForURL("**/live/furnace"), page.getByRole("button", { name: /Sign in as .*Operator/ }).click()]);
+  await page.goto("/dashboard");
   await expect(page.getByTestId("day-headline")).toBeVisible();
 });
 
@@ -121,7 +122,8 @@ test("sign out from the account menu, then sign in as a different role", async (
 test("sign out from the command palette", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/login");
-  await Promise.all([page.waitForURL("**/dashboard"), page.getByRole("button", { name: /Sign in as .*Operator/ }).click()]);
+  await Promise.all([page.waitForURL("**/live/furnace"), page.getByRole("button", { name: /Sign in as .*Operator/ }).click()]);
+  await page.goto("/dashboard");
   await page.keyboard.press("Control+k");
   await page.keyboard.type("sign out");
   await Promise.all([page.waitForURL("**/login"), page.keyboard.press("Enter")]);

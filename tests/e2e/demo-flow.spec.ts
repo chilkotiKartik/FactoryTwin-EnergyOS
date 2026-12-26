@@ -8,7 +8,7 @@ async function login(page: Page, email: string) {
   await page.goto("/login");
   await page.fill("#email", email);
   await page.fill("#password", PASSWORD);
-  await Promise.all([page.waitForURL("**/dashboard"), page.click("button[type=submit]")]);
+  await Promise.all([page.waitForURL(/\/(dashboard|live\/furnace)$/), page.click("button[type=submit]")]);
 }
 
 test.describe.configure({ mode: "serial" });
@@ -42,9 +42,9 @@ test("dashboard and anomaly explain Heat 07", async ({ page }) => {
   await page.goto("/dashboard?day=2026-10-20");
   await expect(page.getByRole("heading", { level: 1, name: "Heat 7 waited 45 minutes for its mould" })).toBeVisible();
   await page.goto("/anomalies");
-  const row = page.locator("tr", { hasText: "H07" }).first();
+  const row = page.getByTestId("case-H07").first();
   await expect(row).toContainText("High");
-  await row.getByRole("link", { name: "H07" }).click();
+  await row.getByRole("link", { name: "Heat 7" }).click();
   await expect(page.getByText(/mould set 7/i).first()).toBeVisible();
 });
 
@@ -90,7 +90,7 @@ test("tariff presets load as assumptions", async ({ page }) => {
 test("supervisor approves, records the outcome and saves a verification report", async ({ page }) => {
   await login(page, "supervisor@foundry-a.test");
   await page.goto("/recommendations");
-  await page.locator("tr", { hasText: "Awaiting decision" }).getByRole("link").first().click();
+  await page.locator("li", { hasText: "Awaiting decision" }).getByRole("link").first().click();
   await page.getByTestId("approve").click();
   await page.getByTestId("confirm-decision").click();
   await expect(page.getByTestId("decision-record")).toContainText("Approved by");
@@ -120,11 +120,14 @@ test("CSV import previews errors and stores only valid rows", async ({ page }) =
 
 test("operator sees no approval controls and can open the heat log", async ({ page }) => {
   await login(page, "operator@foundry-a.test");
+  await expect(page).toHaveURL(/\/live\/furnace$/);
+  await page.goto("/dashboard");
   await expect(page.getByTestId("current-role")).toHaveText(/operator/i);
   await page.goto("/heats");
   await expect(page.getByRole("button", { name: /log heat/i })).toBeVisible();
   await page.goto("/recommendations");
-  await page.locator("tbody tr").first().getByRole("link").first().click();
+  await page.locator("main li").first().getByRole("link").first().click();
+  await expect(page.getByRole("heading", { name: /Schedule recommendation v\d+/ })).toBeVisible();
   await expect(page.getByTestId("approve")).toHaveCount(0);
 });
 
@@ -169,11 +172,13 @@ test("public site has separate overview, platform and architecture pages", async
 
 test("dashboard is split into overview, energy and cost pages", async ({ page }) => {
   await login(page, "supervisor@foundry-a.test");
-  const tabs = page.getByRole("navigation", { name: "Dashboard sections" });
-  await tabs.getByRole("link", { name: /energy & heats/i }).click();
+  const places = page.getByRole("navigation", { name: "Places" });
+  await places.getByRole("link", { name: "Furnace" }).click();
+  await page.getByRole("navigation", { name: "Furnace pages" }).getByRole("link", { name: /energy & heats/i }).click();
   await expect(page).toHaveURL(/\/dashboard\/energy/);
   await expect(page.getByText("Furnace power and heats")).toBeVisible();
-  await tabs.getByRole("link", { name: /cost & savings/i }).click();
+  await places.getByRole("link", { name: "Meter and bill" }).click();
+  await page.getByRole("navigation", { name: "Meter and bill pages" }).getByRole("link", { name: /cost & savings/i }).click();
   await expect(page).toHaveURL(/\/dashboard\/cost/);
   await expect(page.getByText("Cost by tariff window")).toBeVisible();
 });
@@ -217,4 +222,45 @@ test("changing the day moves the furnace chart to that day", async ({ page }) =>
   await page.selectOption("#day-select", days.find((d) => d.endsWith("-10-20"))!);
   await expect(page.getByTestId("day-headline")).toContainText("Heat 7 waited 45 minutes");
   await expect(pen).toHaveAttribute("aria-valuetext", /Heat 7, holding/);
+});
+
+test("a form waits for its page to load, so a password never lands in the address bar", async ({ page }) => {
+  await login(page, "analyst@foundry-a.test");
+  let release = () => {};
+  const loaded = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js", async (r) => {
+    await loaded;
+    await r.continue();
+  });
+  await page.goto("/account", { waitUntil: "commit" });
+  await expect(page.locator("#current")).toBeVisible();
+  await expect(page.locator("#current")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Change password" })).toBeDisabled();
+  release();
+  await expect(page.locator("#current")).toBeEnabled();
+  await page.locator("#current").fill("wrong-password");
+  await page.locator("#next").fill("another-one-1");
+  await page.locator("#confirm").fill("not-the-same-1");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("The passwords do not match.")).toBeVisible();
+  expect(new URL(page.url()).search).toBe("");
+});
+
+test("the machine across a page turns into 3D, and the furnace drawing answers the slider", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await login(page, "analyst@foundry-a.test");
+  await page.goto("/heats");
+  await expect(page.getByRole("img", { name: /H\d+: power over \d+ minutes/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Turn it in 3D" }).click();
+  await expect(page.getByText(/Drag to turn it|This device cannot show 3D/)).toBeVisible({ timeout: 30_000 });
+  await page.goto("/lining");
+  const heat = page.getByRole("slider", { name: /Heat number/ });
+  await expect(heat).toBeEnabled();
+  await heat.fill("0");
+  await expect(page.getByText(/^After 0 heats, /)).toBeVisible();
+  await page.goto("/meters");
+  await page.getByRole("link", { name: /October, .* kWh/ }).first().click();
+  await expect(page).toHaveURL(/\/meters\?day=2026-10-/);
+  expect(errors).toEqual([]);
 });

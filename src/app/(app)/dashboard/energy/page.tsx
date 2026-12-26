@@ -25,7 +25,7 @@ export default async function EnergyPage(props: PageProps<"/dashboard/energy">) 
 
   return (
     <>
-      <DashboardHeader tab="energy" range={range} description={<>Where the kilowatt-hours went on <span className="font-medium text-ink">{dayLabel(day)}</span>: minute by minute, heat by heat, and against the last 30 days.</>} />
+      <DashboardHeader href="/dashboard/energy" title="Energy & heats" range={range} description={<>Where the kilowatt-hours went on <span className="font-medium text-ink">{dayLabel(day)}</span>: minute by minute, heat by heat, and against the last 30 days.</>} />
 
       <Panel className="mb-5">
         <PanelHeader title="Furnace power and heats" subtitle={`${dayLabel(day)} · 1-minute readings. Hover for values; click a heat to investigate.`} actions={<Evidence label={sum.evidence} />} />

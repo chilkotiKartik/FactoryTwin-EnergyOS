@@ -17,6 +17,7 @@ const KINDS = [
   { kind: "readings", title: "Meter readings", text: "Interval readings with the tariff rate and cost per interval, quality flags and provenance." },
   { kind: "anomalies", title: "Anomalies", text: "Flagged heats with expected vs actual energy, threshold, evidence level and status." },
   { kind: "recommendations", title: "Recommendations & decisions", text: "Optimiser recommendations (modelled) with the decision, who took it, when and why." },
+  { kind: "delays", title: "Delays", text: "Recorded waits with reason, shift, minutes, holding energy and cost." },
   { kind: "audit", title: "Audit log", text: "Every recorded action with actor, entity and details. Requires audit access." },
 ] as const;
 
@@ -77,6 +78,12 @@ export default async function ReportsPage() {
                   <Printer /> Open
                 </Button>
               </form>
+              <p>
+                <Link className="text-blue hover:underline" href="/reports/carbon">
+                  Melting carbon report
+                </Link>
+                , month by month.
+              </p>
               <p className="text-ink-3">
                 Verification reports are printable from{" "}
                 <Link className="text-blue hover:underline" href="/verification">

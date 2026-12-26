@@ -1,9 +1,10 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import type { DB } from "@/db/client";
 import * as s from "@/db/schema";
 import {
   AS_RUN_DATE,
   BASE_SEED,
+  HISTORY_DAYS,
   PLAN_DATE,
   SCENARIOS,
   SCENARIO_KEYS,
@@ -12,8 +13,10 @@ import {
   type ScenarioKey,
 } from "@/domain/scenarios";
 import { DEFAULT_SIM_PARAMS, simulateDay, type FurnaceSimParams, type SimDay } from "@/domain/simulator";
-import { deckDefaultTariff } from "@/domain/tariff";
-import { localDayStart, localToUtc } from "@/domain/time";
+import { DEFAULT_CHARGE } from "@/domain/charge";
+import { delayKwh, shiftAt } from "@/domain/delays";
+import { deckDefaultTariff, rateAtMinute } from "@/domain/tariff";
+import { addDays, localDayStart, localToUtc } from "@/domain/time";
 import type { Actor } from "../context";
 import { requirePerm } from "../context";
 import { audit } from "../audit";
@@ -107,6 +110,8 @@ export async function writeSimDay(
 
 /** Delete one simulation factory's scenario data. Users, memberships, assets and audit history are kept. */
 async function clearFactoryData(tx: Tx, factoryId: string) {
+  // Plant modules first: delays point at heats, checks at linings, adjustments at studies.
+  for (const t of [s.delays, s.shiftHandovers, s.studyAdjustments, s.savingsStudies, s.liningMeasurements, s.linings, s.chargeMixes, s.utilityBills, s.plantSettings]) await tx.delete(t).where(eq(t.factoryId, factoryId));
   const plans = await tx.select({ id: s.productionPlans.id }).from(s.productionPlans).where(eq(s.productionPlans.factoryId, factoryId));
   const planIds = plans.map((p) => p.id);
   const recs = planIds.length ? await tx.select({ id: s.recommendations.id }).from(s.recommendations).where(inArray(s.recommendations.planId, planIds)) : [];
@@ -117,6 +122,10 @@ async function clearFactoryData(tx: Tx, factoryId: string) {
   if (sv.length) await tx.delete(s.scheduleItems).where(inArray(s.scheduleItems.scheduleVersionId, sv.map((x) => x.id)));
   await tx.delete(s.scheduleVersions).where(eq(s.scheduleVersions.factoryId, factoryId));
   await tx.delete(s.optimizationRuns).where(eq(s.optimizationRuns.factoryId, factoryId));
+  // Taps point at planned heats, and the screens at the plan.
+  await tx.delete(s.liveEvents).where(eq(s.liveEvents.factoryId, factoryId));
+  await tx.delete(s.liveClosures).where(eq(s.liveClosures.factoryId, factoryId));
+  if (planIds.length) await tx.delete(s.liveScreens).where(inArray(s.liveScreens.planId, planIds));
   await tx.delete(s.plannedHeats).where(eq(s.plannedHeats.factoryId, factoryId));
   await tx.delete(s.productionOrders).where(eq(s.productionOrders.factoryId, factoryId));
   await tx.delete(s.productionPlans).where(eq(s.productionPlans.factoryId, factoryId));
@@ -132,6 +141,84 @@ async function clearFactoryData(tx: Tx, factoryId: string) {
   const tv = await tx.select({ id: s.tariffVersions.id }).from(s.tariffVersions).where(eq(s.tariffVersions.factoryId, factoryId));
   if (tv.length) await tx.delete(s.tariffPeriods).where(inArray(s.tariffPeriods.tariffVersionId, tv.map((x) => x.id)));
   await tx.delete(s.tariffVersions).where(eq(s.tariffVersions.factoryId, factoryId));
+}
+
+/**
+ * Example records for the plant modules, all SIMULATED: a lining part-way through its
+ * life, last month's bill, scrap prices, reasons for past waits and yesterday's
+ * handover. The as-run day's waits are left without a reason for the user to explain.
+ */
+async function seedPlantModules(tx: Tx, ctx: { factoryId: string; timeZone: string }, furnaceId: string, holdingKw: number, actor: Actor) {
+  const { factoryId } = ctx;
+  const who = { createdBy: actor.userId };
+  const first = addDays(AS_RUN_DATE, -HISTORY_DAYS);
+  const now = Date.now();
+  const liningId = newId("lin");
+  await tx.insert(s.linings).values([
+    { id: newId("lin"), factoryId, furnaceId, name: "Lining 13", material: "Silica ramming mass", installedOn: addDays(first, 3), installedMm: 75, limitMm: 45, limitSource: "Example value for the demo. Use your furnace maker's figure.", plannedHeats: 180, heatsBefore: 0, retiredOn: addDays(first, 17), retireReason: "Planned reline. Thinnest at the slag line.", provenance: "SIMULATED", ...who },
+    { id: liningId, factoryId, furnaceId, name: "Lining 14", material: "Silica ramming mass", installedOn: addDays(first, 18), installedMm: 75, limitMm: 45, limitSource: "Example value for the demo. Use your furnace maker's figure.", plannedHeats: 200, heatsBefore: 0, provenance: "SIMULATED", ...who },
+  ]);
+  for (const c of [
+    { after: 21, heats: 48, minMm: 70, position: "Slag line" },
+    { after: 25, heats: 96, minMm: 64.5, position: "Slag line" },
+    { after: 29, heats: 144, minMm: 57.5, position: "Slag line, coil side" },
+  ])
+    await tx.insert(s.liningMeasurements).values({ id: newId("lnm"), factoryId, liningId, day: addDays(first, c.after), heats: c.heats, minMm: c.minMm, position: c.position, provenance: "SIMULATED", ...who });
+
+  const price: Record<string, number> = { steel: 34, returns: 28, pig: 45, cast: 35, carb: 85, fesi: 125, femn: 105 };
+  const withPrice = <T extends { id: string }>(x: T) => ({ ...x, price: price[x.id] ?? null });
+  await tx.insert(s.plantSettings).values({
+    id: newId("pst"),
+    factoryId,
+    kind: "CHARGE",
+    value: { ...DEFAULT_CHARGE, materials: DEFAULT_CHARGE.materials.map(withPrice), additives: DEFAULT_CHARGE.additives.map(withPrice), source: "Typical compositions from foundry handbooks. Prices are made up for the demo." },
+    updatedBy: actor.userId,
+    updatedAt: now,
+  });
+
+  // Reasons for the waits in the history. Short waits get a spread of causes, long ones are late moulds.
+  const small = ["CRANE_WAIT", "LADLE_NOT_READY", "SPECTRO_WAIT", "TEMP_CORRECTION"] as const;
+  const hs = await tx.select().from(s.heats).where(and(eq(s.heats.factoryId, factoryId), lt(s.heats.dayDate, AS_RUN_DATE))).orderBy(asc(s.heats.startAt));
+  const rows: (typeof s.delays.$inferInsert)[] = [];
+  for (const [i, h] of hs.entries()) {
+    const minutes = h.tapAt && h.meltEndAt ? Math.round((h.tapAt - h.meltEndAt) / 60000) : 0;
+    if (minutes < 5) continue;
+    const m = Math.round((h.meltEndAt! - localDayStart(h.dayDate, ctx.timeZone)) / 60000);
+    const kwh = delayKwh("LIQUID_WAITING", minutes, holdingKw);
+    const t = deckDefaultTariff(0);
+    const rate = rateAtMinute({ ...t, id: "seed" }, m).ratePaise;
+    rows.push({ id: newId("dly"), factoryId, heatId: h.id, dayDate: h.dayDate, shift: shiftAt(m), code: minutes >= 12 || i % 3 === 0 ? "MOULD_NOT_READY" : small[i % small.length], phase: "LIQUID_WAITING", startAt: h.meltEndAt!, minutes, kwh, costPaise: Math.round(kwh * rate), provenance: "SIMULATED", ...who });
+  }
+  for (let i = 0; i < rows.length; i += 100) await tx.insert(s.delays).values(rows.slice(i, i + 100));
+
+  // A test of the savings method itself: nothing changed between these two periods, so it must not find a saving.
+  await tx.insert(s.savingsStudies).values({
+    id: newId("stu"),
+    factoryId,
+    title: "Nothing changed: does the method stay honest?",
+    measure: "No change was made. Both periods ran on current practice, so a fair method should find no proven saving.",
+    baselineFrom: first,
+    baselineTo: addDays(first, 19),
+    reportingFrom: addDays(first, 20),
+    reportingTo: addDays(first, HISTORY_DAYS - 1),
+    drivers: ["tonnes"],
+    createdBy: "demo",
+    createdByName: "Demo data",
+  });
+
+  const ok = { state: "OK" as const, note: "Nothing to report" };
+  await tx.insert(s.shiftHandovers).values({
+    id: newId("hnd"),
+    factoryId,
+    dayDate: addDays(AS_RUN_DATE, -1),
+    shift: "B",
+    items: { metal: { state: "OK", note: "Furnace empty, lid closed" }, moulds: { state: "ATTENTION", note: "Moulding line short of one person tomorrow. Later sets may be late." }, charge: ok, lining: { state: "ATTENTION", note: "Wear at the slag line on the coil side. Measure again this week." }, cooling: ok, ladles: ok, changes: ok, safety: ok },
+    message: "",
+    snapshot: {},
+    outgoingId: actor.userId,
+    outgoingName: "Demo shift lead",
+    signedAt: localDayStart(addDays(AS_RUN_DATE, -1), ctx.timeZone) + 1318 * 60000,
+  });
 }
 
 /**
@@ -227,6 +314,7 @@ export async function resetScenario(db: DB, actor: Actor, key: string) {
         provenance: "SIMULATED",
       });
     }
+    await seedPlantModules(tx, ctx, furnace.id, f.holdingKw, actor);
     await tx.update(s.factories).set({ activeScenario: key }).where(eq(s.factories.id, f.id));
     await audit(tx, actor, "demo.reset", "factory", f.id, { scenario: key, note: "Simulation data regenerated. Audit history, users and other factories untouched." });
   });
@@ -243,6 +331,7 @@ export const DEMO_USERS = [
   { email: "owner@foundry-a.test", name: "Asha Kulkarni", role: "OWNER" as const },
   { email: "supervisor@foundry-a.test", name: "Ravi Patil", role: "SUPERVISOR" as const },
   { email: "operator@foundry-a.test", name: "Sunil Jadhav", role: "OPERATOR" as const },
+  { email: "moulding@foundry-a.test", name: "Kiran More", role: "MOULDER" as const },
   { email: "analyst@foundry-a.test", name: "Meera Desai", role: "ANALYST" as const },
 ];
 

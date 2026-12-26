@@ -136,20 +136,20 @@ export default async function Landing() {
         </h2>
         <div className="mt-7 grid gap-x-8 gap-y-9 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <figure>
-            <Screenshot src="/screens/heat-07-anomaly.png" alt="The page for heat 7: how much it used against expected, and its power trace with the 45-minute hold marked." />
+            <Screenshot src="/screens/heat-07-anomaly.webp" alt="The page for heat 7: how much it used against expected, and its power trace with the 45-minute hold marked." />
             <figcaption className="mt-3 max-w-[60ch] text-ink-2">
               <b className="font-semibold text-ink">Why a heat ran over.</b> The page shows what it used, what it should have used, and the minutes that made the difference.
             </figcaption>
           </figure>
           <div className="grid content-between gap-9 sm:grid-cols-2 lg:grid-cols-1">
             <figure>
-              <Screenshot src="/screens/approval.png" alt="A schedule recommendation waiting for a supervisor to approve or reject it." />
+              <Screenshot src="/screens/approval.webp" alt="A schedule recommendation waiting for a supervisor to approve or reject it." />
               <figcaption className="mt-3 text-ink-2">
                 <b className="font-semibold text-ink">What the supervisor signs.</b> The new start times beside the old ones.
               </figcaption>
             </figure>
             <figure>
-              <Screenshot src="/screens/verification.png" alt="A saving compared with a baseline day, with the method written out." />
+              <Screenshot src="/screens/verification.webp" alt="A saving compared with a baseline day, with the method written out." />
               <figcaption className="mt-3 text-ink-2">
                 <b className="font-semibold text-ink">What was saved.</b> Checked against a stated day.
               </figcaption>

@@ -189,6 +189,7 @@ export async function createVerificationReport(
   const id = newId("ver");
   const exec = await db.query.executionRecords.findFirst({
     where: and(eq(s.executionRecords.factoryId, actor.factory.id), eq(s.executionRecords.dayDate, input.comparisonDay)),
+    orderBy: desc(s.executionRecords.createdAt),
   });
   await db.transaction(async (tx) => {
     await tx.insert(s.energyBaselines).values({
